@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261128T213310Z-b18939e8-001-a",
+ "started_at": "2026-11-28T21:33:10+00:00",
+ "finished_at": "2026-11-28T21:33:15+00:00",
+ "source_revision": "b18939e8490595491c03edef5ff8556b082638c6",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-ENDED-REPLY",
+ "commands": [
+  "cargo test --offline --release -p nawah-apps --target x86_64-unknown-linux-gnu --test ended"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46190135373",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "b18939e8490595491c03edef5ff8556b082638c6",
+  "head_sha": "004757dc501773160ac71550cfd057b897cb6a85",
+  "ref": "refs/pull/23/merge"
+ }
+}
