@@ -2883,6 +2883,47 @@ class WorkflowShardMutants(unittest.TestCase):
         self.assertNotIn("M582", mutants.SECURITY)
         self.assertIn("pb.err(w", m[3])
 
+    def test_the_gate_provenance_mutants_are_registered(self):
+        # WP-185 (second part of WP-184): under --gate, the checks of a cited 1.0.0 run without
+        # import.json (M583, c), of a newer run of a cited test, dropped and turned around (M584,
+        # M585, e), of the state file's revision, dropped, its allow-list widened to any path and an
+        # unknown revision passed (M586, M587, M588, f), and of a gate ref its test no longer cites
+        # (M589, i2b) or of a test the records do not hold (M590, j); each SECURITY,
+        # tools/project.py, TST-M0-001 kills it, anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        # After the red team (M591..M598): a test's newest cited ref taken as its oldest (M591); git
+        # diff's --no-renames dropped (M592); a revision name (HEAD, a branch) taken for a commit id
+        # (M593); `evidence/` without its slash (M594); a run directory the gate cannot order passed
+        # (M595); git status's --no-renames dropped (M596); the record files widened back to
+        # docs/*.json (M597); the working tree read through dirty_paths, state/ and a rename's
+        # original path skipped (M598).
+        for mid in ("M583", "M584", "M585", "M586", "M587", "M588", "M589", "M590",
+                    "M591", "M592", "M593", "M594", "M595", "M596", "M597", "M598",
+                    # the red team's second round: a failing git status ignored (M599); a run named with a
+                    # job slot unseen (M600); a verdict.json naming no test skipped (M601); a plain file of a
+                    # run's name skipped (M602); untracked files named by their directory (M603); a cited ref
+                    # the gate cannot order taken as a run (M604); no state file, no check (M605); a gate ref
+                    # with a trailing slash read as another ref (M606); M603 and M606 not SECURITY, below.
+                    "M599", "M600", "M601", "M602", "M604", "M605",
+                    # the third round: git diff's failure ignored (M607).
+                    "M607"):
+            self.assertIn(mid, by_id, f"{mid} is not registered")
+            m = by_id[mid]
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
+        # M603 (the line names the directory, the gate still refuses) and M606 (a false refusal) weaken
+        # no refusal: registered, not SECURITY.
+        for mid in ("M603", "M606"):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, mid)
+            self.assertNotIn(mid, mutants.SECURITY)
+
     def test_the_run_json_record_of_the_shard_count_is_mutated(self):
         # L-023 (WP-152): M304 drops the note write_run adds under NAWAH_GATE_SHARDS, so job g's
         # run.json of TST-M6-MUTANTS would read as a whole run of the gate; TST-M0-007 kills it.

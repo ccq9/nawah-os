@@ -68,6 +68,76 @@ def make_evidence(recs, test_id, verdict="PASS", input_rel="docs/ENVIRONMENT.md"
     (d / "exit_code").write_text("0\n")
     return f"evidence/{d.name}"
 
+# WP-185: a run as import-ci-evidence leaves it (ADR-0026): run.json of schema 1.1.0 with the CI
+# identity of the run that produced it, and import.json, the receipt naming that same run. The
+# cases that run --gate build their runs with it: the gate refuses a cited 1.0.0 run without a
+# receipt (check c), which is what make_evidence writes.
+CI_RUN = {"run_id": "4242", "run_attempt": 1, "workflow": "verify", "event": "push", "sha": "a" * 40, "head_sha": "a" * 40, "ref": "refs/heads/x"}
+
+def fresh_evidence():
+    """An empty evidence/ under TMP: the gate reads every run there (check e), and runs other
+    cases leave behind (a host case's ERROR run of TST-M0-001, dated today) would be newer runs
+    of a gate case's tests."""
+    if (TMP / "evidence").exists(): shutil.rmtree(TMP / "evidence")
+
+def make_imported_evidence(test_id, verdict="PASS", name="20260101T000000Z-deadbeef-001", input_rel="docs/ENVIRONMENT.md", oracle="exit 0"):
+    d = TMP / "evidence" / name
+    if d.exists(): shutil.rmtree(d)
+    d.mkdir(parents=True)
+    inputs = {input_rel: sha((TMP / input_rel).read_bytes())}
+    combined = sha("\n".join(f"{k}={v}" for k, v in sorted(inputs.items())).encode())
+    run = {"schema_version": "1.1.0", "run_id": name, "started_at": "2026-01-01T00:00:00+00:00", "finished_at": "2026-01-01T00:00:01+00:00",
+           "source_revision": "a" * 40, "dirty_state": False, "host": {}, "target": "host", "worker": "verification-runner", "purpose": "unit",
+           "commands": ["x"], "exit_code": 0, "ci": dict(CI_RUN)}
+    v = {"schema_version": SV, "run_id": name, "test_id": test_id, "verdict": verdict, "oracle": oracle, "expected": "e", "observed": "o",
+         "inputs_digest": combined, "inputs": inputs, "claim_tag": "source_backed_fact"}
+    receipt = {"ci_run_id": CI_RUN["run_id"], "conclusion": "success", "head_sha": CI_RUN["head_sha"], "event": "push", "run_attempt": 1,
+               "workflow": "verify", "evidence_branch_commit": "b" * 40, "imported_at": "2026-01-01T00:00:00Z",
+               "importer": {"worker": "verification-runner", "identity": "x"}}
+    (d / "run.json").write_text(json.dumps(run)); (d / "verdict.json").write_text(json.dumps(v)); (d / "digests.json").write_text(json.dumps(inputs))
+    (d / "import.json").write_text(json.dumps(receipt))
+    for f in ("command.txt", "stdout.log", "stderr.log"): (d / f).write_text("")
+    (d / "exit_code").write_text("0\n")
+    return f"evidence/{name}"
+
+def as_legacy_run(rel):
+    """The run `rel` as a run of schema 1.0.0 with no receipt (what make_evidence writes)."""
+    d = TMP / rel
+    run = json.loads((d / "run.json").read_text()); run.pop("ci", None); run.update(schema_version=SV, worker="test")
+    (d / "run.json").write_text(json.dumps(run)); (d / "import.json").unlink()
+
+def git_in_tmp(*args):
+    """git in the scratch repository of TMP (case f); never the repository's own tree."""
+    r = subprocess.run(["git", "-c", "user.email=x@x", "-c", "user.name=x", "-c", "commit.gpgsign=false", *args],
+                       cwd=TMP, capture_output=True, text=True, check=True)
+    return r.stdout.strip()
+
+@contextlib.contextmanager
+def checkpointed(active=True):
+    """WP-185 (the state file under --gate): the gate stands on a checkpoint, so a tree with no
+    state file and no scratch repository gets both for the one validation: the records committed
+    in a scratch git repository at TMP, docs/project-state.json at that commit and naming the step
+    the records give, and the owner's order (WP-00); all of it removed afterwards, so the next
+    validation of the case sees the tree it built. A case that builds its own state file or
+    repository (the f case, Position) is left as it is."""
+    docs = TMP / "docs"
+    if not active or (docs / "project-state.json").exists() or (TMP / ".git").exists():
+        yield; return
+    made = [p for p in (docs / "policies", docs / "prompt") if not p.exists()]
+    try:
+        if docs / "policies" in made:
+            policy("5. **الترتيب:** WP-00.")
+        recs = {n: json.loads((docs / f"{n}.json").read_text())["records"] for n in ("work-items", "requirements") if (docs / f"{n}.json").exists()}
+        pos = project.derive_position(recs.get("work-items", []), recs.get("requirements", []), project.read_plan_order())
+        state_file(current_task=pos["current_task"], next_action=pos["next_action"])
+        git_in_tmp("init", "-q"); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "checkpoint")
+        state_file(current_task=pos["current_task"], next_action=pos["next_action"], source_revision=git_in_tmp("rev-parse", "HEAD"))
+        yield
+    finally:
+        shutil.rmtree(TMP / ".git", True)
+        if (docs / "project-state.json").exists(): (docs / "project-state.json").unlink()
+        for p in made: shutil.rmtree(p, True)
+
 class ValidateRecords(unittest.TestCase):
     def run_validate(self, recs):
         write_all(recs)
@@ -236,12 +306,12 @@ class ValidateRecords(unittest.TestCase):
     # stale verdict of any test is an error there, the four older mutation gates included, while
     # the per-push --strict keeps them warnings.
     def stale_records(self, test_id):
-        r = base_records()
+        fresh_evidence(); r = base_records()
         if test_id != "TST-M0-001":
             t = copy.deepcopy(r["tests"][0]); t["id"] = test_id; t["stale_policy"] = "warn"
             r["tests"].append(t)
         write_all(r)
-        ev = make_evidence(r, test_id)
+        ev = make_imported_evidence(test_id)
         t = next(t for t in r["tests"] if t["id"] == test_id)
         t["verdict"] = "PASS"; t["evidence_refs"] = [ev]
         write_all(r)
@@ -251,7 +321,7 @@ class ValidateRecords(unittest.TestCase):
     @staticmethod
     def cli(*args):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), checkpointed("--gate" in args):
             rc = project.main(["validate-records", *args])
         return rc, out.getvalue()
 
@@ -287,8 +357,8 @@ class ValidateRecords(unittest.TestCase):
             self.assertTrue(any(l.startswith("ERROR") and ev in l and "inputs changed since verdict" in l for l in out.splitlines()), mode + "\n" + out)
 
     def test_gate_mode_passes_with_nothing_stale(self):
-        r = base_records(); write_all(r)
-        ev = make_evidence(r, "TST-M0-001")
+        fresh_evidence(); r = base_records(); write_all(r)
+        ev = make_imported_evidence("TST-M0-001")
         r["tests"][0]["verdict"] = "PASS"; r["tests"][0]["evidence_refs"] = [ev]
         write_all(r)
         rc, out = self.cli("--gate")
@@ -302,7 +372,7 @@ class ValidateRecords(unittest.TestCase):
     def test_gate_mode_refuses_a_pass_without_import_json_as_strict_does(self):
         # WP-182 red team, round 2: the provenance check (ADR-0026: a 1.1.0 PASS not adopted
         # through the checked import) is everything --strict refuses, so --gate refuses it too.
-        r = base_records(); write_all(r)
+        fresh_evidence(); r = base_records(); write_all(r)
         ev = make_evidence(r, "TST-M0-001")
         run_p = TMP / ev / "run.json"
         run = json.loads(run_p.read_text()); run["schema_version"] = "1.1.0"; run_p.write_text(json.dumps(run))
@@ -322,8 +392,8 @@ class ValidateRecords(unittest.TestCase):
         # recorded as NEEDS_REEVALUATION on evidence whose inputs changed is not reported stale,
         # under --strict nor under --gate. Whether such a verdict may stand at a stage gate is for
         # WP-62's procedure to decide; this package does not change it.
-        r = base_records(); write_all(r)
-        ev = make_evidence(r, "TST-M0-001", verdict="NEEDS_REEVALUATION")
+        fresh_evidence(); r = base_records(); write_all(r)
+        ev = make_imported_evidence("TST-M0-001", verdict="NEEDS_REEVALUATION")
         r["tests"][0]["verdict"] = "NEEDS_REEVALUATION"; r["tests"][0]["evidence_refs"] = [ev]
         write_all(r)
         (TMP / "docs" / "ENVIRONMENT.md").write_text("changed")
@@ -354,7 +424,7 @@ class ValidateRecords(unittest.TestCase):
 
     def passing_first_test(self, r):
         write_all(r)
-        ev = make_evidence(r, "TST-M0-001")
+        ev = make_imported_evidence("TST-M0-001")
         r["tests"][0]["verdict"] = "PASS"; r["tests"][0]["evidence_refs"] = [ev]
         return ev
 
@@ -381,7 +451,7 @@ class ValidateRecords(unittest.TestCase):
         # b1: TST-M0-002 is off every work item, but its verified_in_scope requirement names it.
         for verdict in self.NOT_GIVEN:
             with self.subTest(verdict=verdict):
-                r = base_records(); ev = self.passing_first_test(r)
+                fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
                 t2 = self.second_test(r, "N/A"); self.verified(r, ev)
                 write_all(r)
                 self.assert_modes(0, None)  # control: N/A is a verdict
@@ -393,7 +463,7 @@ class ValidateRecords(unittest.TestCase):
         # requirement after a planned one.
         for verdict in self.NOT_GIVEN:
             with self.subTest(verdict=verdict):
-                r = base_records(); ev = self.passing_first_test(r)
+                fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
                 q2 = copy.deepcopy(r["requirements"][0]); q2["id"] = "REQ-M0-002"; r["requirements"].append(q2)
                 t2 = self.second_test(r, "N/A", req_names_it=False); t2["requirement_ids"] = ["REQ-M0-002", "REQ-M0-001"]
                 self.verified(r, ev)
@@ -408,7 +478,7 @@ class ValidateRecords(unittest.TestCase):
         for req_names_it in (True, False):
             for verdict in self.NOT_GIVEN:
                 with self.subTest(req_names_it=req_names_it, verdict=verdict):
-                    r = base_records(); ev = self.passing_first_test(r)
+                    fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
                     t2 = self.second_test(r, "N/A", req_names_it=req_names_it)
                     first = copy.deepcopy(r["stages"][0]); first["id"] = "M1"; r["stages"].insert(0, first)
                     r["stages"][1]["gate_status"] = "passed"; r["stages"][1]["gate_evidence_refs"] = [ev]
@@ -421,7 +491,7 @@ class ValidateRecords(unittest.TestCase):
         # A new test, NOT_RUN, added under a verified requirement of a passed stage (commit 9d7e3da862
         # added one under a planned requirement of the passed stage M0): verify's `validate-records (committed state)` step, plain mode, passes it
         # with warnings; --strict and --gate refuse it.
-        r = base_records(); ev = self.passing_first_test(r)
+        fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
         self.second_test(r, "NOT_RUN"); self.verified(r, ev)
         r["stages"][0]["gate_status"] = "passed"; r["stages"][0]["gate_evidence_refs"] = [ev]
         write_all(r)
@@ -441,32 +511,26 @@ class ValidateRecords(unittest.TestCase):
     def test_gate_refuses_a_passed_stage_citing_missing_evidence(self):
         # i2: every gate_evidence_refs entry gets the check a test's evidence ref gets (a missing
         # path is an error in every mode, as for any ref), and is a PASS run (--strict, --gate).
-        r = base_records(); ev = self.passing_first_test(r)
+        fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
         r["stages"][0]["gate_status"] = "passed"; r["stages"][0]["gate_evidence_refs"] = [ev]
         write_all(r)
         self.assert_modes(0, None)
         r["stages"][0]["gate_evidence_refs"] = [ev, "evidence/does-not-exist"]; write_all(r)
         self.assert_modes(50, "ERROR stages/M0: evidence missing: evidence/does-not-exist")
         # a FAIL run no test cites (a run cited by a FAIL test would also be the case i)
-        failed = make_evidence(None, "TST-M0-001", verdict="FAIL")
-        moved = TMP / "evidence" / "20260102T000000Z-deadbeef-001"
-        if moved.exists(): shutil.rmtree(moved)
-        (TMP / failed).rename(moved)
+        moved = TMP / make_imported_evidence("TST-M0-001", verdict="FAIL", name="20260102T000000Z-deadbeef-001")
         ev = self.passing_first_test(r)  # make_evidence reuses one directory name: write the PASS again
         r["stages"][0]["gate_evidence_refs"] = [ev, f"evidence/{moved.name}"]; write_all(r)
         self.assert_strict_error_plain_warning(f"stages/M0: gate evidence evidence/{moved.name} verdict is FAIL, not PASS")
         shutil.rmtree(moved)
         with self.subTest("a FAIL run a FAIL test of the open stage M1 cites"):
             # a ref some test already cites is checked with that test; its verdict still counts here
-            r = base_records(); ev = self.passing_first_test(r)
+            fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
             r["stages"].append(dict(copy.deepcopy(r["stages"][0]), id="M1"))
             q1 = dict(copy.deepcopy(r["requirements"][0]), id="REQ-M1-001", stage="M1", test_ids=["TST-M1-001"])
             t1 = dict(copy.deepcopy(r["tests"][0]), id="TST-M1-001", requirement_ids=["REQ-M1-001"], verdict="FAIL")
             r["requirements"].append(q1); r["tests"].append(t1)
-            failed = make_evidence(None, "TST-M1-001", verdict="FAIL")
-            moved = TMP / "evidence" / "20260102T000000Z-deadbeef-001"
-            if moved.exists(): shutil.rmtree(moved)
-            (TMP / failed).rename(moved)
+            moved = TMP / make_imported_evidence("TST-M1-001", verdict="FAIL", name="20260102T000000Z-deadbeef-001")
             ev = self.passing_first_test(r)
             t1["evidence_refs"] = [f"evidence/{moved.name}"]
             r["stages"][0]["gate_status"] = "passed"; r["stages"][0]["gate_evidence_refs"] = [ev]
@@ -479,13 +543,297 @@ class ValidateRecords(unittest.TestCase):
     def test_gate_refuses_a_plain_file_as_evidence(self):
         # d: under --gate alone (the real records hold one such ref, WP-05's jobs.json: the owner's
         # decision); --strict and the plain mode keep today's behaviour, exit 0.
-        r = base_records(); self.passing_first_test(r); write_all(r)
+        fresh_evidence(); r = base_records(); self.passing_first_test(r); write_all(r)
         self.assert_modes(0, None)  # control: a run directory
         (TMP / "evidence" / "note.txt").write_text("trust me\n")
         r["tests"][0]["evidence_refs"] = ["evidence/note.txt"]; write_all(r)
         self.assert_modes(50, "ERROR tests/TST-M0-001: evidence evidence/note.txt is a file, not a run directory", modes=("--gate",))
         self.assert_modes(0, None, modes=("--strict", None))
         (TMP / "evidence" / "note.txt").unlink()
+
+    # WP-185 (second part of WP-184): the provenance and the freshness of the evidence and where
+    # the state file stands; each check an error under --gate alone, --strict and the plain mode
+    # as before. Two instances wherever a check loops, so that a check of the first alone fails.
+    A1, A2 = "20260102T000000Z-aaaaaaaa-001", "20260102T000000Z-bbbbbbbb-001"
+
+    def two_passing_tests(self):
+        """TST-M0-001 and TST-M0-002, both PASS, each on its own imported run (A1, A2)."""
+        fresh_evidence(); r = base_records(); write_all(r)
+        t2 = self.second_test(r, "PASS")
+        for t, name in ((r["tests"][0], self.A1), (t2, self.A2)):
+            t["verdict"] = "PASS"; t["evidence_refs"] = [make_imported_evidence(t["id"], name=name)]
+        write_all(r)
+        return r
+
+    def test_gate_refuses_a_cited_1_0_0_run_without_import_json(self):
+        # c: a cited run of schema 1.0.0 with no receipt; --strict and the plain mode keep the one
+        # aggregated warning they give today.
+        legacy_warn = "WARN evidence: {} run(s) at evidence-run 1.0.0 without import.json (imported before ADR-0026; provenance not verifiable)"
+        for which in ((0,), (1,), (0, 1)):
+            with self.subTest(legacy=which):
+                r = self.two_passing_tests()
+                self.assert_modes(0, None)  # control: both runs imported
+                for i in which:
+                    as_legacy_run(r["tests"][i]["evidence_refs"][0])
+                lines = [f"ERROR tests/TST-M0-00{i + 1}: evidence {r['tests'][i]['evidence_refs'][0]}: a 1.0.0 run without import.json (provenance not verifiable)"
+                         for i in (0, 1)]
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                for i in (0, 1):
+                    (self.assertIn if i in which else self.assertNotIn)(lines[i], out.splitlines(), out)
+                for mode in ("--strict", None):
+                    rc, out = self.cli(*([mode] if mode else []))
+                    self.assertEqual(rc, 0, f"{mode}\n{out}")
+                    self.assertIn(legacy_warn.format(len(which)), out.splitlines(), f"{mode}\n{out}")
+                    self.assertFalse([l for l in out.splitlines() if l.startswith("ERROR")], f"{mode}\n{out}")
+
+    def test_gate_refuses_a_cited_pass_beside_a_newer_run_of_its_test(self):
+        # e: a newer run of the same test under evidence/ (by the run id's order), whatever its
+        # verdict; an older run no test cites is no error. Two tests, each with its newer run.
+        for newer in ("FAIL", "PASS"):
+            with self.subTest(newer=newer):
+                r = self.two_passing_tests()
+                make_imported_evidence("TST-M0-001", verdict="FAIL", name="20260101T000000Z-cccccccc-001")
+                make_imported_evidence("TST-M0-002", verdict="FAIL", name="20260101T000000Z-dddddddd-001")
+                self.assert_modes(0, None)  # control: the older uncited runs are no error
+                lines = []
+                for t, name in ((r["tests"][0], "20260103T000000Z-eeeeeeee-001"), (r["tests"][1], "20260103T000000Z-ffffffff-001")):
+                    make_imported_evidence(t["id"], verdict=newer, name=name)
+                    lines.append(f"ERROR tests/{t['id']}: cites {t['evidence_refs'][0]} but a newer run evidence/{name} (verdict {newer}) exists")
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                for line in lines:
+                    self.assertIn(line, out.splitlines(), out)
+                self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("a test citing two runs of itself: the newest cited one is compared"):
+            r = self.two_passing_tests()
+            r["tests"][0]["evidence_refs"].insert(0, make_imported_evidence("TST-M0-001", name="20260101T000000Z-cccccccc-001"))
+            write_all(r)
+            self.assert_modes(0, None)  # control: it cites an older run and its newest
+            make_imported_evidence("TST-M0-001", verdict="FAIL", name="20260103T000000Z-eeeeeeee-001")
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in out.splitlines() if l.startswith("ERROR")],
+                             [f"ERROR tests/TST-M0-001: cites evidence/{self.A1} but a newer run evidence/20260103T000000Z-eeeeeeee-001 (verdict FAIL) exists"], out)
+            self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("a cited ref whose name is not of the run id's form (the red team's N11)"):
+            r = self.two_passing_tests()
+            make_imported_evidence("TST-M0-001", verdict="FAIL", name="20260109T000000Z-12345678-001")
+            shutil.copytree(TMP / "evidence" / self.A1, TMP / "evidence" / "zz-manual")
+            r["tests"][0]["evidence_refs"] = [f"evidence/{self.A1}", "evidence/zz-manual"]; write_all(r)
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, 50, out)
+            for line in ("ERROR tests/TST-M0-001: evidence evidence/zz-manual: not a run directory name (the gate cannot order it)",
+                         f"ERROR tests/TST-M0-001: cites evidence/{self.A1} but a newer run evidence/20260109T000000Z-12345678-001 (verdict FAIL) exists"):
+                self.assertIn(line, out.splitlines(), out)
+            self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("a newer run named with a job slot"):
+            r = self.two_passing_tests()
+            make_imported_evidence("TST-M0-001", verdict="FAIL", name="20260103T000000Z-eeeeeeee-001-a")
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, 50, out)
+            self.assertIn(f"ERROR tests/TST-M0-001: cites evidence/{self.A1} but a newer run evidence/20260103T000000Z-eeeeeeee-001-a (verdict FAIL) exists", out.splitlines(), out)
+            self.assert_modes(0, None, modes=("--strict", None))
+        for broken in ("missing", "unreadable", "no test_id", "a plain file"):
+            with self.subTest(verdict_json=broken):
+                # a run directory the gate cannot order hides a newer run of any test
+                r = self.two_passing_tests()
+                (TMP / "evidence" / "notes").mkdir(); (TMP / "evidence" / "notes" / "n.txt").write_text("n")
+                self.assert_modes(0, None)  # control: a directory not of the run id's form is not a run
+                d = TMP / "evidence" / "20260103T000000Z-eeeeeeee-001"
+                (TMP / make_imported_evidence("TST-M0-001", verdict="FAIL", name=d.name) / "verdict.json").unlink()
+                if broken == "unreadable":
+                    (d / "verdict.json").write_text("{not json")
+                if broken == "no test_id":
+                    (d / "verdict.json").write_text('{"verdict": "FAIL"}')
+                if broken == "a plain file":
+                    # the runner never writes a file of a run's name: it is refused like a run it cannot read
+                    shutil.rmtree(d); d.write_text("x")
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                self.assertIn(f"ERROR evidence/{d.name}: verdict.json missing or unreadable (the gate cannot order this run)", out.splitlines(), out)
+                self.assert_modes(0, None, modes=("--strict", None))
+
+    def state_repo(self, *later):
+        """A scratch git repository at TMP: commit 1 the records, commit 2 the state file at commit
+        1 (as a checkpoint writes HEAD before its own commit), then one commit per entry of `later`
+        (paths -> text). Returns commit 1."""
+        self.addCleanup(shutil.rmtree, TMP / ".git", True)
+        self.addCleanup(lambda: [p.unlink() for p in (TMP / "docs" / "project-state.json",) if p.exists()])
+        if (TMP / ".git").exists(): shutil.rmtree(TMP / ".git")
+        r = self.two_passing_tests(); policy("5. **الترتيب:** WP-00."); state_file()
+        git_in_tmp("init", "-q"); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records")
+        first = git_in_tmp("rev-parse", "HEAD")
+        pos = project.derive_position(r["work-items"], r["requirements"], project.read_plan_order())
+        state_file(current_task=pos["current_task"], next_action=pos["next_action"], source_revision=first)
+        git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "checkpoint")
+        for change in later:
+            for path, text in change.items():
+                (TMP / path).parent.mkdir(parents=True, exist_ok=True); (TMP / path).write_text(text() if callable(text) else text)
+                if not path.startswith(("docs/", "evidence/")):
+                    self.addCleanup(lambda p=TMP / path: p.unlink() if p.is_file() else None)
+            git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "later")
+        return first
+
+    def test_gate_refuses_a_state_file_behind_head_by_a_code_change(self):
+        # f: source_revision an ancestor of HEAD, and between the two only evidence/** and the
+        # record files by name (docs/<n>.json, n of RECORD_FILES and SINGLE_FILES) may change; a revision git does not know is refused (fail closed); an
+        # uncommitted change is held to the same list. --strict and plain: exit 0, as today.
+        def reformatted(name):  # a record file rewritten, its records unchanged; read when the commit is made
+            return lambda: json.dumps(json.loads((TMP / "docs" / name).read_text()), indent=3)
+        def no_error_but_gate(expect_gate, line):
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, expect_gate, out)
+            if line:
+                self.assertIn(line, out.splitlines(), out)
+            else:
+                self.assertFalse([l for l in out.splitlines() if l.startswith("ERROR")], out)
+            self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("control: the state file's commit and a later commit of records and evidence alone"):
+            first = self.state_repo()
+            no_error_but_gate(0, None)
+            first = self.state_repo({"docs/tests.json": reformatted("tests.json")}, {"evidence/notes/n.txt": "n", "docs/stages.json": reformatted("stages.json")})
+            no_error_but_gate(0, None)
+            # the record files by name: docs/<n>.json for the validator's RECORD_FILES and SINGLE_FILES
+            self.state_repo({"docs/hardware.json": json.dumps({"schema_version": SV, "records": []}),
+                             "docs/automation.json": (REPO / "docs" / "automation.json").read_text(encoding="utf-8")})
+            no_error_but_gate(0, None)
+        for code in ("tools/x.py", "docs/PLAN.md", "docs/schemas/extra.json", "README.md", "docs/history-rebase-map.json", "docs/other.json",
+                     "evidence.py", "evidencex/a.txt"):
+            with self.subTest(code=code):
+                # the commit's first path is a record file, so a check of the first path alone passes it
+                first = self.state_repo({"docs/tests.json": reformatted("tests.json"), "evidence/notes/n.txt": "n", code: "x"})
+                head = git_in_tmp("rev-parse", "HEAD")
+                no_error_but_gate(50, f"ERROR project-state: source_revision {first[:8]} is behind HEAD {head[:8]} by a change outside evidence/ and the record files: {code}")
+        with self.subTest("a revision git does not know"):
+            self.state_repo()
+            st = json.loads((TMP / "docs" / "project-state.json").read_text())
+            state_file(**{**st, "source_revision": "0123456789" * 4})
+            no_error_but_gate(50, "ERROR project-state: source_revision 01234567 is not a commit this repository holds (a shallow clone?): the gate fails closed")
+        with self.subTest("a commit that is not an ancestor of HEAD"):
+            first = self.state_repo({"tools/y.py": "y"})
+            side = git_in_tmp("rev-parse", "HEAD"); git_in_tmp("reset", "-q", "--hard", "HEAD~1")
+            st = json.loads((TMP / "docs" / "project-state.json").read_text())
+            state_file(**{**st, "source_revision": side})
+            head = git_in_tmp("rev-parse", "HEAD")
+            no_error_but_gate(50, f"ERROR project-state: source_revision {side[:8]} is not an ancestor of HEAD {head[:8]}")
+        with self.subTest("an uncommitted change"):
+            self.state_repo()
+            (TMP / "docs" / "tests.json").write_text(reformatted("tests.json")())
+            no_error_but_gate(0, None)  # a record file being edited is what the validator reads
+            (TMP / "tools").mkdir(exist_ok=True); (TMP / "tools" / "z.py").write_text("z")
+            self.addCleanup(shutil.rmtree, TMP / "tools", True)
+            no_error_but_gate(50, "ERROR project-state: an uncommitted change outside evidence/ and the record files: tools/z.py (the gate checks a committed state)")
+        def code_in_first_commit(path):
+            (TMP / path).parent.mkdir(parents=True, exist_ok=True); (TMP / path).write_text("x")
+            self.addCleanup(lambda p=TMP / path: p.unlink() if p.is_file() else None)
+        with self.subTest("a staged rename of a code path into evidence/"):
+            code_in_first_commit("tools/x.py"); self.state_repo()
+            git_in_tmp("mv", "tools/x.py", "evidence/x.py")
+            no_error_but_gate(50, "ERROR project-state: an uncommitted change outside evidence/ and the record files: tools/x.py (the gate checks a committed state)")
+        with self.subTest("a committed rename of a code path into evidence/"):
+            code_in_first_commit("tools/x.py"); first = self.state_repo()
+            git_in_tmp("mv", "tools/x.py", "evidence/x.py"); git_in_tmp("commit", "-q", "-m", "rename")
+            head = git_in_tmp("rev-parse", "HEAD")
+            no_error_but_gate(50, f"ERROR project-state: source_revision {first[:8]} is behind HEAD {head[:8]} by a change outside evidence/ and the record files: tools/x.py")
+        with self.subTest("a tracked file under state/, committed and uncommitted alike"):
+            code_in_first_commit("state/s.json"); first = self.state_repo()
+            (TMP / "state" / "s.json").write_text("y")
+            no_error_but_gate(50, "ERROR project-state: an uncommitted change outside evidence/ and the record files: state/s.json (the gate checks a committed state)")
+            git_in_tmp("commit", "-q", "-am", "state")
+            head = git_in_tmp("rev-parse", "HEAD")
+            no_error_but_gate(50, f"ERROR project-state: source_revision {first[:8]} is behind HEAD {head[:8]} by a change outside evidence/ and the record files: state/s.json")
+        for how in ("uncommitted", "in a commit"):
+            with self.subTest(state_file_deleted=how):
+                self.state_repo()
+                if how == "uncommitted":
+                    (TMP / "docs" / "project-state.json").unlink()
+                else:
+                    git_in_tmp("rm", "-q", "docs/project-state.json"); git_in_tmp("commit", "-q", "-m", "no state")
+                no_error_but_gate(50, "ERROR project-state: docs/project-state.json is missing: the gate stands on a checkpoint")
+        with self.subTest("git status fails (a corrupt index)"):
+            self.state_repo()
+            (TMP / ".git" / "index").write_bytes(b"not an index")
+            no_error_but_gate(50, "ERROR project-state: git status failed: the gate fails closed")
+        with self.subTest("git diff fails (HEAD's tree object lost, the red team's third round)"):
+            self.state_repo({"tools/x.py": "code"})
+            tree = git_in_tmp("rev-parse", "HEAD^{tree}")
+            (TMP / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, 50, out)
+            self.assertIn("ERROR project-state: git diff failed: the gate fails closed", out.splitlines(), out)
+            self.assert_modes(0, None, modes=("--strict", None))  # neither runs git diff: as before
+        with self.subTest("a new file in a new untracked directory, named by its full path"):
+            self.state_repo()
+            (TMP / "newdir").mkdir(); (TMP / "newdir" / "a.py").write_text("a")
+            self.addCleanup(shutil.rmtree, TMP / "newdir", True)
+            no_error_but_gate(50, "ERROR project-state: an uncommitted change outside evidence/ and the record files: newdir/a.py (the gate checks a committed state)")
+        for name in ("HEAD", "side"):
+            with self.subTest(source_revision=name):
+                # a name, not a commit id: it would move with the tree it is to vouch for
+                self.state_repo(); git_in_tmp("branch", "side")
+                st = json.loads((TMP / "docs" / "project-state.json").read_text())
+                state_file(**{**st, "source_revision": name})
+                no_error_but_gate(50, f"ERROR project-state: source_revision {name[:8]} is not a commit this repository holds (a shallow clone?): the gate fails closed")
+
+    def two_passed_stages(self, stale_in):
+        """Stages M0 and M1 passed; the one named `stale_in` cites, as its second gate ref, the run
+        the caller then makes wrong; the other cites both tests' current runs."""
+        r = self.two_passing_tests()
+        r["stages"].append(dict(copy.deepcopy(r["stages"][0]), id="M1"))
+        for s in r["stages"]:
+            s["gate_status"] = "passed"; s["gate_evidence_refs"] = [r["tests"][0]["evidence_refs"][0], r["tests"][1]["evidence_refs"][0]]
+        write_all(r)
+        self.assert_modes(0, None)  # control
+        return r, next(s for s in r["stages"] if s["id"] == stale_in)
+
+    def test_gate_refuses_a_gate_evidence_run_its_test_no_longer_cites(self):
+        # i2b: a re-run moved TST-M0-002 to a new run; one of the two passed stages still cites the old.
+        for stale_in in ("M0", "M1"):
+            with self.subTest(stale_in=stale_in):
+                r, s = self.two_passed_stages(stale_in)
+                old = r["tests"][1]["evidence_refs"][0]
+                new = make_imported_evidence("TST-M0-002", name="20260103T000000Z-bbbbbbbb-001")
+                r["tests"][1]["evidence_refs"] = [new]
+                for x in r["stages"]:
+                    if x is not s: x["gate_evidence_refs"][1] = new
+                write_all(r)
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                errors = [l for l in out.splitlines() if l.startswith("ERROR")]
+                self.assertEqual(errors, [f"ERROR stages/{stale_in}: gate evidence {old} is a run of TST-M0-002, which that test's record no longer cites"], out)
+                self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("a gate ref written with a trailing slash is the ref its test cites"):
+            r, s = self.two_passed_stages("M1")
+            s["gate_evidence_refs"][1] += "/"; write_all(r)
+            self.assert_modes(0, None)
+
+    def test_gate_refuses_a_gate_evidence_run_of_a_test_the_records_do_not_hold(self):
+        # j: a gate ref's run is of a test docs/tests.json does not hold (a run of another stage's
+        # test is no error: M3, M4 and M5 cite such runs on the real records).
+        for stale_in in ("M0", "M1"):
+            with self.subTest(stale_in=stale_in):
+                r, s = self.two_passed_stages(stale_in)
+                gone = make_imported_evidence("TST-M9-GONE", name="20260103T000000Z-99999999-001")
+                s["gate_evidence_refs"][1] = gone
+                write_all(r)
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                errors = [l for l in out.splitlines() if l.startswith("ERROR")]
+                self.assertEqual(errors, [f"ERROR stages/{stale_in}: gate evidence {gone} is a run of TST-M9-GONE, a test the records do not hold"], out)
+                self.assert_modes(0, None, modes=("--strict", None))
+        with self.subTest("a gate ref whose verdict.json names no test"):
+            r, s = self.two_passed_stages("M1")
+            bare = make_imported_evidence("TST-M0-002", name="20260103T000000Z-99999999-001")
+            v = json.loads((TMP / bare / "verdict.json").read_text()); del v["test_id"]; (TMP / bare / "verdict.json").write_text(json.dumps(v))
+            s["gate_evidence_refs"][1] = bare; write_all(r)
+            rc, out = self.cli("--gate")
+            self.assertEqual(rc, 50, out)
+            self.assertIn(f"ERROR stages/M1: gate evidence {bare} is a run with no test_id", out.splitlines(), out)
+            for mode in ("--strict", None):  # its verdict.json fails the evidence schema in every mode, as before
+                rc, out = self.cli(*([mode] if mode else []))
+                self.assertEqual(rc, 50, f"{mode}\n{out}")
+                self.assertFalse([l for l in out.splitlines() if "no test_id" in l], f"{mode}\n{out}")
 
     def test_stale_input_requires_reevaluation(self):
         r = base_records(); write_all(r)
@@ -808,6 +1156,13 @@ class Position(unittest.TestCase):
         r["decisions-pending"] = [decision("DEC-001", "answered"), decision("DEC-002", "open")]
         write_all(r); policy("5. **الترتيب:** WP-00.")
         good = dict(current_task="WP-00", next_action="WP-00: title of WP-00", pending_decision_ids=["DEC-002"])
+        if mode.get("gate"):
+            # WP-185 (f): under --gate the state file's revision is a commit of the tree's history
+            # (a scratch repository at TMP), as a checkpoint leaves it.
+            state_file(); self.addCleanup(shutil.rmtree, TMP / ".git", True)
+            if (TMP / ".git").exists(): shutil.rmtree(TMP / ".git")
+            git_in_tmp("init", "-q"); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records")
+            good["source_revision"] = git_in_tmp("rev-parse", "HEAD")
         state_file(**good)
         self.assertEqual(project.validate_records(verbose=False, **mode), 0)
         for bad, word in ((dict(current_task="WP-69", next_action="WP-69: title of WP-69"), "current_task WP-69"),
@@ -995,19 +1350,20 @@ class OracleSingleSource(unittest.TestCase):
         # run, --gate alone refuses too, stale_policy warn included.
         for policy in (None, "warn"):
             with self.subTest(policy=policy):
-                tests = self.records()
-                ev = make_evidence(None, "TST-M0-001", oracle="exit 0")
+                fresh_evidence(); tests = self.records()
+                ev = make_imported_evidence("TST-M0-001", oracle="exit 0")
                 r = project.load_json(tests); r["records"][0].update(verdict="PASS", evidence_refs=[ev])
                 if policy: r["records"][0]["stale_policy"] = policy
                 project.write_json(tests, r)
                 with unittest.mock.patch.object(project, "STALE_WARN_TESTS", ("TST-M0-001",)):
-                    self.assertEqual(project.validate_records(verbose=False, gate=True), 0)
+                    with checkpointed():
+                        self.assertEqual(project.validate_records(verbose=False, gate=True), 0)
                     weaker = {"M0": [dict(project.HOST_SUITES["M0"][0], oracle="exit 0 (says less)")]}
                     with unittest.mock.patch.object(project, "HOST_SUITES", weaker):
                         self.assertEqual(self.sync()[0], 0)
                         for mode in (dict(strict=True), dict(gate=True), dict(gate=True, strict=True)):
                             out = io.StringIO()
-                            with contextlib.redirect_stdout(out):
+                            with contextlib.redirect_stdout(out), checkpointed(mode.get("gate", False)):
                                 rc = project.validate_records(verbose=True, **mode)
                             self.assertEqual(rc, 50, f"{policy} {mode}\n{out.getvalue()}")
                             self.assertTrue(any(l.startswith("ERROR tests/TST-M0-001") and "oracle differs" in l
