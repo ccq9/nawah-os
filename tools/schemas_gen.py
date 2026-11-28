@@ -16,6 +16,11 @@ RELPATHS = {"type": "array", "items": RELPATH, "uniqueItems": True}
 STR = {"type": "string", "minLength": 1}
 STRS = {"type": "array", "items": STR}
 SV = {"type": "string", "pattern": "^1\\.0\\.0$"}
+# evidence/<run>/run.json alone admits 1.1.0, the run that carries its CI identity in ci (WP-65,
+# ADR-0026); 1.0.0 runs stay valid, so the disk schema is not narrowed back (WP-187).
+RUN_SV = {"type": "string", "pattern": "^1\\.(0|1)\\.0$"}
+WORKERS = ["verification-runner", "interactive-agent", "test"]
+WORKER = {"type": "string", "enum": WORKERS}
 
 def wrapper(item_schema, extra_required=()):
     return {
@@ -111,9 +116,30 @@ schemas = {
  "evidence-run": {
    "$schema": DRAFT, "type": "object", "additionalProperties": False,
    "required": ["schema_version","run_id","started_at","finished_at","source_revision","dirty_state","host","target","worker","purpose","commands","exit_code"],
-   "properties": {"schema_version": SV, "run_id": STR, "started_at": STR, "finished_at": STR, "source_revision": STR,
-                  "dirty_state": {"type": "boolean"}, "host": {"type": "object"}, "target": STR, "worker": STR, "purpose": STR,
-                  "commands": STRS, "exit_code": {"type": "integer"}, "notes": STR}},
+   "properties": {"schema_version": RUN_SV, "run_id": STR, "started_at": STR, "finished_at": STR, "source_revision": STR,
+                  "dirty_state": {"type": "boolean"}, "host": {"type": "object"}, "target": STR, "worker": WORKER, "purpose": STR,
+                  "commands": STRS, "exit_code": {"type": "integer"}, "notes": STR,
+                  "dirty_paths": {"type": "array", "maxItems": 50, "items": STR},
+                  "ci": obj(["run_id","run_attempt","workflow","event","sha","head_sha","ref"],
+                            {"run_id": {"type": "string"}, "run_attempt": {"type": "integer", "minimum": 1},
+                             "workflow": {"type": "string"}, "event": {"type": "string"}, "sha": {"type": "string"},
+                             "head_sha": {"type": "string"}, "ref": {"type": "string"}})},
+   "$comment": "evidence/<run>/run.json (ADR-0026). A verification-runner run carries its CI identity in ci; a 1.0.0 run has none.",
+   "allOf": [
+     {"if": {"properties": {"worker": {"const": "verification-runner"}}, "required": ["worker"]},
+      "then": {"required": ["ci"]}},
+     {"if": {"properties": {"schema_version": {"const": "1.0.0"}}, "required": ["schema_version"]},
+      "then": {"not": {"required": ["ci"]}}}]},
+ # WP-65 (ADR-0026 rule 4): the receipt import-ci-evidence writes beside an untouched run.json.
+ "evidence-import": {
+   "$schema": DRAFT,
+   "$comment": "evidence/<run>/import.json, the receipt the checked import writes beside an untouched run.json (ADR-0026 rule 4; REQ-M0-006). Every field the importer writes is required; the validator matches ci_run_id, run_attempt, head_sha and workflow against run.json's ci identity.",
+   "type": "object", "additionalProperties": False,
+   "required": ["ci_run_id","conclusion","head_sha","event","run_attempt","workflow","evidence_branch_commit","imported_at","importer"],
+   "properties": {"ci_run_id": {"type": "string", "pattern": "^[0-9]+$"}, "conclusion": {"const": "success"},
+                  "head_sha": STR, "event": STR, "run_attempt": {"type": "integer", "minimum": 1},
+                  "workflow": {"enum": ["verify", "mutants"]}, "evidence_branch_commit": STR, "imported_at": STR,
+                  "importer": obj(["worker","identity"], {"worker": {"enum": WORKERS}, "identity": STR})}},
  "evidence-verdict": {
    "$schema": DRAFT, "type": "object", "additionalProperties": False,
    "required": ["schema_version","run_id","test_id","verdict","oracle","expected","observed","inputs_digest","inputs","claim_tag"],

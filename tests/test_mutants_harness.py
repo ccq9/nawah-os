@@ -2924,6 +2924,51 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, mid)
             self.assertNotIn(mid, mutants.SECURITY)
 
+    def test_the_schemas_generator_mutant_is_registered(self):
+        # WP-187: M608 narrows the generator's run.json version back to 1.0.0; TST-M0-001
+        # (test_schemas_gen_matches_docs_schemas) kills it; the M6 gate; not SECURITY (the
+        # validator reads docs/schemas, so the drift refuses, it admits nothing).
+        m = {x[0]: x for x in mutants.MUTANTS}.get("M608")
+        self.assertIsNotNone(m, "M608 is not registered")
+        self.assertEqual((m[1], m[4], mutants.stage_of("M608")), ("tools/schemas_gen.py", ["TST-M0-001"], "M6"))
+        self.assertTrue(mutants.is_tooling(m[1]))
+        self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1)
+        self.assertIn("(0|1)", m[2]); self.assertNotIn("(0|1)", m[3])
+        self.assertNotIn("M608", mutants.SECURITY)
+
+    def test_the_monitor_allow_list_mutants_are_registered(self):
+        # WP-188: the monitor allow-list matched by prefix (M609), the phases' monitors skipped
+        # (M610), the screendump argument unchecked (M611), the check never asked (M612); each
+        # SECURITY, tools/project.py, TST-M5-LAB-TOOL kills it, the M6 gate, anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid in ("M609", "M610", "M611", "M612"):
+            self.assertIn(mid, by_id, f"{mid} is not registered")
+            m = by_id[mid]
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
+    def test_the_monitor_allow_list_second_round_mutants_are_registered(self):
+        # WP-188, second round: a monitor not a step object (M613), commands not a list (M614),
+        # the boot oracle unchecked (M615), key-down (M616), mouse_move (M617), sendkey (M618) and
+        # the screen tag (M619) widened, a line not a string (M620), phases not a list (M621);
+        # tools/project.py, TST-M5-LAB-TOOL kills each, the M6 gate, anchor once; SECURITY where a
+        # line off the list would reach QEMU (M614-M619), not where cmd_boot only crashes later.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid in ("M613", "M614", "M615", "M616", "M617", "M618", "M619", "M620", "M621"):
+            self.assertIn(mid, by_id, f"{mid} is not registered")
+            m = by_id[mid]
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            security = mid not in ("M613", "M620", "M621")
+            self.assertEqual(mid in mutants.SECURITY, security, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), security, mid)
+
     def test_the_run_json_record_of_the_shard_count_is_mutated(self):
         # L-023 (WP-152): M304 drops the note write_run adds under NAWAH_GATE_SHARDS, so job g's
         # run.json of TST-M6-MUTANTS would read as a whole run of the gate; TST-M0-007 kills it.

@@ -2355,6 +2355,70 @@ MUTANTS = [
      '    if r.returncode != 0:\n        pb.err(w, "git diff failed: the gate fails closed")',
      '    if False:\n        pb.err(w, "git diff failed: the gate fails closed")',
      ["TST-M0-001"], "SECURITY: a failing git diff (HEAD's tree object lost) reads as no change since the checkpoint (f)"),
+    # M608 (WP-187): the generator's run.json version narrowed back to 1.0.0, the drift WP-65 left
+    # (docs/schemas edited alone); TST-M0-001's test_schemas_gen_matches_docs_schemas kills it.
+    ("M608", "tools/schemas_gen.py",
+     'RUN_SV = {"type": "string", "pattern": "^1\\\\.(0|1)\\\\.0$"}',
+     'RUN_SV = {"type": "string", "pattern": "^1\\\\.0\\\\.0$"}',
+     ["TST-M0-001"], "the generator no longer produces docs/schemas: regenerating would refuse every 1.1.0 run.json, a false refusal; the validator reads docs/schemas, so nothing passes that should not (not SECURITY)"),
+    # M609..M612 (WP-188, the red team of WP-181): the monitor allow-list (tools/project.py
+    # monitor_refusals, MONITOR_LINE_FORMS); TST-M5-LAB-TOOL's MonitorAllowList kills each.
+    ("M609", "tools/project.py",
+     "                if form is None or not re.fullmatch(form, line):",
+     "                if form is None or not re.match(form, line):",
+     ["TST-M5-LAB-TOOL"], "SECURITY: a monitor line is matched by its prefix: `sendkey a\\ndrive_add ...` sends a second command to the host's QEMU"),
+    ("M610", "tools/project.py",
+     '    for where, h in [("case", case)] + [(f"phase {i + 1}", ph) for i, ph in enumerate(phases)]:',
+     '    for where, h in [("case", case)]:',
+     ["TST-M5-LAB-TOOL"], "SECURITY: the phases' monitors (13 committed) are never checked: a phase-level drive_add reaches QEMU"),
+    ("M611", "tools/project.py",
+     '    "screendump": r"screendump \\$\\{SCREEN(?::[A-Za-z0-9_-]+)?\\}",',
+     '    "screendump": r"screendump \\S+",',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a screendump's argument is unchecked: QEMU writes the screen to any host path (`screendump /tmp/x`, `${SCREEN:../x}`)"),
+    ("M612", "tools/project.py",
+     '    refused = monitor_refusals(suite_case or t["boot_oracle"])',
+     '    refused = []',
+     ["TST-M5-LAB-TOOL"], "SECURITY: cmd_boot no longer asks the allow-list: every monitor line of every case goes to QEMU"),
+    # M613..M621 (WP-188, the red team's second attack on the allow-list): each a sabotage that
+    # survived the first cases; TST-M5-LAB-TOOL's MonitorAllowList kills each. SECURITY where a
+    # line off the list would pass the check and reach QEMU; M613, M620 and M621 let a malformed
+    # case pass the check only to crash cmd_boot later, so no line is sent: not SECURITY.
+    ("M613", "tools/project.py",
+     '            out.append(f"{where}: monitor is not a step object"); continue',
+     '            continue',
+     ["TST-M5-LAB-TOOL"], "a monitor that is not a step object passes the check and crashes the monitor driver after QEMU started (not SECURITY: no line is sent)"),
+    ("M614", "tools/project.py",
+     '                out.append(f"{where}: a step without a commands list"); continue',
+     '                continue',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a step's commands given as a string pass unchecked and go to the monitor letter by letter"),
+    ("M615", "tools/project.py",
+     '    refused = monitor_refusals(suite_case or t["boot_oracle"])',
+     '    refused = monitor_refusals(suite_case or {})',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a plain boot's boot_oracle monitor is never checked: its lines go to QEMU whatever they are"),
+    ("M616", "tools/project.py",
+     '    "key-down": r"key-down ret",',
+     '    "key-down": r"key-down \\S+",',
+     ["TST-M5-LAB-TOOL"], "SECURITY: any word after key-down passes, where the committed cases hold `ret` alone"),
+    ("M617", "tools/project.py",
+     '    "mouse_move": r"mouse_move -?[0-9]{1,4} -?[0-9]{1,4}",',
+     '    "mouse_move": r"mouse_move -?[0-9]+ -?[0-9]+",',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a mouse move of any size passes, where the committed cases move at most four digits"),
+    ("M618", "tools/project.py",
+     '    "sendkey": r"sendkey [a-z0-9]+(?:-[a-z0-9]+)*",',
+     '    "sendkey": r"sendkey [a-z0-9]+(?:-[a-z0-9]+)*(?: [0-9]+)?",',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a sendkey with a hold time passes, a form no committed case uses"),
+    ("M619", "tools/project.py",
+     '    "screendump": r"screendump \\$\\{SCREEN(?::[A-Za-z0-9_-]+)?\\}",',
+     '    "screendump": r"screendump \\$\\{SCREEN(?::[A-Za-z0-9_.-]+)?\\}",',
+     ["TST-M5-LAB-TOOL"], "SECURITY: a screen tag with a dot passes; screen_paths leaves it unresolved and QEMU writes a file of that literal name outside the run's directory"),
+    ("M620", "tools/project.py",
+     '                if form is None or not re.fullmatch(form, line):',
+     '                if isinstance(line, str) and (form is None or not re.fullmatch(form, line)):',
+     ["TST-M5-LAB-TOOL"], "a monitor line that is not a string passes the check and crashes the monitor driver after QEMU started (not SECURITY: no line is sent)"),
+    ("M621", "tools/project.py",
+     '        return ["phases is not a list"]',
+     '        phases = []',
+     ["TST-M5-LAB-TOOL"], "a case whose phases are not a list passes the check and crashes cmd_boot after the image is prepared (not SECURITY: no line is sent)"),
     # M214..M218 (SECURITY, WP-121, files.md v1.7, ADR-0014 item 8): a write the volume cannot
     # hold whole changes nothing. M214: the write no longer asks for the clusters it needs.
     ("M214", "kernel/src/fs/fat32.rs",
@@ -3002,7 +3066,13 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # WP-185 (second part): provenance and freshness of the evidence, the state file (c, e, f, i2b, j).
             "M583", "M584", "M585", "M586", "M587", "M588", "M589", "M590",
             "M591", "M592", "M593", "M594", "M595", "M596", "M597", "M598",
-            "M599", "M600", "M601", "M602", "M604", "M605", "M607"}
+            "M599", "M600", "M601", "M602", "M604", "M605", "M607",
+            # WP-188: the monitor allow-list (M609 prefix match, M610 phases skipped, M611 the
+            # screendump argument unchecked, M612 the check never asked).
+            "M609", "M610", "M611", "M612",
+            # and its second round: commands as a string (M614), the boot oracle unchecked (M615),
+            # key-down, mouse_move, sendkey and the screen tag widened (M616-M619).
+            "M614", "M615", "M616", "M617", "M618", "M619"}
 
 
 def security_of(mid: str) -> bool:

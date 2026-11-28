@@ -12,7 +12,10 @@ phase's console failures are kept, not overwritten by the next phase; a phase's 
 `timeout_s` bounds that phase. A forbidden marker of the case or of a phase fails it when it
 appears in the guest's received console transcript (console.log) as in the serial log, and
 the received transcript of the real ConsoleSession holds the guest's bytes, never the lab's
-own `>>> ` lines (WP-82)."""
+own `>>> ` lines (WP-82). Every monitor line of a case and of each of its phases is on the
+lab's allow-list (WP-188), matched whole, before any boot: a verb outside it, a control
+character or a screendump that names any path but `${SCREEN}` / `${SCREEN:<tag>}` is a lab
+error with no QEMU start, and every committed case of platform/pc-qemu/target.json complies."""
 
 import json
 import pathlib
@@ -571,6 +574,146 @@ class ConsoleReceived(unittest.TestCase):
             # lab's own `>>> ` echo is still the guest's and still checked.
             self.assertIn(b">>> guest-forbidden", cs.received)
             self.assertIn(b">>> echo lab-sent", (td / "console.log").read_bytes())
+
+
+class MonitorAllowList(unittest.TestCase):
+    """WP-188: the monitor lines a case may send. A line goes to QEMU's monitor as `line + "\n"`,
+    so a line that is not matched whole (or that holds a line break) would carry a second
+    command (`drive_add`, `migrate`, `screendump /any/path`) into the host's QEMU."""
+
+    class Started(Exception):
+        pass
+
+    def boot(self, case, as_boot_oracle=False):
+        """cmd_boot on `case` with every way to a boot stubbed to record its name and stop:
+        (the calls made, the verdicts written). `as_boot_oracle`: `case` is the target's
+        boot_oracle and cmd_boot gets no suite case (a plain `boot`)."""
+        case = dict({"id": "T", "test_id": "T", "oracle": "o", "required_markers": [], "timeout_s": 20}, **case)
+        calls, verdicts = [], []
+
+        def started(name):
+            def f(*a, **k):
+                calls.append(name)
+                raise self.Started(name)
+            return f
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td).resolve()
+            out = root / "build" / "fake"
+            out.mkdir(parents=True)
+            (out / "build-id.txt").write_text("bid")
+            (out / "K.EFI").write_bytes(b"k")
+            run_dir = root / "run"
+            run_dir.mkdir()
+            t = {"build": {"artifact": "${OUT}/K.EFI", "inputs": []}, "qemu": {"boot_timeout_s": 20},
+                 "boot_oracle": case if as_boot_oracle else {"test_id": "B"}}
+            with mock.patch.multiple(project, ROOT=root, load_target=lambda n: t, begin_run=lambda: None,
+                                     prepare_esp=started("prepare_esp"), prepare_disk=started("prepare_disk"),
+                                     qemu_cmd=started("qemu_cmd"), run_qemu_monitored=started("run_qemu_monitored"),
+                                     run_logged=started("run_logged"), new_run_dir=lambda slug: ("rid", run_dir),
+                                     write_run=lambda *a, **k: None, digests_for=lambda *a: {},
+                                     keep_artifact=lambda *a: "k", attach_evidence=lambda *a: None,
+                                     write_verdict=lambda d, rid, tid, v, *a, reason=None, **k: verdicts.append((v, reason))):
+                try:
+                    rc = project.cmd_boot("fake", suite_case=None if as_boot_oracle else case)
+                except self.Started:
+                    rc = None
+        return rc, calls, verdicts
+
+    def assertRefusedBeforeBoot(self, case, needle, as_boot_oracle=False):
+        rc, calls, verdicts = self.boot(case, as_boot_oracle)
+        self.assertEqual(calls, [], "a refused monitor line must stop the case before any image or QEMU start")
+        self.assertEqual(len(verdicts), 1)
+        verdict, reason = verdicts[0]
+        self.assertEqual(verdict, "ERROR")
+        self.assertIn("LAB_ERROR: monitor line refused", reason)
+        self.assertIn(needle, reason)
+        self.assertNotEqual(rc, 0)
+
+    @staticmethod
+    def monitor(*lines):
+        return {"steps": [{"after": "ready", "commands": ["sendkey a"], "gap_s": 0.1},
+                          {"after": "next", "commands": list(lines), "gap_s": 0.1}]}
+
+    def test_a_case_level_verb_outside_the_list_is_refused_before_any_boot(self):
+        self.assertRefusedBeforeBoot({"monitor": self.monitor("drive_add 0 if=none,file=/etc/shadow")}, "drive_add")
+        self.assertRefusedBeforeBoot({"monitor": {"after": "ready", "commands": ["migrate exec:sh"], "gap_s": 0.1}}, "migrate")
+
+    def test_a_phase_level_verb_outside_the_list_is_refused_before_any_boot(self):
+        good = {"qemu_extra": [], "monitor": self.monitor("sendkey b")}
+        bad = {"qemu_extra": [], "monitor": self.monitor("drive_add 0 if=none,file=/etc/shadow")}
+        self.assertRefusedBeforeBoot({"phases": [good, bad]}, "phase 2")
+        # a phase's monitor stands even when the case has a good one of its own
+        self.assertRefusedBeforeBoot({"monitor": self.monitor("quit"), "phases": [bad]}, "drive_add")
+
+    def test_a_line_is_matched_whole_and_holds_no_control_character(self):
+        for line in ("sendkey a\ndrive_add 0 if=none", "sendkey a\n", "sendkey a\rdrive_add 0", "sendkey\ta",
+                     "quit\x00", "sendkey a\x7f", "sendkey a drive_add 0 if=none", "quit now", "mouse_button 1 2"):
+            with self.subTest(line=line):
+                self.assertNotEqual(project.monitor_refusals({"monitor": self.monitor(line)}), [])
+                self.assertRefusedBeforeBoot({"monitor": self.monitor(line)}, repr(line))
+
+    def test_a_screendump_names_only_the_runs_screen(self):
+        for line in ("screendump /tmp/x", "screendump ${SCREEN:../x}", "screendump ${SCREEN} /tmp/x",
+                     "screendump ${SCREEN:}", "screendump ${SCREEN}x", "screendump ${DISK}", "screendump"):
+            with self.subTest(line=line):
+                self.assertNotEqual(project.monitor_refusals({"monitor": self.monitor(line)}), [])
+                self.assertRefusedBeforeBoot({"monitor": self.monitor(line)}, repr(line))
+
+    def test_phases_that_are_not_a_list_of_objects_are_refused_before_any_boot(self):
+        bad = {"after": "x", "commands": ["drive_add 0 if=none"], "gap_s": 0.1}
+        self.assertRefusedBeforeBoot({"phases": {"a": {"monitor": bad}}}, "phases is not a list")
+        self.assertRefusedBeforeBoot({"phases": ["x", {"monitor": bad}]}, "phase 1: not an object")
+
+    def test_a_monitor_that_is_not_a_step_object_is_refused_before_any_boot(self):
+        for monitor in (None, ["drive_add 0"], "drive_add 0", {"steps": {"commands": ["drive_add 0"]}},
+                        {"steps": "drive_add 0"}):
+            with self.subTest(monitor=monitor):
+                self.assertRefusedBeforeBoot({"monitor": monitor}, "case: monitor is not a step object")
+                self.assertRefusedBeforeBoot({"phases": [{"monitor": monitor}]}, "phase 1: monitor is not a step object")
+
+    def test_a_step_without_a_commands_list_is_refused_before_any_boot(self):
+        # a string would go out letter by letter, each letter a monitor line of its own
+        for step in ({"after": "x", "commands": "drive_add 0 if=none"}, {"after": "x"},
+                     {"after": "x", "commands": None}, "sendkey a"):
+            with self.subTest(step=step):
+                self.assertRefusedBeforeBoot({"monitor": {"steps": [step]}}, "case: a step without a commands list")
+                self.assertRefusedBeforeBoot({"phases": [{"monitor": {"steps": [step]}}]}, "phase 1: a step without a commands list")
+
+    def test_the_boot_oracles_monitor_is_checked(self):
+        # a plain `boot` runs the target's boot_oracle: its monitor is held to the same list
+        self.assertRefusedBeforeBoot({"monitor": self.monitor("drive_add 0 if=none")}, "drive_add", as_boot_oracle=True)
+
+    def test_the_forms_are_pinned_to_what_the_committed_cases_use(self):
+        # the committed cases hold `key-down ret` / `key-up ret` alone, no sendkey hold time, mouse
+        # moves of at most four digits, and screen tags of letters, digits, `_` and `-`
+        for line in ("key-down a", "key-up shift", "key-down ret ret", "key-down ret;x", "sendkey a 100",
+                     "mouse_move 10000 5", "mouse_move 5 -10000", "screendump ${SCREEN:a.b}",
+                     "screendump ${SCREEN:..}", ["drive_add 0"], 5, None):
+            with self.subTest(line=line):
+                self.assertNotEqual(project.monitor_refusals({"monitor": self.monitor(line)}), [])
+                self.assertRefusedBeforeBoot({"monitor": self.monitor(line)}, repr(line))
+
+    def test_the_allowed_forms_are_accepted(self):
+        lines = ["sendkey a", "sendkey ctrl-alt-delete", "mouse_move 10 5", "mouse_move -331 -367",
+                 "mouse_button 1", "key-down ret", "key-up ret", "screendump ${SCREEN}",
+                 "screendump ${SCREEN:after-login_2}", "quit"]
+        case = {"monitor": self.monitor(*lines), "phases": [{"monitor": {"after": "x", "commands": lines, "gap_s": 0.5}}]}
+        self.assertEqual(project.monitor_refusals(case), [])
+        rc, calls, verdicts = self.boot(case)
+        self.assertEqual((calls[:1], verdicts), (["prepare_esp"], []), "an allowed case goes on to its boot")
+
+    def test_every_committed_case_and_phase_complies(self):
+        t = json.loads((pathlib.Path(project.__file__).resolve().parent.parent / "platform" / "pc-qemu" / "target.json").read_text())
+        cases = [c for suite in t["suites"].values() for c in suite] + [t["boot_oracle"]]
+        case_level = sum("monitor" in c for c in cases)
+        phase_level = sum("monitor" in ph for c in cases for ph in c.get("phases") or [])
+        self.assertGreater(len(cases), 1)
+        self.assertGreater(phase_level, 0, "the walk must reach the phases' monitors")
+        for c in cases:
+            with self.subTest(case=c.get("id")):
+                self.assertEqual(project.monitor_refusals(c), [])
+        print(f"\nMonitorAllowList: {len(cases) - 1} committed cases and the boot oracle, "
+              f"{case_level} case-level and {phase_level} phase-level monitors, all on the allow-list")
 
 
 if __name__ == "__main__":

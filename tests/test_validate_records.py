@@ -1410,5 +1410,50 @@ class OracleSingleSource(unittest.TestCase):
         self.assertEqual([(a, b) for a, b in zip(before, after) if a != b], [('   "oracle": "exit 0 and more",', '   "oracle": "exit 0",')])
         self.assertTrue(tests.read_text(encoding="utf-8").endswith("}\n"))
 
+
+def _first_difference(gen, disk, path="$"):
+    """The first key path where two parsed schemas differ, key order included, or None."""
+    if isinstance(gen, dict) and isinstance(disk, dict):
+        if list(gen) != list(disk):
+            only_gen = [k for k in gen if k not in disk]
+            only_disk = [k for k in disk if k not in gen]
+            if only_gen:
+                return f"{path}.{only_gen[0]} (generator only)"
+            if only_disk:
+                return f"{path}.{only_disk[0]} (disk only)"
+            return f"{path} (key order: generator {list(gen)}, disk {list(disk)})"
+        for k in gen:
+            d = _first_difference(gen[k], disk[k], f"{path}.{k}")
+            if d:
+                return d
+        return None
+    if isinstance(gen, list) and isinstance(disk, list):
+        for i, (a, b) in enumerate(zip(gen, disk)):
+            d = _first_difference(a, b, f"{path}[{i}]")
+            if d:
+                return d
+        return None if len(gen) == len(disk) else f"{path} (length: generator {len(gen)}, disk {len(disk)})"
+    return None if (type(gen), gen) == (type(disk), disk) else f"{path} (generator {gen!r}, disk {disk!r})"
+
+
+class SchemasGenerator(unittest.TestCase):
+    # WP-187: tools/schemas_gen.py is the single source of docs/schemas; nothing compared the two,
+    # and WP-65 edited evidence-run on disk alone and added evidence-import on disk alone.
+    def test_schemas_gen_matches_docs_schemas(self):
+        # In memory, nothing written: every schema the generator produces is on disk byte for byte
+        # as its own writer would write it, and every schema on disk is one the generator produces.
+        spec = importlib.util.spec_from_file_location("schemas_gen_wp187", REPO / "tools" / "schemas_gen.py")
+        gen = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gen)
+        produced = {f"{name}.schema.json": json.dumps(s, ensure_ascii=False, indent=1) + "\n" for name, s in gen.schemas.items()}
+        on_disk = {p.name: p.read_text(encoding="utf-8") for p in (REPO / "docs" / "schemas").glob("*.schema.json")}
+        self.assertEqual(sorted(set(on_disk) - set(produced)), [], "on disk, not produced by tools/schemas_gen.py")
+        self.assertEqual(sorted(set(produced) - set(on_disk)), [], "produced by tools/schemas_gen.py, not on disk")
+        for name in sorted(produced):
+            if produced[name] != on_disk[name]:
+                where = _first_difference(json.loads(produced[name]), json.loads(on_disk[name])) or "(formatting)"
+                self.fail(f"{name} differs from tools/schemas_gen.py first at {where}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
