@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T000754Z-7124e446-001-a",
+ "started_at": "2026-11-29T00:07:53+00:00",
+ "finished_at": "2026-11-29T00:07:54+00:00",
+ "source_revision": "7124e446b154f8106be870eeff3c867717acd757",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M5-UI-TOOL",
+ "commands": [
+  "python3 -I tests/test_transcript_tool.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46202989596",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "7124e446b154f8106be870eeff3c867717acd757",
+  "head_sha": "5f167dfe59a39094194d161c8ad94e1a1bff4f42",
+  "ref": "refs/pull/23/merge"
+ }
+}
