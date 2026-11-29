@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T181326Z-d8f895a0-001",
+ "started_at": "2026-11-29T18:13:25+00:00",
+ "finished_at": "2026-11-29T18:13:26+00:00",
+ "source_revision": "d8f895a068c167b91d46ef1663ce048aa469aad4",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M5-BIDI",
+ "commands": [
+  "python3 -I tests/test_text.py Bidi"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46281857012",
+  "run_attempt": 1,
+  "workflow": "mutants",
+  "event": "workflow_dispatch",
+  "sha": "d8f895a068c167b91d46ef1663ce048aa469aad4",
+  "head_sha": "d8f895a068c167b91d46ef1663ce048aa469aad4",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}
