@@ -1,0 +1,16 @@
+{
+ "schema_version": "1.0.0",
+ "run_id": "20261128T200640Z-6c913f6c-001-a",
+ "test_id": "TST-M0-004",
+ "verdict": "PASS",
+ "oracle": "tools/pre-merge.sh runs validate-records --strict under set -euo pipefail with no pipe after the validator and exits with its code: on a copy of the repository as committed it exits 0 and prints 'pre-merge: OK'; with one input of a host test edited after its run (a stale verdict) it exits 50 and prints no OK (3 cases, OK)",
+ "expected": "exit 0 + 'OK'",
+ "observed": "exit=0; tail=OK",
+ "inputs_digest": "2e3384388a0ebf71be26d69b576daac4448211be1bd27930100f4135c9d892f4",
+ "inputs": {
+  "tests/test_pre_merge.py": "a4bd1c6227c3a907af6ceccf0bc9605abef4bac7a4633ce423cc507e921c7473",
+  "tools/pre-merge.sh": "aec04e29e21f08874ca9f7f32731e2d986f6b2346bd527f2d5b50a90645c68bf",
+  "tools/project.py": "82f80990c1e02b1cdc2e90a326ea5dad71ec98f8b9dd24e4b7133b477656b0ac"
+ },
+ "claim_tag": "source_backed_fact"
+}
