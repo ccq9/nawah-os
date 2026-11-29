@@ -1,0 +1,16 @@
+.......................................Traceback (most recent call last):
+  File "/tmp/tmpdr2y6n79/tools/fat32.py", line 1092, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/tmpdr2y6n79/tools/fat32.py", line 1087, in main
+    return {"format": cmd_format, "ls": cmd_ls, "cat": cmd_cat, "verify": cmd_verify, "check": cmd_check, "fsck-faulted": cmd_fsck_faulted, "expect": cmd_expect,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpdr2y6n79/tools/fat32.py", line 368, in cmd_format
+    with open(src, "rb") as f:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpdr2y6n79/platform/assets/fonts/OFL.txt'
+...................
+----------------------------------------------------------------------
+Ran 58 tests in 58.153s
+
+OK

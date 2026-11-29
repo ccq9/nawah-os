@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T142706Z-139cca91-001-a",
+ "started_at": "2026-11-29T14:27:06+00:00",
+ "finished_at": "2026-11-29T14:27:07+00:00",
+ "source_revision": "139cca91569e015f8c65bf386f3489639f9206bb",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-MANIFEST-LINT",
+ "commands": [
+  "python3 -I tests/test_m6_manifest.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46270756477",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "139cca91569e015f8c65bf386f3489639f9206bb",
+  "head_sha": "ab40b1badc2943fc71a8a8b410f3f12161d027e7",
+  "ref": "refs/pull/23/merge"
+ }
+}
