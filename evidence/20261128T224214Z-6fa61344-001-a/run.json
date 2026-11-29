@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261128T224214Z-6fa61344-001-a",
+ "started_at": "2026-11-28T22:42:13+00:00",
+ "finished_at": "2026-11-28T22:42:14+00:00",
+ "source_revision": "6fa61344395181453d19eac319102017a55e9477",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M0-004",
+ "commands": [
+  "python3 -I tests/test_pre_merge.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46196320181",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "6fa61344395181453d19eac319102017a55e9477",
+  "head_sha": "7b460ad2a4bb7a37b6ad13a38c084a1903ab95e6",
+  "ref": "refs/pull/23/merge"
+ }
+}
