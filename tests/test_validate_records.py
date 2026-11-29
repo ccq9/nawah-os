@@ -1666,6 +1666,7 @@ class BuildRecordSchema(unittest.TestCase):
     def good(self):
         sha = "ab" * 32
         return {"schema_version": "1.0.0", "target": "pc-qemu", "source_revision": "e3bc2e15b6" + "0" * 30, "build_id": "e3bc2e15b600",
+                "volume_sha256": "ef" * 32,
                 "recipe": [{"volume_path": "HELLO.TXT", "source": "build/pc-qemu/lab-hello.txt", "sha256": "12" * 32},
                            {"volume_path": "SYSTEM/APPS/CLOCK.ELF", "source": "build/pc-qemu/apps/clock.elf", "sha256": sha},
                            {"volume_path": "SYSTEM/APPS/CLOCK.APP", "source": "platform/pc-qemu/apps/CLOCK.APP", "sha256": "34" * 32},
@@ -1684,7 +1685,7 @@ class BuildRecordSchema(unittest.TestCase):
         self.assertEqual(self.errors(self.good()), [])
 
     def test_a_build_record_missing_any_field_is_refused(self):
-        top = ["schema_version", "target", "source_revision", "build_id", "recipe", "entries"]
+        top = ["schema_version", "target", "source_revision", "build_id", "volume_sha256", "recipe", "entries"]
         line = ["volume_path", "source", "sha256"]
         entry = ["id", "entry_path", "entry_sha256", "image_path", "crate", "image_sha256", "refused", "duplicates"]
         for where, fields in (("top", top), ("recipe", line), ("entries", entry)):
@@ -1727,12 +1728,34 @@ class BuildRecordSchema(unittest.TestCase):
         for name, change in {"no recipe line": lambda r: r.update(recipe=[]),
                              "a revision that is no hex": lambda r: r.update(source_revision="unknown"),
                              "a revision of 6 hex": lambda r: r.update(source_revision="abcdef"),
+                             # WP-189 round 6 (D3): the volume's digest is 64 lower-case hex.
+                             "a volume digest of 63 hex": lambda r: r.update(volume_sha256="e" * 63),
+                             "a volume digest in upper case": lambda r: r.update(volume_sha256="EF" * 32),
                              "a field more at the top": lambda r: r.update(extra=1),
                              "a field more in a recipe line": lambda r: r["recipe"][0].update(extra=1)}.items():
             with self.subTest(name):
                 r = self.good()
                 change(r)
                 self.assertNotEqual(self.errors(r), [])
+
+    def test_a_trailing_newline_is_refused_in_each_form(self):
+        # WP-189 round 7 (E8, the fifth red team's V3, V6-V8, V10): `$` in a Python pattern matches
+        # before a final newline; the check matches each form whole, and so does the schema.
+        sys.path.insert(0, str(REPO / "tools"))
+        import project
+        fields = {"schema_version": (lambda r: r, "schema_version"), "source_revision": (lambda r: r, "source_revision"),
+                  "volume_sha256": (lambda r: r, "volume_sha256"),
+                  "volume_path": (lambda r: r["recipe"][0], "recipe[0].volume_path"), "source": (lambda r: r["recipe"][0], "recipe[0].source"),
+                  "sha256": (lambda r: r["recipe"][0], "recipe[0].sha256"),
+                  "entry_sha256": (lambda r: r["entries"][0], "entries[0].entry_sha256"),
+                  "image_sha256": (lambda r: r["entries"][0], "entries[0].image_sha256")}
+        for field, (where, named) in fields.items():
+            with self.subTest(field=field):
+                r = self.good()
+                where(r)[field] += "\n"
+                # Round 8: the whole-form rule's own reason, for each of the eight.
+                self.assertIn(f"{named} is not of its form, whole", project.check_build_record(r), field)
+                self.assertNotEqual(self.errors(r), [], field)
 
     def with_entry(self, fields):
         r = self.good()

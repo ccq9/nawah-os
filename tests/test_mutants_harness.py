@@ -2997,6 +2997,52 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertEqual(mid in mutants.SECURITY, mid not in ("M665", "M676"), mid)
             self.assertEqual(m[5].startswith("SECURITY: "), mid not in ("M665", "M676"), mid)
 
+    def test_the_round_six_build_record_mutants_are_registered(self):
+        # WP-189 round 6 (M680-M697 are WP-181's): the run's revision against the tree's own (M698,
+        # M699), the volume read back (M700) and its digest (M701), the guest's refusals and its
+        # bound (M702-M714), the elf= base folded (M715), the override filter (M716), the recorded
+        # revision (M717), the recipe's order (M718) on tools/project.py killed by TST-M5-LAB-TOOL;
+        # the crate's name (M719) by TST-M0-001. SECURITY but M715 and M716; anchor once; M6 gate.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for n in range(698, 720):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)),
+                             ("tools/project.py", ["TST-M0-001"] if n == 719 else ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid not in ("M715", "M716"), mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid not in ("M715", "M716"), mid)
+
+    def test_the_round_seven_build_record_mutants_are_registered(self):
+        # WP-189 round 7: the volume's registry checked again (M720), the volume digest of the bytes
+        # read back (M721), the whole forms (M722, killed by TST-M0-001), fresh=False (M723) and the
+        # fifth red team's gaps (M724-M730), on tools/project.py; SECURITY M720-M722 and M726-M728.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        # Round 8: an entry removed after the decision (M731, SECURITY), the manifests the volume takes (M732).
+        for n in range(720, 733):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)),
+                             ("tools/project.py", ["TST-M0-001"] if n == 722 else ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n in (720, 721, 722, 726, 727, 728, 731)
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_named_cases_print_each_case(self):
+        # WP-189 round 7 (E6): CI's output names each case with its result, as
+        # tests/test_validate_records.py's does: the three files end in unittest.main(verbosity=2).
+        for name in ("tests/test_monitor_steps.py", "tests/test_mutants_harness.py", "tests/test_validate_records.py"):
+            with self.subTest(name):
+                last = (ROOT / name).read_text(encoding="utf-8").rstrip().splitlines()[-1]
+                self.assertEqual(last, "    unittest.main(verbosity=2)")
+
     def test_the_monitor_allow_list_mutants_are_registered(self):
         # WP-188: the monitor allow-list matched by prefix (M609), the phases' monitors skipped
         # (M610), the screendump argument unchecked (M611), the check never asked (M612); each
@@ -3455,4 +3501,4 @@ class GateOracles(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    unittest.main(verbosity=2)

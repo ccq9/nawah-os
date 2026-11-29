@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$comment": "build/<target>/build-record.json (WP-189): every file put on the volume, in the order it was put there, with its source under the tree and its sha256, and every registry entry (*.APP on the volume) as the guest's parser reads it: its refusal, or the image its elf= names, the crate whose build output the placed bytes are, their sha256 and the other volume paths of the same bytes. project.py check_build_record checks what this schema cannot: one line per volume path, and each entry's digests equal to its recipe lines.",
+ "$comment": "build/<target>/build-record.json (WP-189): every file put on the volume, in the order it was put there, with its source under the tree and its sha256, and the sha256 of the volume as made (volume_sha256), and every registry entry (*.APP on the volume) as the guest's parser reads it: its refusal, or the image its elf= names, the crate whose build output the placed bytes are, their sha256 and the other volume paths of the same bytes. project.py check_build_record checks what this schema cannot: one line per volume path, and each entry's digests equal to its recipe lines.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -8,13 +8,14 @@
   "target",
   "source_revision",
   "build_id",
+  "volume_sha256",
   "recipe",
   "entries"
  ],
  "properties": {
   "schema_version": {
    "type": "string",
-   "pattern": "^1\\.0\\.0$"
+   "pattern": "^1\\.0\\.0$(?!\\n)"
   },
   "target": {
    "type": "string",
@@ -22,7 +23,7 @@
   },
   "source_revision": {
    "type": "string",
-   "pattern": "^[0-9a-f]{7,64}$"
+   "pattern": "^[0-9a-f]{7,64}$(?!\n)"
   },
   "build_id": {
    "type": [
@@ -30,6 +31,10 @@
     "null"
    ],
    "minLength": 1
+  },
+  "volume_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$(?!\\n)"
   },
   "recipe": {
    "type": "array",
@@ -45,15 +50,15 @@
     "properties": {
      "volume_path": {
       "type": "string",
-      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
      },
      "source": {
       "type": "string",
-      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
      },
      "sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
      }
     }
    }
@@ -80,32 +85,32 @@
      },
      "entry_path": {
       "type": "string",
-      "pattern": "^SYSTEM/APPS/[^/]+\\.APP$"
+      "pattern": "^SYSTEM/APPS/[^/\\n]+\\.APP$(?!\n)"
      },
      "entry_sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
      },
      "image_path": {
       "type": [
        "string",
        "null"
       ],
-      "pattern": "^SYSTEM/APPS/[A-Z0-9_]{1,8}\\.ELF$"
+      "pattern": "^SYSTEM/APPS/[A-Z0-9_]{1,8}\\.ELF$(?!\n)"
      },
      "crate": {
       "type": [
        "string",
        "null"
       ],
-      "pattern": "^user/apps/[a-z0-9_]{1,8}$"
+      "pattern": "^user/apps/[a-z0-9_]{1,8}$(?!\n)"
      },
      "image_sha256": {
       "type": [
        "string",
        "null"
       ],
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
      },
      "refused": {
       "enum": [
@@ -134,7 +139,7 @@
       "uniqueItems": true,
       "items": {
        "type": "string",
-       "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+       "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
       }
      }
     },

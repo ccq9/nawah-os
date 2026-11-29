@@ -493,8 +493,14 @@ class PrepareDiskFiles(unittest.TestCase):
         (root / "platform" / "t" / "lab" / "leak.txt").symlink_to("/etc/hostname")
         self.image = root / "build" / "t" / "disk.img"
         t = {"qemu": {"disk": {"size_mib": 64}}}
-        # No git here: the revision is the run's tree identity, as cmd_boot's begin_run gives it.
-        with mock.patch.object(project, "ROOT", root), mock.patch.object(project, "RUN_TREE", ("0123abcd" * 5, [])):
+        # A repository of its own, and the real begin_run before prepare_disk as cmd_boot calls
+        # them (WP-189 round 6: the run's revision must be the tree's own, so no fixed stand-in).
+        g = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+        subprocess.run(g + ["add", "-A"], check=True)
+        subprocess.run(g + ["commit", "-qm", "tree"], check=True)
+        with mock.patch.object(project, "ROOT", root), mock.patch.object(project, "RUN_TREE", None):
+            project.begin_run()
             img = project.prepare_disk(t, "t", fresh=True, files=files)
         return img
 
@@ -516,6 +522,14 @@ class PrepareDiskFiles(unittest.TestCase):
         img = self.make(None)
         self.assertEqual(self.cat(img, "SYSTEM/SERVICES.TXT"), b"good manifest\n")
         self.assertEqual(self.cat(img, "SYSTEM/SVCMGR.ELF"), b"svcmgr image")
+
+    def test_a_volume_file_named_twice_is_refused_by_its_name(self):
+        # Round 7 (sweep L1): two disk_files naming one volume file in two cases of its letters are
+        # refused by disk_file_args itself, with its reason, before any image.
+        with self.assertRaises(SystemExit) as cm:
+            self.make({"SYSTEM/SERVICES.TXT": "platform/t/lab/bad.txt", "system/services.txt": "platform/t/lab/bad.txt"})
+        self.assertEqual(str(cm.exception), "disk_files: 'system/services.txt': the volume file is named twice")
+        self.assertFalse(self.image.exists())
 
     def test_bad_entries_are_refused(self):
         for files in ({"SYSTEM/SERVICES.TXT": "platform/t/lab/absent.txt"},
@@ -554,7 +568,7 @@ class PrepareDiskRegistry(unittest.TestCase):
     REAL = pathlib.Path(project.__file__).resolve().parent.parent
 
     def make(self, entries, elves, files=None, crates=(), lab=None, root=None, bare_crates=(), keep_failure=False,
-             inside=None, own_git=True):
+             inside=None, own_git=True, real_run=False):
         if root is None:
             if inside is None:
                 td = tempfile.TemporaryDirectory()
@@ -605,6 +619,8 @@ class PrepareDiskRegistry(unittest.TestCase):
         t = {"qemu": {"disk": {"size_mib": 64}}}
         self.root = root
         with mock.patch.object(project, "ROOT", root), mock.patch.object(project, "RUN_TREE", None):
+            if real_run:
+                project.begin_run()  # the real one, as every entry point calls it before prepare_disk
             img = project.prepare_disk(t, "t", fresh=True, files=files)
         rec = root / "build" / "t" / "build-record.json"
         return img, json.loads(rec.read_text(encoding="utf-8")) if rec.exists() else None
@@ -758,6 +774,15 @@ class PrepareDiskRegistry(unittest.TestCase):
         for name, text in cases.items():
             with self.subTest(refusal=name):
                 self.refused({"CLOCK.APP": text}, "clock", "SYSTEM/APPS/CLOCK.APP", name)
+        # Round 7 (sweep L126, L129a, L129c, L129d, L134): the other forms of three refusals.
+        more = [("BAD_ELF", "a suffix after the path", good.replace("CLOCK.ELF", "CLOCK.ELFX")),
+                ("BAD_NAME", "33 bytes", good.replace("name.en=x", "name.en=" + "x" * 33)),
+                ("BAD_NAME", "a space last", good.replace("name.en=x", "name.en=x ")),
+                ("BAD_NAME", "a forbidden character", good.replace("name.en=x", "name.en=x#y")),
+                ("BAD_DEPS", "a letter outside a-z", good.replace("deps=-", "deps=Display"))]
+        for name, form, text in more:
+            with self.subTest(refusal=name, form=form):
+                self.refused({"CLOCK.APP": text}, "clock", "SYSTEM/APPS/CLOCK.APP", name)
         with self.subTest(refusal="BAD_UTF8"):
             img, rec = self.make({}, {"clock": b"clock image"}, files={"SYSTEM/APPS/CLOCK.APP": "platform/t/lab/clock.app"},
                                  lab={"clock.app": good.encode().replace(b"name.en=x", b"name.en=\xff")})
@@ -787,7 +812,8 @@ class PrepareDiskRegistry(unittest.TestCase):
             with self.subTest(stem=stem):
                 with self.assertRaises(SystemExit) as cm:
                     self.make({"X.APP": entry_text("x", f"/SYSTEM/APPS/{stem.upper()}.ELF")}, {stem: b"system image"})
-                self.assertIn(f"SYSTEM/{stem.upper()}.ELF", str(cm.exception))
+                # Round 7: refused by the decision before the volume, not by the record's second look.
+                self.assertEqual(str(cm.exception), f"prepare_disk: SYSTEM/APPS/X.APP names the image of /SYSTEM/{stem.upper()}.ELF, a binary the system loads")
                 self.assertFalse((self.root / "build" / "t" / "disk.img").exists())
                 self.assertFalse((self.root / "build" / "t" / "build-record.json").exists())
 
@@ -824,9 +850,22 @@ class PrepareDiskRegistry(unittest.TestCase):
             self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
             project.prepare_disk(t, "t", fresh=True)
             self.assertTrue((out / "build-record.json").exists())
-            next((self.root / "platform" / "assets" / "fonts").iterdir()).unlink()  # the volume build fails
-            with self.assertRaises(subprocess.CalledProcessError):
+            # Round 7 (E3): a source of the recipe missing is refused by name, neither file left.
+            src, dst = next(iter(project.FONT_FILES.items()))
+            font = self.root / "platform" / "assets" / "fonts" / src
+            data = font.read_bytes()
+            font.unlink()
+            with self.assertRaises(SystemExit) as cm:
                 project.prepare_disk(t, "t", fresh=True)
+            self.assertEqual(str(cm.exception), f"prepare_disk: the source of SYSTEM/FONTS/{project.ascii_upper(dst)} is missing: platform/assets/fonts/{src}; no volume is made")
+            self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
+            font.write_bytes(data)
+            project.prepare_disk(t, "t", fresh=True)
+            self.assertTrue((out / "build-record.json").exists())
+            # The volume build fails: fat32.py is given a file in a directory the volume lacks (round 6:
+            # a missing source now fails earlier, when the recipe's digests are read before the volume).
+            with self.assertRaises(subprocess.CalledProcessError):
+                project.prepare_disk(t, "t", fresh=True, files={"NODIR/X.TXT": "platform/t/manifests/services.txt"})
             self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
 
     def test_a_record_the_check_refuses_leaves_neither_file(self):
@@ -933,6 +972,196 @@ class PrepareDiskRegistry(unittest.TestCase):
             self.root = tree
         rec = json.loads((wt / "build" / "t" / "build-record.json").read_text(encoding="utf-8"))
         self.assertEqual(rec["source_revision"], wt_head)
+
+    def head(self, root):
+        return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+    def test_a_run_tree_of_another_repository_makes_no_volume(self):
+        # Round 6, D1: through the REAL begin_run (no stand-in), as every entry point calls it
+        # before prepare_disk: the run's revision (the shared git(), which keeps GIT_* and climbs
+        # to an outer repository) names another repository's HEAD; no volume, neither file.
+        outer = self.outer_repo()
+        outer_head = self.head(outer)
+        with self.subTest(attack="GIT_DIR alone naming another repository"):
+            self.make({}, {"idle": b"idle image"})
+            head = self.head(self.root)
+            self.assertNotEqual(head, outer_head)
+            with mock.patch.dict(os.environ, {"GIT_DIR": str(outer / ".git")}):
+                os.environ.pop("GIT_WORK_TREE", None)
+                with self.assertRaises(SystemExit) as cm:
+                    self.make({}, {"idle": b"idle image"}, root=self.root, real_run=True)
+            self.assertIsNone(project.RUN_TREE)
+            self.assertEqual(str(cm.exception), f"prepare_disk: the run's revision {outer_head!r} is not the tree's own {head!r}; no volume is made")
+            self.neither()
+        with self.subTest(attack="a tree with no repository of its own inside another"):
+            with self.assertRaises(SystemExit) as cm:
+                self.make({}, {"idle": b"idle image"}, inside=outer, own_git=False, real_run=True)
+            self.assertIsNone(project.RUN_TREE)
+            self.assertEqual(str(cm.exception), "prepare_disk: the tree's source revision cannot be read (its own repository gave None); no volume is made without it")
+            self.neither()
+        with self.subTest(control="the tree's own repository"):
+            img, rec = self.make({}, {"idle": b"idle image"}, real_run=True)
+            self.assertIsNone(project.RUN_TREE)
+            self.assertEqual(rec["source_revision"], self.head(self.root))
+            self.assertEqual(self.cat(img, "SYSTEM/IDLE.ELF"), b"idle image")
+
+    def test_a_source_changed_before_the_volume_is_made_is_refused(self):
+        # Round 6, D2: the recipe's digests are taken from the sources before the volume is made
+        # and compared with the bytes read back from the volume: a source that changes in between
+        # (the seam: the function that runs fat32.py) leaves neither file.
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        real = project.run_fat32
+        def change_then_make(cmd):
+            (self.root / "build" / "t" / "apps" / "clock.elf").write_bytes(b"another image")
+            real(cmd)
+        with mock.patch.object(project, "run_fat32", change_then_make):
+            with self.assertRaises(SystemExit) as cm:
+                self.prepare(fresh=True)
+        self.assertEqual(str(cm.exception), "build record: recipe: SYSTEM/APPS/CLOCK.ELF: the bytes on the volume are not those the recipe read from build/t/apps/clock.elf")
+        self.neither()
+
+    def test_the_record_holds_the_volumes_bytes_not_the_sources_after(self):
+        # Round 6, D2: a source changed once the volume is made does not change the record: every
+        # line's digest is that of the bytes the test reads back from the volume.
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        real = project.run_fat32
+        def make_then_change(cmd):
+            real(cmd)
+            (self.root / "build" / "t" / "apps" / "clock.elf").write_bytes(b"another image")
+            (self.root / "platform" / "t" / "apps" / "CLOCK.APP").write_text(entry_text("clock", "/SYSTEM/APPS/NOTES.ELF"))
+        with mock.patch.object(project, "run_fat32", make_then_change):
+            img = self.prepare(fresh=True)
+        rec = json.loads((self.root / "build" / "t" / "build-record.json").read_text(encoding="utf-8"))
+        for line in rec["recipe"]:
+            self.assertEqual(line["sha256"], self.sha(self.cat(img, line["volume_path"])), line)
+        e = self.entry(rec, "SYSTEM/APPS/CLOCK.APP")
+        self.assertEqual((e["image_path"], e["image_sha256"]), ("SYSTEM/APPS/CLOCK.ELF", self.sha(b"clock image")))
+
+    def test_the_record_names_the_volume(self):
+        # Round 6, D3: volume_sha256 is the sha256 of disk.img as made; an image changed before the
+        # record is written (the seam: check_build_record) is refused, neither file left.
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        self.assertEqual(rec["volume_sha256"], self.sha(img.read_bytes()))
+        real = project.check_build_record
+        def change_then_check(record):
+            data = bytearray(img.read_bytes())
+            data[-1] ^= 0xFF  # a byte of the raw pattern tail, outside every file
+            img.write_bytes(bytes(data))
+            return real(record)
+        with mock.patch.object(project, "check_build_record", change_then_check):
+            with self.assertRaises(SystemExit) as cm:
+                self.prepare(fresh=True)
+        self.assertEqual(str(cm.exception), "build record: volume_sha256 is not the sha256 of build/t/disk.img as it is written")
+        self.neither()
+
+    def test_an_entry_rewritten_after_the_decision_is_refused(self):
+        # Round 7, E1: the placement is decided on the entries as read before the volume; the
+        # record's registry is the one read back from the volume, and the decision and the
+        # system-binary rule are applied to it again. The seam (build_recipe, after the decision)
+        # rewrites CLOCK.APP to name SVCMGR's image: refused with its reasons, neither file.
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image", "svcmgr": b"svcmgr image"})
+        real = project.build_recipe
+        def rewrite(text):
+            def then_recipe(cmd):
+                (self.root / "platform" / "t" / "apps" / "CLOCK.APP").write_text(text)
+                return real(cmd)
+            return then_recipe
+        with mock.patch.object(project, "build_recipe", rewrite(entry_text("clock", "/SYSTEM/APPS/SVCMGR.ELF"))):
+            with self.assertRaises(SystemExit) as cm:
+                self.prepare(fresh=True)
+        self.assertEqual(str(cm.exception), "build record: registry: SYSTEM/APPS/CLOCK.APP on the volume is not the entry the placement was decided on; "
+                                            "registry: SYSTEM/APPS/CLOCK.APP names the image of /SYSTEM/SVCMGR.ELF, a binary the system loads")
+        self.neither()
+        # The control: the same seam writing the same entry back makes the volume and its record.
+        (self.root / "platform" / "t" / "apps" / "CLOCK.APP").write_text(entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"))
+        with mock.patch.object(project, "build_recipe", rewrite(entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"))):
+            img = self.prepare(fresh=True)
+        self.assertEqual(self.cat(img, "SYSTEM/APPS/CLOCK.ELF"), b"clock image")
+        self.assertTrue((self.root / "build" / "t" / "build-record.json").exists())
+
+    def test_an_entry_removed_after_the_decision_is_refused(self):
+        # Round 8 (the red team's R03): CALC.APP, beside CLOCK.APP, is removed once the decision has
+        # read it (the seam: the first read_registry): the volume's registry lacks an entry the
+        # placement was decided on: refused with its reason, neither file.
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"), "CALC.APP": entry_text("calc", "/SYSTEM/APPS/CALC.ELF")},
+                  {"clock": b"clock image"})
+        real = project.read_registry
+        calls = []
+        def remove_after_the_decision(order):
+            out = real(order)
+            calls.append(1)
+            if len(calls) == 1:
+                (self.root / "platform" / "t" / "apps" / "CALC.APP").unlink()
+            return out
+        with mock.patch.object(project, "read_registry", remove_after_the_decision):
+            with self.assertRaises(SystemExit) as cm:
+                self.prepare(fresh=True)
+        self.assertEqual(str(cm.exception), "build record: registry: SYSTEM/APPS/CALC.APP on the volume is not the entry the placement was decided on")
+        self.neither()
+
+    def test_the_system_binaries_are_read_from_the_manifests_the_volume_takes(self):
+        # Round 8 (sweep L178): the volume takes platform/<t>/manifests/*.txt alone; a binary named
+        # only by a file there of another suffix is no binary the system loads, and an entry may name it.
+        self.make({}, {"idle": b"idle image"})
+        (self.root / "platform" / "t" / "manifests" / "notes.md").write_text("other /SYSTEM/OTHER.ELF\n")
+        with mock.patch.object(project, "ROOT", self.root):
+            system = project.system_binaries("t")
+        self.assertIn("SYSTEM/DISPLAYD.ELF", system)
+        self.assertNotIn("SYSTEM/OTHER.ELF", system)
+        (self.root / "platform" / "t" / "apps" / "OTHER.APP").write_text(entry_text("other", "/SYSTEM/APPS/OTHER.ELF"))
+        (self.root / "build" / "t" / "apps" / "other.elf").write_bytes(b"other image")
+        img = self.prepare(fresh=True)
+        self.assertEqual(self.cat(img, "SYSTEM/APPS/OTHER.ELF"), b"other image")
+        self.absent(img, "NOTES.MD")
+
+    def test_an_image_changed_during_the_registry_read_back_is_refused(self):
+        # Round 7, E2: volume_sha256 is the digest of the bytes the read-back saw; an image changed
+        # inside the second read_registry (the volume's) is refused, neither file left.
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        real = project.read_registry
+        calls = []
+        def change_on_the_second(order):
+            calls.append(1)
+            if len(calls) == 2:
+                data = bytearray(img.read_bytes())
+                data[-1] ^= 0xFF
+                img.write_bytes(bytes(data))
+            return real(order)
+        with mock.patch.object(project, "read_registry", change_on_the_second):
+            with self.assertRaises(SystemExit) as cm:
+                self.prepare(fresh=True)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(str(cm.exception), "build record: volume_sha256 is not the sha256 of build/t/disk.img as it is written")
+        self.neither()
+
+    def test_a_kept_disk_is_not_remade(self):
+        # Round 7, E8 (sweep L18): fresh=False on an existing disk keeps its bytes and its record
+        # (bytes and modification time) as they were.
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        record = self.root / "build" / "t" / "build-record.json"
+        state = lambda: (self.sha(img.read_bytes()), img.stat().st_mtime_ns, record.read_bytes(), record.stat().st_mtime_ns)
+        before = state()
+        self.assertEqual(self.prepare(fresh=False), img)
+        self.assertEqual(state(), before)
+
+    def test_an_app_file_outside_the_registry_directory_is_no_entry(self):
+        # Round 7 (sweep L262): a *.APP a case places outside SYSTEM/APPS/ is no registry entry.
+        img, rec = self.make({}, {"idle": b"idle image"}, files={"SYSTEM/X.APP": "platform/t/lab/x.app"},
+                             lab={"x.app": entry_text("x", "/SYSTEM/APPS/IDLE.ELF")})
+        self.assertEqual(rec["entries"], [])
+        self.assertEqual(self.cat(img, "SYSTEM/IDLE.ELF"), b"idle image")
+        self.assertEqual(self.cat(img, "SYSTEM/X.APP"), entry_text("x", "/SYSTEM/APPS/IDLE.ELF").encode())
+
+    def test_the_verdicts_inputs_hold_the_tools_the_cases_run(self):
+        # Round 6, D5: the cases execute tools/schemas_gen.py (build_record_schema_errors) and read
+        # volumes back with tools/fat32.py: a change of either stales TST-M5-LAB-TOOL's verdict.
+        suite = next(s for s in project.HOST_SUITES["M5"] if s["id"] == "TST-M5-LAB-TOOL")
+        for path in ("tools/schemas_gen.py", "tools/fat32.py", "tools/project.py", "tests/test_monitor_steps.py",
+                     "platform/pc-qemu/target.json"):
+            self.assertIn(path, suite["inputs"])
+        # Round 7, E5: what the cases read from the committed tree (system_binaries, the committed entries).
+        for glob in ("platform/pc-qemu/apps/*.APP", "platform/pc-qemu/manifests/*", "kernel/src/**/*.rs", "user/**/*.rs"):
+            self.assertIn(glob, suite["input_globs"])
 
     def test_a_record_the_schema_refuses_leaves_neither_file(self):
         # A2: an empty build id is refused by evidence-build (minLength 1) when the record is written.
@@ -1192,4 +1421,4 @@ class MonitorAllowList(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)
