@@ -1,0 +1,30 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T154728Z-5ef12f59-001-a",
+ "started_at": "2026-11-29T15:47:27+00:00",
+ "finished_at": "2026-11-29T15:47:30+00:00",
+ "source_revision": "5ef12f59adfb7ea967a761b5dff7c1dc0ef52d2b",
+ "dirty_state": false,
+ "dirty_paths": [],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "pc-qemu-e0",
+ "worker": "verification-runner",
+ "purpose": "build",
+ "commands": [
+  "clang -target x86_64-unknown-windows -ffreestanding -fshort-wchar -mno-red-zone -fno-stack-protector -fno-builtin -nostdlib -O2 -Wall -Wextra -Werror -DBUILD_ID=5ef12f59adfb -c boot/e0/main.c -o /home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/e0.o",
+  "lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib /home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/e0.o /out:/home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/E0.EFI"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46280040136",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "5ef12f59adfb7ea967a761b5dff7c1dc0ef52d2b",
+  "head_sha": "d8f895a068c167b91d46ef1663ce048aa469aad4",
+  "ref": "refs/pull/23/merge"
+ }
+}

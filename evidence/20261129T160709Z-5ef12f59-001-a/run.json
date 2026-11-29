@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T160709Z-5ef12f59-001-a",
+ "started_at": "2026-11-29T16:07:09+00:00",
+ "finished_at": "2026-11-29T16:07:09+00:00",
+ "source_revision": "5ef12f59adfb7ea967a761b5dff7c1dc0ef52d2b",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-UI-CONFIRM",
+ "commands": [
+  "cargo test --offline --release -p libui --target x86_64-unknown-linux-gnu --test confirm"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46280040136",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "5ef12f59adfb7ea967a761b5dff7c1dc0ef52d2b",
+  "head_sha": "d8f895a068c167b91d46ef1663ce048aa469aad4",
+  "ref": "refs/pull/23/merge"
+ }
+}

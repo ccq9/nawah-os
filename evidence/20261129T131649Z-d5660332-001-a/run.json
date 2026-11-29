@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T131649Z-d5660332-001-a",
+ "started_at": "2026-11-29T13:16:48+00:00",
+ "finished_at": "2026-11-29T13:16:49+00:00",
+ "source_revision": "d566033215e2dff304274115118d797c103b79ab",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M5-SCREEN-TOOL",
+ "commands": [
+  "python3 -I tests/test_screen_tool.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46263918236",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "d566033215e2dff304274115118d797c103b79ab",
+  "head_sha": "d9910414b10ae13087a6c7ada37f50e1f43513bd",
+  "ref": "refs/pull/23/merge"
+ }
+}
