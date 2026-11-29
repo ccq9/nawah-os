@@ -551,6 +551,212 @@ class ValidateRecords(unittest.TestCase):
         self.assert_modes(0, None, modes=("--strict", None))
         (TMP / "evidence" / "note.txt").unlink()
 
+    # WP-186 (the owner's answer of 2026-11-28): a done work item that names no test may cite a CI
+    # jobs record, evidence/ci/<digits>/jobs.json (an object with conclusion, name and steps, its
+    # conclusion success, each step success or skipped) beside a run.json whose id is <digits> and
+    # whose conclusion is success. Any other state of such a file is an error under --gate naming
+    # the first reason; --strict and the plain mode exit 0 as before. Two items, two steps.
+    JOBS = ("evidence/ci/1/jobs.json", "evidence/ci/2/jobs.json")
+    GOOD_STEPS = [{"name": "a", "conclusion": "success"}, {"name": "b", "conclusion": "success"}]
+
+    def jobs_record(self, rel, jobs=None, run=None):
+        """A CI jobs record at rel with run.json beside it; a str is written as it is, run=False writes none."""
+        p = TMP / rel; p.parent.mkdir(parents=True, exist_ok=True)
+        if jobs is None: jobs = {"conclusion": "success", "name": "verify", "steps": copy.deepcopy(self.GOOD_STEPS)}
+        if run is None: run = {"id": int(p.parent.name) if p.parent.name.isdigit() else p.parent.name, "conclusion": "success"}
+        p.write_text(jobs if isinstance(jobs, str) else json.dumps(jobs))
+        if run is not False:
+            (p.parent / "run.json").write_text(run if isinstance(run, str) else json.dumps(run))
+
+    def two_items_citing_jobs(self, refs=JOBS, test_ids=((), ())):
+        """WP-00 and WP-01 done, each citing its own ref; TST-M0-001 PASS on an imported run."""
+        fresh_evidence(); r = base_records(); self.passing_first_test(r)
+        w1 = copy.deepcopy(r["work-items"][0]); w1["id"] = "WP-01"; r["work-items"].append(w1)
+        for w, ref, tids in zip(r["work-items"], refs, test_ids):
+            w.update(status="done", status_history=["planned", "active", "done"], evidence_refs=[ref], test_ids=list(tids))
+        for ref in refs:
+            if ref.startswith("evidence/ci/") or ref.endswith("jobs.json") or ref.endswith("other.json"):
+                self.jobs_record(ref)
+        write_all(r)
+        return r
+
+    def refused(self, which, reason, rel=None):
+        rel = rel or self.JOBS[which]
+        self.assert_modes(50, f"ERROR work-items/WP-0{which}: evidence {rel}: CI jobs record refused: {reason}", modes=("--gate",))
+        self.assert_modes(0, None, modes=("--strict", None))
+
+    def test_gate_accepts_a_ci_jobs_record_of_an_item_naming_no_test(self):
+        self.two_items_citing_jobs()
+        self.assert_modes(0, None)
+        # control: WP-184's plain file, cited by the second item, is still refused with today's line
+        (TMP / "evidence" / "note.txt").write_text("trust me\n")
+        self.two_items_citing_jobs(refs=(self.JOBS[0], "evidence/note.txt"))
+        (TMP / "evidence" / "note.txt").write_text("trust me\n")
+        self.assert_modes(50, "ERROR work-items/WP-01: evidence evidence/note.txt is a file, not a run directory", modes=("--gate",))
+        self.assert_modes(0, None, modes=("--strict", None))
+
+    def test_gate_refuses_a_ci_jobs_record_whose_conclusion_is_not_success(self):
+        good = {"conclusion": "success", "name": "verify", "steps": self.GOOD_STEPS}
+        for label, jobs, reason in (("failure", dict(good, conclusion="failure"), "conclusion is 'failure'"),
+                                    ("cancelled", dict(good, conclusion="cancelled"), "conclusion is 'cancelled'"),
+                                    ("neutral", dict(good, conclusion="neutral"), "conclusion is 'neutral'"),
+                                    ("null", dict(good, conclusion=None), "conclusion is None"),
+                                    ("absent", {"name": "verify", "steps": self.GOOD_STEPS}, "keys missing ['conclusion']"),
+                                    ("name absent", {"conclusion": "success", "steps": self.GOOD_STEPS}, "keys missing ['name']"),
+                                    ("name null", dict(good, name=None), "name is not a non-empty string"),
+                                    ("name empty", dict(good, name=""), "name is not a non-empty string"),
+                                    ("steps absent", {"conclusion": "success", "name": "verify"}, "keys missing ['steps']"),
+                                    ("not an object", json.dumps([good]), "jobs.json is not a JSON object"),
+                                    ("not JSON", "{conclusion: success", "jobs.json is not JSON")):
+            for which in (0, 1):
+                with self.subTest(label=label, item=which):
+                    self.two_items_citing_jobs(); self.jobs_record(self.JOBS[which], jobs=jobs)
+                    self.refused(which, reason)
+
+    def test_gate_refuses_a_ci_jobs_record_with_a_step_not_passed(self):
+        failed_second = [self.GOOD_STEPS[0], {"name": "b", "conclusion": "failure"}]
+        second = lambda c: [self.GOOD_STEPS[0], {"name": "b", "conclusion": c}]
+        skipped = {"name": "b", "conclusion": "skipped"}
+        for label, steps, reason in (("a failed step", failed_second, "step 2 conclusion is 'failure'"),
+                                     ("a failed first step", [{"name": "a", "conclusion": "failure"}, self.GOOD_STEPS[1]], "step 1 conclusion is 'failure'"),
+                                     ("cancelled", second("cancelled"), "step 2 conclusion is 'cancelled'"),
+                                     ("timed_out", second("timed_out"), "step 2 conclusion is 'timed_out'"),
+                                     ("null", second(None), "step 2 conclusion is None"),
+                                     ("every step skipped", [dict(skipped, name="a"), skipped], "no step succeeded"),
+                                     ("empty", [], "steps is not a non-empty list"),
+                                     ("not a list", {"a": "success"}, "steps is not a non-empty list"),
+                                     ("not an object", [self.GOOD_STEPS[0], "success"], "step 2 conclusion is None")):
+            for which in (0, 1):
+                with self.subTest(label=label, item=which):
+                    self.two_items_citing_jobs()
+                    self.jobs_record(self.JOBS[which], jobs={"conclusion": "success", "name": "verify", "steps": steps})
+                    self.refused(which, reason)
+        # control: a skipped step beside a success (a job may end success over a step allowed to fail)
+        self.two_items_citing_jobs()
+        self.jobs_record(self.JOBS[1], jobs={"conclusion": "success", "name": "verify",
+                                             "steps": [self.GOOD_STEPS[0], {"name": "b", "conclusion": "skipped"}]})
+        self.assert_modes(0, None)
+
+    def test_gate_refuses_a_ci_jobs_record_whose_run_json_differs(self):
+        for label, run, reason in (("missing", False, "run.json missing"),
+                                   ("another id", None, "run.json id {other} is not the run of its path ({own})"),
+                                   ("failure", "failure", "run.json conclusion is 'failure'"),
+                                   ("id a string", {"id": "{own}"}, "run.json id '{own}' is not an integer"),
+                                   ("id a float", {"id": "float"}, "run.json id {own}.0 is not an integer"),
+                                   ("id true", {"id": True}, "run.json id True is not an integer"),
+                                   ("not JSON", "{id: 1", "run.json is not JSON"),
+                                   ("not an object", "[1]", "run.json is not a JSON object")):
+            for which in (0, 1):
+                with self.subTest(label=label, item=which):
+                    own, other = which + 1, 2 - which
+                    self.two_items_citing_jobs()
+                    p = TMP / self.JOBS[which]
+                    if run is False:
+                        (p.parent / "run.json").unlink()
+                    elif label == "another id":
+                        (p.parent / "run.json").write_text(json.dumps({"id": other, "conclusion": "success"}))
+                    elif run == "failure":
+                        (p.parent / "run.json").write_text(json.dumps({"id": own, "conclusion": "failure"}))
+                    elif isinstance(run, dict):
+                        rid = {"{own}": str(own), "float": float(own)}.get(run["id"], run["id"])
+                        (p.parent / "run.json").write_text(json.dumps({"id": rid, "conclusion": "success"}))
+                    else:
+                        (p.parent / "run.json").write_text(run)
+                    self.refused(which, reason.format(own=own, other=other))
+
+    def test_a_ci_jobs_record_path_has_ascii_digits_alone(self):
+        # Arabic-Indic digits (\d matches them) are no run id. The work-items schema refuses such a
+        # ref before the evidence check in every mode, so the pattern is pinned directly, then the
+        # record through the command, its run.json id the same string.
+        arabic = "evidence/ci/\u0661\u0662/jobs.json"
+        self.assertIsNone(project.CI_JOBS_RE.fullmatch(arabic))
+        self.assertIsNotNone(project.CI_JOBS_RE.fullmatch("evidence/ci/0123456789/jobs.json"))
+        self.two_items_citing_jobs(refs=(self.JOBS[0], arabic))
+        (TMP / arabic).parent.joinpath("run.json").write_text(json.dumps({"id": "\u0661\u0662", "conclusion": "success"}))
+        for mode in ("--gate", "--strict", None):
+            rc, out = self.cli(*([mode] if mode else []))
+            self.assertEqual(rc, 50, out)
+            self.assertFalse([l for l in out.splitlines() if "CI jobs record" in l], out)
+            self.assertIn("ERROR work-items: schema: records/1/evidence_refs/0: ", out)
+        shutil.rmtree(TMP / "evidence" / "ci", True)  # a later case reads every entry under evidence/
+
+    def test_gate_refuses_a_ci_jobs_record_whose_path_has_a_leading_zero(self):
+        # evidence/ci/007/jobs.json beside a run.json whose id is 7: the path's digits are not the id's.
+        rel = "evidence/ci/007/jobs.json"
+        self.two_items_citing_jobs(refs=(self.JOBS[0], rel))
+        self.refused(1, "run.json id 7 is not the run of its path (007)", rel=rel)
+
+    def test_gate_refuses_a_ci_jobs_record_that_cannot_be_read(self):
+        # The tests run as root, who reads any file whatever its mode, and a FIFO or a directory is no
+        # file (`missing`): the read is made to fail by patching Path.read_text for that one path.
+        real = Path.read_text
+        for which in (0, 1):
+            for name in ("jobs.json", "run.json"):
+                with self.subTest(item=which, file=name):
+                    self.two_items_citing_jobs()
+                    target = os.path.realpath(TMP / self.JOBS[which].replace("jobs.json", name))
+                    def read_text(path, *a, **k):
+                        if os.path.realpath(path) == target:
+                            raise PermissionError(13, "Permission denied", str(path))
+                        return real(path, *a, **k)
+                    with unittest.mock.patch.object(Path, "read_text", read_text):
+                        self.refused(which, f"{name} unreadable")
+
+    def test_gate_refuses_a_ci_jobs_record_behind_a_symbolic_link(self):
+        # Each link points at a well-formed record of the same run elsewhere (evidence/alt/<n>), so
+        # only the link refuses it; the run.json beside the cited path says failure where it is a file.
+        for which in (0, 1):
+            for what in ("run directory", "jobs.json", "run.json"):
+                with self.subTest(item=which, link=what):
+                    own = which + 1
+                    self.two_items_citing_jobs()
+                    alt = TMP / "evidence" / "alt" / str(own)
+                    self.jobs_record(f"evidence/alt/{own}/jobs.json")
+                    cited = TMP / self.JOBS[which]
+                    if what == "run directory":
+                        shutil.rmtree(cited.parent); cited.parent.symlink_to(alt, target_is_directory=True)
+                    elif what == "jobs.json":
+                        cited.unlink(); cited.symlink_to(alt / "jobs.json")
+                        (cited.parent / "run.json").write_text(json.dumps({"id": own, "conclusion": "failure"}))
+                    else:
+                        (cited.parent / "run.json").unlink(); (cited.parent / "run.json").symlink_to(alt / "run.json")
+                    self.refused(which, f"{what} is a symbolic link")
+
+    def test_gate_keeps_the_plain_file_line_for_a_path_that_is_no_ci_jobs_record(self):
+        for rel in ("evidence/x/1/jobs.json", "evidence/ci/abc/jobs.json", "evidence/ci/1/other.json", "evidence/ci/1/sub/jobs.json",
+                    "evidence/ci/2/jobs.json.bak"):  # the last a well-formed record under a longer name
+            with self.subTest(rel=rel):
+                self.two_items_citing_jobs(refs=(self.JOBS[0], rel))
+                self.assert_modes(50, f"ERROR work-items/WP-01: evidence {rel} is a file, not a run directory", modes=("--gate",))
+                self.assert_modes(0, None, modes=("--strict", None))
+                shutil.rmtree(TMP / "evidence" / "x", True); shutil.rmtree(TMP / "evidence" / "ci", True)
+
+    def test_gate_refuses_a_ci_jobs_record_of_an_item_naming_a_test(self):
+        # A jobs record carries no test id, verdict or digests: it cannot stand for a named test.
+        for which in (0, 1):
+            with self.subTest(item=which):
+                tids = [(), ()]; tids[which] = ("TST-M0-001",)
+                self.two_items_citing_jobs(test_ids=tids)
+                self.assert_modes(50, f"ERROR work-items/WP-0{which}: evidence {self.JOBS[which]} is a file, not a run directory", modes=("--gate",))
+                self.assert_modes(0, None, modes=("--strict", None))
+        # control: the same records with test_ids empty
+        self.two_items_citing_jobs()
+        self.assert_modes(0, None)
+
+    def test_gate_refuses_a_ci_jobs_record_cited_by_a_test_a_requirement_or_a_stage(self):
+        for kind in ("tests", "requirements", "stages"):
+            with self.subTest(kind=kind):
+                r = self.two_items_citing_jobs()
+                rec = r[kind][0]
+                if kind == "stages":
+                    rec.update(gate_status="passed", gate_evidence_refs=[self.JOBS[0]])
+                else:
+                    rec["evidence_refs"] = rec["evidence_refs"] + [self.JOBS[0]]
+                write_all(r)
+                rc, out = self.cli("--gate")
+                self.assertEqual(rc, 50, out)
+                self.assertIn(f"ERROR {kind}/{rec['id']}: evidence {self.JOBS[0]} is a file, not a run directory", out.splitlines(), out)
+
     # WP-185 (second part of WP-184): the provenance and the freshness of the evidence and where
     # the state file stands; each check an error under --gate alone, --strict and the plain mode
     # as before. Two instances wherever a check loops, so that a check of the first alone fails.

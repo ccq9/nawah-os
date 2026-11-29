@@ -2936,6 +2936,39 @@ class WorkflowShardMutants(unittest.TestCase):
         self.assertIn("(0|1)", m[2]); self.assertNotIn("(0|1)", m[3])
         self.assertNotIn("M608", mutants.SECURITY)
 
+    def test_the_ci_jobs_record_mutants_are_registered(self):
+        # WP-186: the CI jobs record a work item naming no test may cite under --gate; one mutant per
+        # condition dropped (M622 the item's tests, M623 the path, M624 the conclusion, M625 the
+        # steps, M626 run.json), the path searched (M627), the stage caller passing the flag (M628);
+        # each SECURITY, tools/project.py, TST-M0-001 kills it, anchor once, the M6 gate.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid in ("M622", "M623", "M624", "M625", "M626", "M627", "M628"):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
+    def test_the_ci_jobs_record_second_round_mutants_are_registered(self):
+        # WP-186, second round: the read error (M629, not SECURITY: it crashes, nothing passes), the
+        # ASCII digits (M630), the three links (M631-M633), the conclusion, name, steps and run id
+        # tightened (M634-M639), the tests' and the requirements' callers (M640, M641), the resolved
+        # path (M642); tools/project.py, TST-M0-001 kills each, anchor once, the M6 gate.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for n in range(629, 643):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid != "M629", mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid != "M629", mid)
+
     def test_the_monitor_allow_list_mutants_are_registered(self):
         # WP-188: the monitor allow-list matched by prefix (M609), the phases' monitors skipped
         # (M610), the screendump argument unchecked (M611), the check never asked (M612); each
