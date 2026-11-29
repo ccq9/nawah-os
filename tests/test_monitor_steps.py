@@ -18,6 +18,7 @@ character or a screendump that names any path but `${SCREEN}` / `${SCREEN:<tag>}
 error with no QEMU start, and every committed case of platform/pc-qemu/target.json complies."""
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -492,7 +493,8 @@ class PrepareDiskFiles(unittest.TestCase):
         (root / "platform" / "t" / "lab" / "leak.txt").symlink_to("/etc/hostname")
         self.image = root / "build" / "t" / "disk.img"
         t = {"qemu": {"disk": {"size_mib": 64}}}
-        with mock.patch.object(project, "ROOT", root):
+        # No git here: the revision is the run's tree identity, as cmd_boot's begin_run gives it.
+        with mock.patch.object(project, "ROOT", root), mock.patch.object(project, "RUN_TREE", ("0123abcd" * 5, [])):
             img = project.prepare_disk(t, "t", fresh=True, files=files)
         return img
 
@@ -535,6 +537,479 @@ class PrepareDiskFiles(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     self.make(files)
                 self.assertFalse(self.image.exists(), "an image was made before the entry was refused")
+
+
+def entry_text(app_id, elf):
+    return f"# test entry\nid={app_id}\nelf={elf}\nname.ar=x\nname.en=x\ndeps=-\n"
+
+
+class PrepareDiskRegistry(unittest.TestCase):
+    """WP-189 on synthetic trees read back by tools/fat32.py: a built ELF that a registry entry
+    (*.APP on the volume) names by its elf= (base lower-cased = build/<t>/apps/<stem>.elf) is at
+    that path alone, never also at /SYSTEM/<STEM>.ELF; an ELF no entry names keeps that path; the
+    build record build/<t>/build-record.json lists every file put on the volume with its source
+    and digest and every entry with its image, and validates against evidence-build; two
+    preparations of the same inputs give one volume digest and one record."""
+
+    REAL = pathlib.Path(project.__file__).resolve().parent.parent
+
+    def make(self, entries, elves, files=None, crates=(), lab=None, root=None, bare_crates=(), keep_failure=False,
+             inside=None, own_git=True):
+        if root is None:
+            if inside is None:
+                td = tempfile.TemporaryDirectory()
+                self.addCleanup(td.cleanup)
+                root = pathlib.Path(td.name).resolve()
+            else:
+                root = inside / "tree"
+                root.mkdir()
+            (root / "tools").mkdir()
+            (root / "tools" / "fat32.py").symlink_to(self.REAL / "tools" / "fat32.py")
+            fonts = root / "platform" / "assets" / "fonts"
+            fonts.mkdir(parents=True)
+            for src in project.FONT_FILES:
+                (fonts / src).write_bytes(b"font " + src.encode())
+            (root / "platform" / "t" / "manifests").mkdir(parents=True)
+            (root / "platform" / "t" / "manifests" / "services.txt").write_text("good manifest\n")
+            (root / "platform" / "t" / "apps").mkdir()
+            for name, text in entries.items():
+                (root / "platform" / "t" / "apps" / name).write_text(text, encoding="utf-8")
+            (root / "platform" / "t" / "lab").mkdir()
+            for name, text in (lab or {}).items():
+                (root / "platform" / "t" / "lab" / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+            (root / "build" / "t" / "apps").mkdir(parents=True)
+            for stem, data in elves.items():
+                (root / "build" / "t" / "apps" / f"{stem}.elf").write_bytes(data)
+            for c in crates:
+                (root / "user" / "apps" / c).mkdir(parents=True)
+                (root / "user" / "apps" / c / "Cargo.toml").write_text(f"[package]\nname = \"{c}\"\n")
+            for c in bare_crates:
+                (root / "user" / "apps" / c).mkdir(parents=True)
+            # The binaries the system loads (WP-189, item 3): one named by the kernel, one by a manifest.
+            (root / "kernel" / "src").mkdir(parents=True)
+            (root / "kernel" / "src" / "services.rs").write_text('pub const MANAGER: &str = "/SYSTEM/SVCMGR.ELF";\n')
+            (root / "platform" / "t" / "manifests" / "display.txt").write_text("display /SYSTEM/DISPLAYD.ELF\n")
+            # and one a user program launches by a literal path (the red team's ECHO, user/apps/launch).
+            (root / "user" / "apps" / "launch" / "src").mkdir(parents=True, exist_ok=True)
+            (root / "user" / "apps" / "launch" / "src" / "main.rs").write_text('const CHILD: &[u8] = b"/SYSTEM/ECHO.ELF";\n'
+                                                                              'const LOWER: &[u8] = b"/system/spin.elf";\n')
+            (root / "build" / "t" / "build-id.txt").write_text("0123456789ab\n")
+            # A tree with a revision, as every checkout has (item 5: source_revision is the tree's).
+            g = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+            # One date, so that two trees of the same files have one revision (test_same_inputs_same_digest).
+            env = dict(os.environ, GIT_AUTHOR_DATE="2026-01-01T00:00:00Z", GIT_COMMITTER_DATE="2026-01-01T00:00:00Z")
+            if own_git:
+                subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+                subprocess.run(g + ["add", "-A"], check=True)
+                subprocess.run(g + ["commit", "-qm", "tree"], check=True, env=env)
+        t = {"qemu": {"disk": {"size_mib": 64}}}
+        self.root = root
+        with mock.patch.object(project, "ROOT", root), mock.patch.object(project, "RUN_TREE", None):
+            img = project.prepare_disk(t, "t", fresh=True, files=files)
+        rec = root / "build" / "t" / "build-record.json"
+        return img, json.loads(rec.read_text(encoding="utf-8")) if rec.exists() else None
+
+    def fat(self, img, *args):
+        return subprocess.run([sys.executable, "-I", str(self.REAL / "tools" / "fat32.py"), *args[:1], str(img), *args[1:]],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def cat(self, img, path):
+        r = self.fat(img, "cat", path)
+        self.assertEqual(r.returncode, 0, f"{path}: {r.stderr}")
+        return r.stdout
+
+    def absent(self, img, path):
+        self.assertNotEqual(self.fat(img, "cat", path).returncode, 0, f"{path} is on the volume")
+
+    def files_on(self, img, d=""):
+        """Every file of the volume, walked through `fat32.py ls`."""
+        r = self.fat(img, "ls", *([d] if d else []))
+        out = []
+        for line in r.stdout.decode().splitlines():
+            kind, name = line.split()[:2]
+            path = f"{d}/{name}" if d else name
+            if kind == "d" and name not in (".", ".."):
+                out += self.files_on(img, path)
+            elif kind == "f":
+                out.append(path)
+        return out
+
+    def entry(self, record, entry_path):
+        found = [e for e in record["entries"] if e["entry_path"] == entry_path]
+        self.assertEqual(len(found), 1, record["entries"])
+        return found[0]
+
+    def sha(self, data):
+        import hashlib
+        return hashlib.sha256(data).hexdigest()
+
+    def test_an_entrys_image_is_at_its_elf_path_alone(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF")},
+                             {"clock": b"clock image", "notes": b"notes image", "svcmgr": b"svcmgr image"})
+        for stem in ("clock", "notes"):
+            self.assertEqual(self.cat(img, f"SYSTEM/APPS/{stem.upper()}.ELF"), f"{stem} image".encode())
+            self.absent(img, f"SYSTEM/{stem.upper()}.ELF")
+            self.assertEqual([p for p in self.files_on(img) if self.cat(img, p) == f"{stem} image".encode()],
+                             [f"SYSTEM/APPS/{stem.upper()}.ELF"])
+        self.assertEqual(self.cat(img, "SYSTEM/SVCMGR.ELF"), b"svcmgr image")
+
+    def test_an_elf_no_entry_names_keeps_its_system_path(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")},
+                             {"svcmgr": b"svcmgr image", "idle": b"idle image"})
+        for stem in ("svcmgr", "idle"):
+            self.assertEqual(self.cat(img, f"SYSTEM/{stem.upper()}.ELF"), f"{stem} image".encode())
+            self.absent(img, f"SYSTEM/APPS/{stem.upper()}.ELF")
+        self.assertEqual([e["image_path"] for e in rec["entries"]], ["SYSTEM/APPS/CLOCK.ELF"])
+
+    def test_two_entries_naming_one_image(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "TICK.APP": entry_text("tick", "/SYSTEM/APPS/CLOCK.ELF")},
+                             {"clock": b"clock image"}, crates=("clock",))
+        self.assertEqual([p for p in self.files_on(img) if p.endswith("CLOCK.ELF")], ["SYSTEM/APPS/CLOCK.ELF"])
+        for path, app_id in (("SYSTEM/APPS/CLOCK.APP", "clock"), ("SYSTEM/APPS/TICK.APP", "tick")):
+            e = self.entry(rec, path)
+            self.assertEqual((e["id"], e["image_path"], e["crate"], e["image_sha256"]),
+                             (app_id, "SYSTEM/APPS/CLOCK.ELF", "user/apps/clock", self.sha(b"clock image")))
+
+    def test_an_entry_whose_image_no_crate_builds_or_that_names_none(self):
+        # NOTES names an image no crate builds: its path, no crate, no digest, nothing placed there.
+        # BAD's elf= is outside /SYSTEM/APPS/ (apps.md §2 refuses it): it names no image, and the
+        # built clock.elf it points at keeps /SYSTEM/CLOCK.ELF.
+        img, rec = self.make({"NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF"),
+                              "BAD.APP": entry_text("bad", "/SYSTEM/CLOCK.ELF")},
+                             {"clock": b"clock image"}, crates=("clock",))
+        self.absent(img, "SYSTEM/APPS/NOTES.ELF")
+        self.assertEqual(self.cat(img, "SYSTEM/CLOCK.ELF"), b"clock image")
+        e = self.entry(rec, "SYSTEM/APPS/NOTES.APP")
+        self.assertEqual((e["image_path"], e["crate"], e["image_sha256"]), ("SYSTEM/APPS/NOTES.ELF", None, None))
+        e = self.entry(rec, "SYSTEM/APPS/BAD.APP")
+        self.assertEqual((e["refused"], e["image_path"], e["crate"], e["image_sha256"]), ("BAD_ELF", None, None, None))
+
+    def test_a_disk_files_override_wins_and_the_record_names_its_bytes(self):
+        # CLOCK.ELF is replaced by svc.elf as the eleven M6 cases do; NOTES.APP is replaced by a
+        # lab entry naming IDLE.ELF: the record holds the bytes placed, not the build's or the
+        # registry's.
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF")},
+                             {"clock": b"clock image", "notes": b"notes image", "svc": b"svc image", "idle": b"idle image"},
+                             files={"SYSTEM/APPS/CLOCK.ELF": "${OUT}/apps/svc.elf", "SYSTEM/APPS/NOTES.APP": "platform/t/lab/notes.app"},
+                             crates=("clock", "idle"), lab={"notes.app": entry_text("notes", "/SYSTEM/APPS/IDLE.ELF")})
+        self.assertEqual(self.cat(img, "SYSTEM/APPS/CLOCK.ELF"), b"svc image")
+        self.assertEqual(self.cat(img, "SYSTEM/SVC.ELF"), b"svc image")
+        self.absent(img, "SYSTEM/CLOCK.ELF")
+        self.assertEqual(self.cat(img, "SYSTEM/APPS/IDLE.ELF"), b"idle image")
+        self.absent(img, "SYSTEM/IDLE.ELF")
+        self.assertEqual(self.cat(img, "SYSTEM/NOTES.ELF"), b"notes image")
+        e = self.entry(rec, "SYSTEM/APPS/CLOCK.APP")
+        self.assertEqual((e["crate"], e["image_sha256"]), (None, self.sha(b"svc image")))
+        e = self.entry(rec, "SYSTEM/APPS/NOTES.APP")
+        self.assertEqual(e["entry_sha256"], self.sha(entry_text("notes", "/SYSTEM/APPS/IDLE.ELF").encode()))
+        self.assertEqual((e["image_path"], e["crate"], e["image_sha256"]),
+                         ("SYSTEM/APPS/IDLE.ELF", "user/apps/idle", self.sha(b"idle image")))
+        self.assertIn({"volume_path": "SYSTEM/APPS/CLOCK.ELF", "source": "build/t/apps/svc.elf", "sha256": self.sha(b"svc image")},
+                      rec["recipe"])
+
+    def test_the_build_record_matches_the_volume(self):
+        import jsonschema
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF")},
+                             {"clock": b"clock image", "svcmgr": b"svcmgr image"}, crates=("clock",))
+        schema = json.loads((self.REAL / "docs" / "schemas" / "evidence-build.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(schema).validate(rec)
+        self.assertEqual((rec["schema_version"], rec["target"], rec["build_id"]), ("1.0.0", "t", "0123456789ab"))
+        self.assertEqual(sorted(line["volume_path"] for line in rec["recipe"]), sorted(self.files_on(img)))
+        for line in rec["recipe"]:
+            self.assertEqual(line["sha256"], self.sha(self.cat(img, line["volume_path"])), line)
+            self.assertEqual(line["sha256"], self.sha((self.root / line["source"]).read_bytes()), line)
+        for e in rec["entries"]:
+            self.assertEqual(e["entry_sha256"], self.sha(self.cat(img, e["entry_path"])), e)
+            if e["image_sha256"] is not None:
+                self.assertEqual(e["image_sha256"], self.sha(self.cat(img, e["image_path"])), e)
+        self.assertEqual([(e["id"], e["image_sha256"] is None) for e in rec["entries"]], [("clock", False), ("notes", True)])
+
+    def refused(self, entries, built, app_path, expect):
+        img, rec = self.make(entries, {built: f"{built} image".encode()})
+        self.assertEqual(self.cat(img, f"SYSTEM/{built.upper()}.ELF"), f"{built} image".encode())
+        self.absent(img, f"SYSTEM/APPS/{built.upper()}.ELF")
+        e = self.entry(rec, app_path)
+        self.assertEqual((e["refused"], e["image_path"], e["crate"], e["image_sha256"], e["duplicates"]), (expect, None, None, None, []))
+
+    def test_an_entry_the_guests_parser_refuses_names_no_image(self):
+        # Each refusal of user/nawah-apps parse() and Registry::add() an entry on one volume can
+        # meet; DUP_ID cannot be met (one volume holds one file per name, and FILE_NAME ties the
+        # id to it). The built ELF keeps /SYSTEM/<STEM>.ELF and the record names the refusal.
+        good = entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")
+        cases = {
+            "BAD_ELF": good.replace("elf=/SYSTEM/APPS/CLOCK.ELF", "elf=/system/apps/clock.elf"),
+            "DUP_KEY": good + "elf=/SYSTEM/APPS/CLOCK.ELF\n",
+            "BAD_ID": good.replace("id=clock", "id=Clock"),
+            "FILE_NAME": good.replace("id=clock", "id=tick"),
+            "MISSING_KEY": good.replace("deps=-\n", ""),
+            "UNKNOWN_KEY": good + "Elf=/SYSTEM/APPS/CLOCK.ELF\n",
+            "SYNTAX": good + "elf /SYSTEM/APPS/CLOCK.ELF\n",
+            "TRUNCATED": good[:-1],
+            "CONTROL_BYTE": good.replace("\n", "\r\n"),
+            "TOO_LARGE": "#" + "x" * 1024 + "\n" + good,
+            "BAD_NAME": good.replace("name.en=x", "name.en= x"),
+            "BAD_DEPS": good.replace("deps=-", "deps=display,display"),
+            "DEP_NOT_ALLOWED": good.replace("deps=-", "deps=auth"),
+        }
+        for name, text in cases.items():
+            with self.subTest(refusal=name):
+                self.refused({"CLOCK.APP": text}, "clock", "SYSTEM/APPS/CLOCK.APP", name)
+        with self.subTest(refusal="BAD_UTF8"):
+            img, rec = self.make({}, {"clock": b"clock image"}, files={"SYSTEM/APPS/CLOCK.APP": "platform/t/lab/clock.app"},
+                                 lab={"clock.app": good.encode().replace(b"name.en=x", b"name.en=\xff")})
+            self.assertEqual(self.cat(img, "SYSTEM/CLOCK.ELF"), b"clock image")
+            self.absent(img, "SYSTEM/APPS/CLOCK.ELF")
+            self.assertEqual((self.entry(rec, "SYSTEM/APPS/CLOCK.APP")["refused"], self.entry(rec, "SYSTEM/APPS/CLOCK.APP")["image_path"]), ("BAD_UTF8", None))
+        with self.subTest(refusal="RESERVED_ID"):
+            self.refused({"SHELL.APP": entry_text("shell", "/SYSTEM/APPS/CLOCK.ELF")}, "clock", "SYSTEM/APPS/SHELL.APP", "RESERVED_ID")
+        with self.subTest(refusal="TOO_MANY"):
+            many = {f"APP{n:02}.APP": entry_text(f"app{n:02}", f"/SYSTEM/APPS/APP{n:02}.ELF") for n in range(1, 18)}
+            img, rec = self.make(many, {f"app{n:02}": f"app{n:02} image".encode() for n in range(1, 18)})
+            self.assertEqual([e["refused"] for e in rec["entries"]], [None] * 16 + ["TOO_MANY"])
+            self.assertEqual(self.cat(img, "SYSTEM/APP17.ELF"), b"app17 image")
+            self.assertEqual(self.cat(img, "SYSTEM/APPS/APP16.ELF"), b"app16 image")
+
+    def test_a_crate_is_recorded_only_with_its_cargo_toml(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF")},
+                             {"clock": b"clock image", "notes": b"notes image"}, crates=("notes",), bare_crates=("clock",))
+        self.assertEqual(self.entry(rec, "SYSTEM/APPS/CLOCK.APP")["crate"], None)
+        self.assertEqual(self.entry(rec, "SYSTEM/APPS/NOTES.APP")["crate"], "user/apps/notes")
+
+    def test_an_entry_may_not_take_a_system_binary(self):
+        # SVCMGR is named by a string of kernel/src, DISPLAYD by a manifest: an entry naming either
+        # is refused before any volume is made.
+        for stem in ("svcmgr", "displayd", "echo", "spin"):
+            with self.subTest(stem=stem):
+                with self.assertRaises(SystemExit) as cm:
+                    self.make({"X.APP": entry_text("x", f"/SYSTEM/APPS/{stem.upper()}.ELF")}, {stem: b"system image"})
+                self.assertIn(f"SYSTEM/{stem.upper()}.ELF", str(cm.exception))
+                self.assertFalse((self.root / "build" / "t" / "disk.img").exists())
+                self.assertFalse((self.root / "build" / "t" / "build-record.json").exists())
+
+    def test_the_committed_entries_name_no_system_binary(self):
+        system = project.system_binaries("pc-qemu")
+        self.assertIn("SYSTEM/SVCMGR.ELF", system)
+        self.assertTrue({"SYSTEM/ECHO.ELF", "SYSTEM/SPIN.ELF"} <= system, sorted(system))  # launched by user programs
+        t = json.loads((self.REAL / "platform" / "pc-qemu" / "target.json").read_text(encoding="utf-8"))
+        sets = [{}]
+        def walk(o):
+            if isinstance(o, dict):
+                if isinstance(o.get("disk_files"), dict):
+                    sets.append(o["disk_files"])
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(t)
+        apps = sorted((self.REAL / "platform" / "pc-qemu" / "apps").glob("*.APP"))
+        for files in sets:
+            order = [(f"SYSTEM/APPS/{a.name.upper()}", a.read_bytes()) for a in apps if f"SYSTEM/APPS/{a.name.upper()}" not in {d.upper() for d in files}]
+            order += [(d.upper(), (self.REAL / s).read_bytes()) for d, s in files.items() if project.APP_ENTRY_RE.fullmatch(d.upper())]
+            for path, (app_id, image, why) in project.read_registry(order).items():
+                self.assertNotIn(image and "SYSTEM/" + image.rsplit("/", 1)[1], system, (files, path))
+
+    def test_a_refusal_or_a_failed_volume_leaves_no_old_record_or_disk(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        t = {"qemu": {"disk": {"size_mib": 64}}}
+        out = self.root / "build" / "t"
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "RUN_TREE", None):
+            with self.assertRaises(SystemExit):
+                project.prepare_disk(t, "t", fresh=True, files={"SYSTEM/X.TXT": "platform/t/lab/absent.txt"})
+            self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
+            project.prepare_disk(t, "t", fresh=True)
+            self.assertTrue((out / "build-record.json").exists())
+            next((self.root / "platform" / "assets" / "fonts").iterdir()).unlink()  # the volume build fails
+            with self.assertRaises(subprocess.CalledProcessError):
+                project.prepare_disk(t, "t", fresh=True)
+            self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
+
+    def test_a_record_the_check_refuses_leaves_neither_file(self):
+        t = {"qemu": {"disk": {"size_mib": 64}}}
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        out = self.root / "build" / "t"
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "RUN_TREE", None), \
+                mock.patch.object(project, "check_build_record", lambda r: ["planted refusal"]):
+            with self.assertRaises(SystemExit):
+                project.prepare_disk(t, "t", fresh=True)
+        self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
+
+    def neither(self):
+        out = self.root / "build" / "t"
+        self.assertEqual([p.name for p in (out / "disk.img", out / "build-record.json") if p.exists()], [])
+
+    def prepare(self, **kw):
+        t = {"qemu": {"disk": {"size_mib": 64}}}
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "RUN_TREE", None):
+            return project.prepare_disk(t, "t", **kw)
+
+    def test_an_entry_a_case_places_may_not_take_a_system_binary(self):
+        # B1: the refusal holds for an entry placed through disk_files too (the red team's s4).
+        for stem in ("svcmgr", "echo"):
+            with self.subTest(stem=stem):
+                with self.assertRaises(SystemExit) as cm:
+                    self.make({}, {stem: b"system image"}, files={"SYSTEM/APPS/X.APP": "platform/t/lab/x.app"},
+                              lab={"x.app": entry_text("x", f"/SYSTEM/APPS/{stem.upper()}.ELF")})
+                self.assertIn(f"SYSTEM/{stem.upper()}.ELF", str(cm.exception))
+                self.neither()
+
+    def test_a_tree_without_a_revision_makes_no_volume(self):
+        # A2: no revision, no volume; the old volume and record are removed first (round 2 item 4).
+        import shutil
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        shutil.rmtree(self.root / ".git")
+        with self.assertRaises(SystemExit) as cm:
+            self.prepare(fresh=True)
+        self.assertIn("source revision cannot be read", str(cm.exception))
+        self.neither()
+
+    def outer_repo(self):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        outer = pathlib.Path(td.name).resolve()
+        g = ["git", "-C", str(outer), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", "-b", "main", str(outer)], check=True)
+        subprocess.run(g + ["commit", "-q", "--allow-empty", "-m", "outer"], check=True)
+        return outer
+
+    def test_the_revision_is_this_trees_alone(self):
+        # C1: a tree with no repository of its own inside another (R3), or one GIT_DIR points
+        # elsewhere for (R4), has no revision of its own: no volume, neither file.
+        # R4-dir: GIT_DIR alone, with no GIT_WORK_TREE, leaves git's top level at the tree itself and
+        # its HEAD the other repository's: only the cleaned environment refuses it.
+        for attack in ("R3", "R4", "R4-dir"):
+            with self.subTest(attack=attack):
+                outer = self.outer_repo()
+                if attack == "R3":
+                    with self.assertRaises(SystemExit) as cm:
+                        self.make({}, {"idle": b"idle image"}, inside=outer, own_git=False)
+                else:
+                    env = {"GIT_DIR": str(outer / ".git")}
+                    if attack == "R4":
+                        env["GIT_WORK_TREE"] = str(outer)
+                    with mock.patch.dict(os.environ, env):
+                        if attack == "R4-dir":
+                            os.environ.pop("GIT_WORK_TREE", None)
+                        with self.assertRaises(SystemExit) as cm:
+                            self.make({}, {"idle": b"idle image"}, own_git=False)
+                self.assertIn("source revision cannot be read", str(cm.exception))
+                self.neither()
+
+    def test_a_tree_and_a_worktree_of_it_give_their_own_revision(self):
+        # The control: the tree's own repository, also with GIT_DIR naming another one; and a git
+        # worktree of that repository (as the agents' work trees are), made by `git worktree add`.
+        outer = self.outer_repo()
+        self.make({}, {"idle": b"idle image"})
+        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        outer_head = subprocess.run(["git", "-C", str(outer), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        self.assertNotEqual(head, outer_head)
+        for env in ({"GIT_DIR": str(outer / ".git"), "GIT_WORK_TREE": str(outer)}, {"GIT_DIR": str(outer / ".git")}):
+            with self.subTest(env=sorted(env)):
+                with mock.patch.dict(os.environ, env):
+                    if "GIT_WORK_TREE" not in env:
+                        os.environ.pop("GIT_WORK_TREE", None)
+                    self.prepare(fresh=True)
+                rec = json.loads((self.root / "build" / "t" / "build-record.json").read_text(encoding="utf-8"))
+                self.assertEqual(rec["source_revision"], head)
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        wt = pathlib.Path(td.name).resolve() / "wt"
+        subprocess.run(["git", "-C", str(self.root), "worktree", "add", "-q", "--detach", str(wt)], check=True)
+        self.assertTrue((wt / ".git").is_file())
+        # The worktree gets a commit of its own, so that its HEAD is not the tree's.
+        subprocess.run(["git", "-C", str(wt), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "--allow-empty", "-m", "worktree"], check=True)
+        wt_head = subprocess.run(["git", "-C", str(wt), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        self.assertNotEqual(wt_head, head)
+        tree, self.root = self.root, wt
+        try:
+            self.prepare(fresh=True)
+        finally:
+            self.root = tree
+        rec = json.loads((wt / "build" / "t" / "build-record.json").read_text(encoding="utf-8"))
+        self.assertEqual(rec["source_revision"], wt_head)
+
+    def test_a_record_the_schema_refuses_leaves_neither_file(self):
+        # A2: an empty build id is refused by evidence-build (minLength 1) when the record is written.
+        self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image"})
+        (self.root / "build" / "t" / "build-id.txt").write_text("")
+        with self.assertRaises(SystemExit) as cm:
+            self.prepare(fresh=True)
+        self.assertIn("build_id", str(cm.exception))
+        self.neither()
+
+    def test_the_host_folds_ascii_alone(self):
+        # A3: lib.rs check_file_name (eq_ignore_ascii_case) refuses a file ſ.APP for id=s (FILE_NAME);
+        # an elf= base outside ASCII is BAD_ELF; an ASCII name of another case is the same name.
+        reg = project.read_registry([("SYSTEM/APPS/\u017f.APP", entry_text("s", "/SYSTEM/APPS/S.ELF").encode()),
+                                     ("SYSTEM/APPS/CLOCK.APP", entry_text("clock", "/SYSTEM/APPS/\u017fPIN.ELF").encode()),
+                                     ("SYSTEM/APPS/NOTES.APP", entry_text("notes", "/SYSTEM/APPS/NOTES.ELF").encode())])
+        self.assertEqual([why for _, _, why in reg.values()], ["FILE_NAME", "BAD_ELF", None])
+        self.assertEqual(project.ascii_upper("\u017f.app"), "\u017f.APP")
+
+    def test_the_seventeenth_entry_in_volume_order_is_refused(self):
+        # B3: the manager reads the directory's listing in its order (user/apps/svcmgr/src/main.rs
+        # load_apps, dir_list then one entry per line), the order the files were put on the volume:
+        # the registry's sixteen first, a case's own entry after them.
+        many = {f"APP{n:02}.APP": entry_text(f"app{n:02}", f"/SYSTEM/APPS/APP{n:02}.ELF") for n in range(1, 17)}
+        img, rec = self.make(many, {f"app{n:02}": f"app{n:02} image".encode() for n in range(0, 17)},
+                             files={"SYSTEM/APPS/APP00.APP": "platform/t/lab/app00.app"},
+                             lab={"app00.app": entry_text("app00", "/SYSTEM/APPS/APP00.ELF")})
+        self.assertEqual([(e["entry_path"], e["refused"]) for e in rec["entries"]][-2:],
+                         [("SYSTEM/APPS/APP16.APP", None), ("SYSTEM/APPS/APP00.APP", "TOO_MANY")])
+        self.assertEqual(self.cat(img, "SYSTEM/APP00.ELF"), b"app00 image")
+        self.assertEqual(self.cat(img, "SYSTEM/APPS/APP16.ELF"), b"app16 image")
+
+    def test_a_kept_preparation_without_a_disk_makes_one(self):
+        # B4 (s12): fresh=False keeps a disk that exists; with none it makes one, and its record.
+        self.make({}, {"idle": b"idle image"})
+        out = self.root / "build" / "t"
+        (out / "disk.img").unlink()
+        (out / "build-record.json").unlink()
+        img = self.prepare(fresh=False)
+        self.assertEqual(self.cat(img, "SYSTEM/IDLE.ELF"), b"idle image")
+        self.assertTrue((out / "build-record.json").exists())
+
+    def test_the_recipe_is_in_the_order_the_volume_was_given(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image", "idle": b"idle image"},
+                             files={"EXTRA.TXT": "platform/t/manifests/services.txt"})
+        order = [line["volume_path"] for line in rec["recipe"]]
+        self.assertEqual(order, ["HELLO.TXT", "PATTERN.BIN", "DIR/INNER.TXT", "SYSTEM/APPS/CLOCK.ELF", "SYSTEM/IDLE.ELF"]
+                         + [f"SYSTEM/FONTS/{d}" for d in project.FONT_FILES.values()]
+                         + ["SYSTEM/APPS/CLOCK.APP", "SYSTEM/DISPLAY.TXT", "SYSTEM/SERVICES.TXT", "EXTRA.TXT"])
+        for d in ("", "DIR", "SYSTEM", "SYSTEM/APPS", "SYSTEM/FONTS"):
+            listed = [p for p in self.files_on(img) if p.rsplit("/", 1)[0] == d or (not d and "/" not in p)]
+            self.assertEqual(listed, [p for p in order if p in listed], d)
+
+    def test_the_source_revision_is_the_trees(self):
+        img, rec = self.make({}, {"idle": b"idle image"})
+        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        self.assertRegex(head, "^[0-9a-f]{40}$")
+        self.assertEqual(rec["source_revision"], head)
+
+    def test_an_entrys_duplicates_are_listed(self):
+        img, rec = self.make({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF"),
+                              "NOTES.APP": entry_text("notes", "/SYSTEM/APPS/NOTES.ELF")},
+                             {"clock": b"clock image", "notes": b"notes image"}, files={"SYSTEM/COPY.ELF": "${OUT}/apps/clock.elf"})
+        self.assertEqual(self.entry(rec, "SYSTEM/APPS/CLOCK.APP")["duplicates"], ["SYSTEM/COPY.ELF"])
+        self.assertEqual(self.entry(rec, "SYSTEM/APPS/NOTES.APP")["duplicates"], [])
+
+    def test_same_inputs_same_digest(self):
+        args = ({"CLOCK.APP": entry_text("clock", "/SYSTEM/APPS/CLOCK.ELF")}, {"clock": b"clock image", "idle": b"idle image"})
+        img1, rec1 = self.make(*args)
+        d1 = self.sha(img1.read_bytes())
+        img2, rec2 = self.make(*args, root=self.root)
+        img3, rec3 = self.make(*args)
+        self.assertIsNotNone(rec1, "no build record")
+        self.assertEqual(self.sha(img2.read_bytes()), d1)
+        self.assertEqual(self.sha(img3.read_bytes()), d1)
+        self.assertEqual(rec2, rec1)
+        self.assertEqual(rec3, rec1)
 
 
 class ConsoleReceived(unittest.TestCase):

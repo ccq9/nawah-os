@@ -1661,5 +1661,123 @@ class SchemasGenerator(unittest.TestCase):
                 self.fail(f"{name} differs from tools/schemas_gen.py first at {where}")
 
 
+class BuildRecordSchema(unittest.TestCase):
+    # WP-189: build/<target>/build-record.json, written by prepare_disk, against evidence-build.
+    def good(self):
+        sha = "ab" * 32
+        return {"schema_version": "1.0.0", "target": "pc-qemu", "source_revision": "e3bc2e15b6" + "0" * 30, "build_id": "e3bc2e15b600",
+                "recipe": [{"volume_path": "HELLO.TXT", "source": "build/pc-qemu/lab-hello.txt", "sha256": "12" * 32},
+                           {"volume_path": "SYSTEM/APPS/CLOCK.ELF", "source": "build/pc-qemu/apps/clock.elf", "sha256": sha},
+                           {"volume_path": "SYSTEM/APPS/CLOCK.APP", "source": "platform/pc-qemu/apps/CLOCK.APP", "sha256": "34" * 32},
+                           {"volume_path": "SYSTEM/APPS/NOTES.APP", "source": "platform/pc-qemu/apps/NOTES.APP", "sha256": "56" * 32}],
+                "entries": [{"id": "clock", "entry_path": "SYSTEM/APPS/CLOCK.APP", "entry_sha256": "34" * 32, "image_path": "SYSTEM/APPS/CLOCK.ELF",
+                             "crate": "user/apps/clock", "image_sha256": sha, "refused": None, "duplicates": []},
+                            {"id": "notes", "entry_path": "SYSTEM/APPS/NOTES.APP", "entry_sha256": "56" * 32, "image_path": None,
+                             "crate": None, "image_sha256": None, "refused": "BAD_ELF", "duplicates": []}]}
+
+    def errors(self, record):
+        import jsonschema
+        schema = json.loads((REPO / "docs" / "schemas" / "evidence-build.schema.json").read_text(encoding="utf-8"))
+        return list(jsonschema.Draft202012Validator(schema).iter_errors(record))
+
+    def test_a_good_build_record_validates(self):
+        self.assertEqual(self.errors(self.good()), [])
+
+    def test_a_build_record_missing_any_field_is_refused(self):
+        top = ["schema_version", "target", "source_revision", "build_id", "recipe", "entries"]
+        line = ["volume_path", "source", "sha256"]
+        entry = ["id", "entry_path", "entry_sha256", "image_path", "crate", "image_sha256", "refused", "duplicates"]
+        for where, fields in (("top", top), ("recipe", line), ("entries", entry)):
+            for f in fields:
+                with self.subTest(where=where, field=f):
+                    r = self.good()
+                    for obj in ([r] if where == "top" else r[where]):  # both lines, both entries
+                        del obj[f]
+                    self.assertNotEqual(self.errors(r), [])
+                    r = self.good()
+                    if where != "top":
+                        del r[where][1][f]  # the second one alone
+                        self.assertNotEqual(self.errors(r), [])
+
+
+    def test_the_schema_admits_only_the_tables_combinations(self):
+        # WP-189 item 5. An entry is (a) refused: no image, crate, digest or duplicates; (b) accepted
+        # with its image placed: a path under SYSTEM/APPS/, a digest, a crate or none, duplicates;
+        # (c) accepted with nothing placed at its path: the path, no crate, digest or duplicates.
+        sha = "cd" * 32
+        accepted = {"image_path": "SYSTEM/APPS/CLOCK.ELF", "crate": None, "image_sha256": None, "refused": None, "duplicates": []}
+        self.assertEqual(self.errors(self.with_entry(accepted)), [])  # (c)
+        bad = {
+            "refused with an image path": {"refused": "BAD_ELF"},
+            "refused with a duplicate": {"refused": "BAD_ELF", "image_path": None, "duplicates": ["SYSTEM/X.ELF"]},
+            "refused with a crate": {"refused": "BAD_ELF", "image_path": None, "crate": "user/apps/clock"},
+            "refused with a digest": {"refused": "BAD_ELF", "image_path": None, "image_sha256": sha},
+            "an unknown refusal": {"refused": "NO_SUCH", "image_path": None},
+            "accepted without an image path": {"image_path": None},
+            "an image path outside SYSTEM/APPS": {"image_path": "SYSTEM/CLOCK.ELF"},
+            "a crate without a digest": {"crate": "user/apps/clock"},
+            "duplicates without a digest": {"duplicates": ["SYSTEM/X.ELF"]},
+            "an entry path outside SYSTEM/APPS": {"entry_path": "SYSTEM/CLOCK.APP"},
+            "an entry path not .APP": {"entry_path": "SYSTEM/APPS/CLOCK.TXT"},
+            "a field more in an entry": {"extra": 1},
+        }
+        for name, change in bad.items():
+            with self.subTest(name):
+                self.assertNotEqual(self.errors(self.with_entry(dict(accepted, **change))), [])
+        for name, change in {"no recipe line": lambda r: r.update(recipe=[]),
+                             "a revision that is no hex": lambda r: r.update(source_revision="unknown"),
+                             "a revision of 6 hex": lambda r: r.update(source_revision="abcdef"),
+                             "a field more at the top": lambda r: r.update(extra=1),
+                             "a field more in a recipe line": lambda r: r["recipe"][0].update(extra=1)}.items():
+            with self.subTest(name):
+                r = self.good()
+                change(r)
+                self.assertNotEqual(self.errors(r), [])
+
+    def with_entry(self, fields):
+        r = self.good()
+        r["entries"][0].update(fields)
+        return r
+
+    def test_check_build_record_refuses_what_the_schema_cannot_say(self):
+        sys.path.insert(0, str(REPO / "tools"))
+        import project
+        self.assertEqual(project.check_build_record(self.good()), [])
+        cases = {
+            "a volume path twice": lambda r: r["recipe"].append(dict(r["recipe"][0])),
+            "an image digest that is not its recipe line's": lambda r: r["entries"][0].update(image_sha256="ef" * 32),
+            # the image's own line missing alone (s21): no crate, the duplicates as they would be
+            "an image digest with no recipe line": lambda r: r["entries"][0].update(image_path="SYSTEM/APPS/OTHER.ELF", crate=None,
+                                                                                     duplicates=["SYSTEM/APPS/CLOCK.ELF"]),
+            "an entry digest that is not its recipe line's": lambda r: r["entries"][0].update(entry_sha256="ef" * 32),
+            "an entry with no recipe line": lambda r: r["entries"][1].update(entry_path="SYSTEM/APPS/ABSENT.APP"),
+            "a duplicate that is not on the volume": lambda r: r["entries"][0].update(duplicates=["SYSTEM/X.ELF"]),
+            # The red team's second round: an entry dropped, a crate kept over an override's bytes,
+            # a duplicate removed.
+            "an entry dropped": lambda r: r["entries"].pop(1),
+            "an entry given twice": lambda r: r["entries"].append(dict(r["entries"][1])),
+            "a crate over bytes the build did not make": lambda r: r["recipe"][1].update(source="build/pc-qemu/apps/svc.elf"),
+            "a crate that is not the image's": lambda r: r["entries"][0].update(crate="user/apps/notes"),
+            # Round 4 (the auditor's A1 and the red team's third pass).
+            "an image on the volume with no digest": lambda r: r["entries"][0].update(image_sha256=None, crate=None),
+            "a duplicate removed from an entry with no crate": lambda r: (r["recipe"].append({"volume_path": "SYSTEM/COPY.ELF",
+                "source": "build/pc-qemu/apps/clock.elf", "sha256": r["recipe"][1]["sha256"]}), r["entries"][0].update(crate=None, duplicates=[])),
+            "an entry with no recipe line beside the others": lambda r: r["entries"].append(dict(r["entries"][1], entry_path="SYSTEM/APPS/ABSENT.APP", id="absent")),
+            "a volume path not in upper case": lambda r: r["recipe"].append({"volume_path": "system/apps/clock.elf", "source": "build/pc-qemu/lab-hello.txt", "sha256": "12" * 32}),
+            "a registry line in lower case with its entry dropped": lambda r: (r["recipe"][3].update(volume_path="SYSTEM/APPS/notes.app"), r["entries"].pop(1)),
+            "an id that is not its file's": lambda r: r["entries"][0].update(id="tick"),
+            # C6: a volume path that is not plain (the red team's D1, D2, D7).
+            **{f"a volume path {p!r}": (lambda p: lambda r: r["recipe"].append({"volume_path": p, "source": "build/pc-qemu/lab-hello.txt",
+                                                                                "sha256": "78" * 32}))(p)
+               for p in ("SYSTEM//APPS/X.APP", "SYSTEM/./X.APP", "SYSTEM/../X.APP", "SYSTEM/APPS/X.APP.", "SYSTEM/APPS/X.APP ", "/X.APP", "X.APP/")},
+            "a duplicate removed": lambda r: (r["recipe"].append({"volume_path": "SYSTEM/COPY.ELF", "source": "build/pc-qemu/apps/clock.elf",
+                                                                  "sha256": r["recipe"][1]["sha256"]}), r["entries"][0].update(duplicates=[])),
+        }
+        for name, change in cases.items():
+            with self.subTest(name):
+                r = self.good()
+                change(r)
+                self.assertNotEqual(project.check_build_record(r), [], name)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

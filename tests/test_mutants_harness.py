@@ -2969,6 +2969,34 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertEqual(mid in mutants.SECURITY, mid != "M629", mid)
             self.assertEqual(m[5].startswith("SECURITY: "), mid != "M629", mid)
 
+    def test_the_build_record_mutants_are_registered(self):
+        # WP-189: the registered image also at /SYSTEM/<STEM>.ELF (M643), the record's image digest
+        # from the build output (M644), a recipe line dropped (M645), the entry's digest taken
+        # before an override (M646), a crate named for an override's bytes (M647), on
+        # tools/project.py killed by TST-M5-LAB-TOOL; the evidence-build schema's required lists
+        # shortened in the generator (M648) and on disk (M649), killed by TST-M0-001. Each
+        # SECURITY, anchor once, the M6 gate.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        # After the red team: M650-M658 (the guest's refusals, a crate without its Cargo.toml, a
+        # system binary taken, a stale volume or record, duplicates, a volume path twice: M657 is
+        # killed by TST-M0-001's check_build_record case).
+        files = {"M648": "tools/schemas_gen.py", "M649": "docs/schemas/evidence-build.schema.json"}
+        # Second round (M659-M663): M660, M661 and M662 are check_build_record's, killed by TST-M0-001.
+        # Round 4 (M664-M676): M669-M674 are check_build_record's (TST-M0-001); M665 and M676 are
+        # not SECURITY.
+        # Round 5 (M677-M679): M679 is check_build_record's (TST-M0-001).
+        for n in range(643, 680):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            killers = ["TST-M0-001"] if mid in files or mid in ("M657", "M660", "M661", "M662") or 669 <= n <= 674 or n == 679 else ["TST-M5-LAB-TOOL"]
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (files.get(mid, "tools/project.py"), killers, "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid not in ("M665", "M676"), mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid not in ("M665", "M676"), mid)
+
     def test_the_monitor_allow_list_mutants_are_registered(self):
         # WP-188: the monitor allow-list matched by prefix (M609), the phases' monitors skipped
         # (M610), the screendump argument unchecked (M611), the check never asked (M612); each
