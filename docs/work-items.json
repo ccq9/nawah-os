@@ -10938,7 +10938,10 @@
     "WP-180",
     "WP-181",
     "WP-188",
-    "WP-190"
+    "WP-190",
+    "WP-191",
+    "WP-192",
+    "WP-193"
    ],
    "inputs": [
     "created 2026-11-21 at WP-163's split: its second part"
@@ -10974,7 +10977,8 @@
     "2026-11-22 (the manager): split into linked packages with a known budget, as the acceptance allows, agreed with the reviewer in issue #24 (the design, by three engineers and a red team of 23 attacks, in comment 7073866264; his answers in 7073896362): WP-180 (the host tool that derives an isolated copy with one file removed or replaced, about 50 calls), WP-181 (the build's record, the lab's disk copies and preboot.json, about 75 calls), and here the application, its launch and the three verdicts on NAWAH.EFI (about 100 calls). The design's plan and audit steps did not run (the agents' usage limit); the split recorded here is the manager's merge of the three designs, audited apart before its push",
     "2026-11-22 (the manager): the reviewer's answers to the design's four questions (issue #24, comment 7073896362), binding here: (1) the launch is the session's autostart after an ordinary user's sign-in, through the session's real path, from the store of a lab user declared in the ordinary recipe itself, with no case addition; the result is named an automatic launch, and a user's launch from the desktop is WP-47's evidence; (2) the first phase boots a byte copy whose digest equals the original's recorded before the boot; the original is kept, the two other copies are derived from it and never from a disk the guest wrote, and each digest is that of the file passed to that boot; (3) no graphical interface is asked: a small native application that does a real operation (reading the monotonic clock through the system's interface) and leaves a trace of its own; it is not named a calendar clock nor an accepted desktop application, and its file's digest is computed by the build tool outside it; (4) the verdicts are named the release kernel on the PC lab recipe's disk, not a distribution image nor an R1 release. Also: three verdicts readable each on its own even if one run holds them, linked to this item before its close; the 31-minute cap is not fixed before a measurement, or the application's cases run in a suite of their own; this item's files and test_ids are corrected at its activation (TST-M6-APP-SPAWN is the test kernel's case)",
     "2026-11-22 (the manager): corrections from the independent audit of the split (the auditor, read only), for this item's activation: (1) the absent verdict alone cannot show 'no other entry, such as notes, stands in' (NOTES has no image, so a manager that fell back to another entry would also answer ERR NOT_FOUND and print no spawn line): the clause's killer is named at activation, TST-M6-APP-SPAWN stays among the test_ids until then, and the fallback mutant is written to start an image that exists; (2) one source for the traces: the application's own trace required in the first phase and forbidden in the two others, the substitute's forbidden in the first and the third, both taken from the build record and pinned by a host test; (3) the lab user of the launch is an ordinary one (no ADMIN, pinned by a host test), and the lab's fixtures on the disk (USERS.DB, the user's store) are listed in the build record; (4) the case's host checks run fat32.py diff of the original against each copy, expecting the one file, into host-check.log; (5) CLOCK.APP says 'a clock that needs only a window' with deps=display, which an application with no interface does not need: decided at activation with the registry's pinned fields (user/nawah-apps/tests/registry.rs); (6) asked of the reviewer: whether 'keep the original' also means retaining a copy of the disk in the evidence; (7) the estimate (about 100 calls) is in no design and is unverified: the application alone was estimated at about 15 and the lab's case at about 70, and a separate suite for the application's cases or a change of the M6 step's cap is an item of its own if chosen",
-    "2026-11-28 (the manager): a question for the owner at this package's activation, from the release engineer's design note for WP-181 of this day: the ordinary recipe's disk carries the lab users with fixed salts (tools/project.py, lines 1441-1451 at HEAD 004757dc50, by his reading); whether verdict (1) is judged on a disk that carries them, and what that disk is called, is hers to answer. The red team's reading of the same day names it the PC lab recipe's disk"
+    "2026-11-28 (the manager): a question for the owner at this package's activation, from the release engineer's design note for WP-181 of this day: the ordinary recipe's disk carries the lab users with fixed salts (tools/project.py, lines 1441-1451 at HEAD 004757dc50, by his reading); whether verdict (1) is judged on a disk that carries them, and what that disk is called, is hers to answer. The red team's reading of the same day names it the PC lab recipe's disk",
+    "2026-11-30 (the manager): WP-181's second split (its line of this date): this record's dependencies gain WP-191 (preboot.json), WP-192 (the record per phase and the read-back of the copies) and WP-193 (the reference copy): the three verdicts of this record are read from what those three write and keep"
    ]
   },
   {
@@ -11659,7 +11663,8 @@
     "2026-11-23 (the manager): the reviewer's reading of 2026-11-23 (given by the owner) answers the question put to him on keeping the original: kept read-only in a place of its own and tied to the evidence by digest and copy identity, one reference copy unless a rebuild to the same bytes is shown; the firmware's variable file isolated for every case, the boot partition isolated or shown to work read-only, the files actually passed digested before each boot; the release disk's test and the three verdicts stay WP-171's. Not to be activated before the way of isolating the boot files and of keeping the original is fixed: at activation the options (a reference copy as a CI artifact outside the evidence branch; a test that the recipe rebuilds the disk to the same bytes) are put to him with the estimate",
     "2026-11-27 (the manager): from the reviewer's reply on WP-180's close (issue #24, comment 7113217357): the lab is not to lean on the wider words of the tool's description of `diff` as a guarantee. `diff` compares the number of the free clusters and not which they are, and not the FAT's values no chain reads (L-148); the description in tools/fat32.py is to be corrected at the first change that touches the tool. What the lab needs of a copy beyond what `check` and `diff` judge, it asks itself: it digests the very file it boots (WP-180's limits). On 2026-11-27 a local run asked fsck.fat of every volume a successful derive makes in WP-180's cases (53 volumes: 41 removals, 12 replacements) and it passed each; a local run, no evidence: on CI fsck.fat judges the derived volumes of three cases, so whether the lab asks fsck.fat of each copy it derives is for this package's design.",
     "2026-11-28 (the manager): the owner's answer on starting. In the session's decision dialog of this day she was asked `التالية في ترتيبك هي WP-181 (سجل بناء يربط التطبيق بصورته وبصمتها، ونسخ قرص معزولة). طريقة العزل كانت تنتظر قراءة المهندس المراجع وهو لم يرد. كيف أتقدم؟` and chose `ابدأ WP-181 الآن (موصى به)`; the option's text: `الفريق يضع تصميم العزل (خياران أو ثلاثة مع المفاضلة)، أنشره في القناة #24 وأبدأ البناء دون انتظار. اعتراضاته اللاحقة تُعالج قبل الإغلاق.` Not yet activated by this line: the design comes first",
-    "2026-11-28 (the manager): split before activation, as this record's budget line requires, on the owner's answer of this day to start. The designs (the release engineer's and the lab engineer's notes; by reading and local measures, nothing built, no guest run) were put to the reviewer in issue #24, comment 7245895749, with four questions; the build starts without waiting, by her answer. The parts: WP-187 (the schema generator follows docs/schemas), WP-188 (the monitor's allow-list), WP-189 (the image's place and the build record), this record (a case's copies, the per-phase disk, variable store and ESP with their digests, the fake QEMU, preboot.json, the per-phase record), WP-190 (the controls of a case with copies). The clauses of this record's acceptance that the other four take over are quoted in their inputs; this record's acceptance is rewritten for its own part when it is activated. Leanings of the design, each open to the reviewer's answer before the close: the original kept read-only in the run's work directory with its digest and identity in preboot.json and read again last; one run directory with a record per phase; an ESP directory per phase served read-write with a digest of its tree before and after; a copy of the variable store per phase whose digest after the boot is recorded, not compared. From the red team's reading of the design (nothing run): the absent verdict can pass for another reason unless the entry file's digest and the image's state are read back from each copy; and keeping the original for the run alone does not meet this acceptance's clause on one kept reference copy: how the reference copy is kept (an artifact stored once per digest, or a rebuild from the commit shown by a test) is not settled and is decided in this record's own part"
+    "2026-11-28 (the manager): split before activation, as this record's budget line requires, on the owner's answer of this day to start. The designs (the release engineer's and the lab engineer's notes; by reading and local measures, nothing built, no guest run) were put to the reviewer in issue #24, comment 7245895749, with four questions; the build starts without waiting, by her answer. The parts: WP-187 (the schema generator follows docs/schemas), WP-188 (the monitor's allow-list), WP-189 (the image's place and the build record), this record (a case's copies, the per-phase disk, variable store and ESP with their digests, the fake QEMU, preboot.json, the per-phase record), WP-190 (the controls of a case with copies). The clauses of this record's acceptance that the other four take over are quoted in their inputs; this record's acceptance is rewritten for its own part when it is activated. Leanings of the design, each open to the reviewer's answer before the close: the original kept read-only in the run's work directory with its digest and identity in preboot.json and read again last; one run directory with a record per phase; an ESP directory per phase served read-write with a digest of its tree before and after; a copy of the variable store per phase whose digest after the boot is recorded, not compared. From the red team's reading of the design (nothing run): the absent verdict can pass for another reason unless the entry file's digest and the image's state are read back from each copy; and keeping the original for the run alone does not meet this acceptance's clause on one kept reference copy: how the reference copy is kept (an artifact stored once per digest, or a rebuild from the commit shown by a test) is not settled and is decided in this record's own part",
+    "2026-11-30 (the manager): the second split before activation, decided by the manager on 2026-11-29 (by his notes; no record of that date holds it) and recorded now (a push then would have cancelled the CI run in flight; the gates' reset followed). The lab engineer's specification draft for this record's own part (2026-11-29; by reading, nothing built) estimates it so: `Total: about 140 calls and about 170 min, against 120 calls and 90 min`. The red team's reading of the draft (2026-11-29, by reading at d9910414b1; nothing run) found nineteen points, R1 to R19; its count: `BLOCKING for part 1 (10): R4 R5 R6 R8 R10 R11 R12 R14 R16 R17. Part 2 (5): R1 R2 R3 R15 R19. WP-190 (1): R9. Limits (5): R7, R13, R18, the sockets, the byte binding of R19.`. The parts now: this record keeps a case's copies as data with their refusals at case load (a case's `artifact` other than the target's, disk_files, qemu_extra and `${DISK` in a host check: R8), the fake-QEMU seam (R16), and a disk, a variable store and an ESP for each phase, each compared with its baseline (R6, R11, R12, R17); WP-191 takes preboot.json (R4, R5, R14); WP-192 takes phases.json, the read-back of the copies and the build's revision (R1, R2, R3, R10, R15, R18, R19); WP-193 takes the reference copy; WP-190 keeps the retry, the links (R9), the stale disk, the host checks' names and fsck. The red team's limits R7 and R13 stay this record's, written as limits when its acceptance is rewritten. The clauses of this record's acceptance quoted in no input of WP-187 to WP-193 stay this record's: the ordinary disk prepared once and every copy derived from that original, the EFI file's digest read again before each phase and after the last, an EFI file changed between phases, every phase booting a copy and never the original, the first phase's copy having the original's recorded digest, and a digest that does not match what is recorded as a lab error; where this record keeps the digests it checks before preboot.json (WP-191) exists is decided at its activation, and its own estimate against the budget line is taken then. The clauses of this record's acceptance the three new records take over are quoted in their inputs. The manager's order of work: this record, WP-191, WP-192, WP-190, WP-193, then WP-171. Said plainly: on 2026-11-29 the lab engineer built this record's own part in a scratch work tree while the record was planned (not in the tree; local runs, no evidence; a red team's reading of that build found six points to fix): a build before activation, which the method does not allow. It is not taken as built: after this record's activation (its dependency WP-189 is not done) the work is re-based on the tree as it then is (tools/project.py has changed since under WP-189 and WP-194 to WP-197), reviewed again, and this record's acceptance is rewritten for its own part. The rows of docs/PLAN-REVERSE.md for the three new records come with the next code commit (after source_revision a records commit changes record files alone)"
    ],
    "acceptance": "the build places a registered application's image at the path its entry names and nowhere else on the volume, and writes a build record: for each entry its id, the entry file's digest, the image's path on the volume, its source crate and its digest, or that it has no image; a case may declare copies of the ordinary recipe's disk, each with one file replaced or removed by fat32.py derive, and then takes no additions on the ordinary disk; before the first boot the lab prepares the ordinary disk once, derives every copy from that original, and writes preboot.json once: the digest of the EFI file the firmware loads (esp/EFI/BOOT/BOOTX64.EFI), read again before each phase and after the last and equal each time to the kept copy's; every phase is given its own copy of the firmware's variable store (OVMF_VARS.fd) made from one baseline, and its own ESP made from one baseline (or one ESP read-only for all, if the recipe is shown to boot so), the baselines' digests and the digests of the files passed to each phase recorded in preboot.json and checked again before each boot, so that no phase meets what an earlier one left in the firmware or on the ESP (the reviewer's condition, issue #24, comment 7076136781); the build record's digest, the list of the ordinary disk's files equal to the recipe's list in the build record, and for each phase the digest of the very file passed to that boot, what it was derived from, the entry, the file's path and its digest as read from the volume, or its absence; the original disk is kept in a place of its own that is read-only for the run and is tied to the evidence by its digest and the copy's identity, not uploaded again with every run; unless rebuilding it to the same bytes from the commit is shown by a test, one reference copy is kept, a digest alone restoring nothing (the reviewer's reading of 2026-11-23); every phase boots a copy and never the original, the first phase's copy having the original's recorded digest; a case with copies always prepares the ordinary disk afresh, names its disks to its host checks as the original or a numbered copy and never as the bare disk, and takes from its monitor steps only key and pointer input, a screen dump to the case's own screen paths and quit; the original's digest, computed last, after the host checks, is the same as before the derivations; a phase disk that is a symbolic link or has more than one link is refused; a second write of preboot.json, a re-preparation of the disk after it, an EFI file changed between phases, a monitor line outside the allowed ones, or a digest that does not match what is recorded is a lab error before any further boot; each phase's outcome is recorded on its own (its role, its verdict, or that it was not observed), so three verdicts can be read apart in one run; preboot.json's key is among the verdict's inputs, so a later change of it is a stale verdict under --strict; shown on CI by host tests each seen failing first (TST-M5-LAB-TOOL, TST-M0-001), on synthetic trees and a fake QEMU: the release disk's evidence is WP-171's; its mutants killed by the M6 gate",
    "test_ids": [
@@ -12161,7 +12166,8 @@
     "REQ-M6-004"
    ],
    "depends_on": [
-    "WP-181"
+    "WP-181",
+    "WP-191"
    ],
    "inputs": [
     "created 2026-11-28 at WP-181's split, made before its activation as its budget line requires: the release engineer's and the lab engineer's design notes of this day (by reading and by local measures; nothing built, no guest run) estimate the whole at about 240 tool calls (release about 130; lab about 110 by its total, whose parts add to 135) against the line's 120",
@@ -12188,12 +12194,172 @@
     "ضوابط حالة النسخ في المختبر: إعادة المحاولة، الروابط، القرص القديم، فحوص المضيف، وما يمرّ إلى QEMU (من قسمة WP-181؛ مهندس المختبر)",
     "design to decide at activation (2-3 options with trade-offs, the simplest among them): a QEMU death in a case with copies (a retry with no re-preparation under a digest check, or a lab error with no retry: asked of the reviewer in issue #24, comment 7245895749); which of the red team's controls are refusals at case load",
     "test first, red seen locally before the change, under the fake QEMU of WP-181: one case per control named in this record's inputs; SECURITY mutants",
-    "Budget (OS-EXEC-AR §2.3, line 44): 90 min or 120 tool calls; if the estimate at activation exceeds it, split before activating"
+    "Budget (OS-EXEC-AR §2.3, line 44): 90 min or 120 tool calls; if the estimate at activation exceeds it, split before activating",
+    "2026-11-30 (the manager): WP-181's second split (its line of this date). This record gains the dependency WP-191: two of the clauses in its inputs speak of preboot.json's write and of the digests it records (`a re-preparation of the disk after it`; `the original's digest, computed last, after the host checks, is the same as before the derivations`). The refusal at case load of disk_files, of qemu_extra and of another `artifact` in this record's acceptance is WP-181's to build (the red team's R8: without it WP-181's own part ignores them silently); the clause moves to WP-181's acceptance when that is rewritten at its activation, and stays here until then. The links are this record's (R9). The manager's order of work puts this record after WP-192"
    ],
    "acceptance": "the clauses of WP-181's acceptance named in this record's inputs, and a refusal at case load of disk_files, of qemu_extra and of an `artifact` other than the target's in a case with copies, shown on CI by host tests each seen failing first (TST-M5-LAB-TOOL) on synthetic trees and a fake QEMU; its mutants killed by the M6 gate. The cases are named at activation",
    "test_ids": [
     "TST-M5-LAB-TOOL",
     "TST-M0-001",
+    "TST-M6-MUTANTS",
+    "TST-M0-005"
+   ],
+   "commands": [
+    "python3 tools/project.py test --target host --suite M5",
+    "python3 tools/project.py test --target host --suite M0",
+    "python3 tools/project.py test --target host --suite M6-GATE"
+   ],
+   "status": "planned",
+   "status_history": [
+    "planned"
+   ],
+   "evidence_refs": [],
+   "blocker": null
+  },
+  {
+   "id": "WP-191",
+   "stage": "M6",
+   "requirement_ids": [
+    "REQ-M6-003",
+    "REQ-M6-004"
+   ],
+   "depends_on": [
+    "WP-181"
+   ],
+   "inputs": [
+    "created 2026-11-30 at WP-181's second split, decided by the manager on 2026-11-29 (by his notes; no record of that date holds it) before WP-181's activation, as its budget line requires: the lab engineer's specification draft for WP-181's own part (2026-11-29; by reading, nothing built) estimates it so: `Total: about 140 calls and about 170 min, against 120 calls and 90 min`",
+    "WP-181's acceptance, the clauses this package takes over, verbatim: `writes preboot.json once`; `the baselines' digests and the digests of the files passed to each phase recorded in preboot.json and checked again before each boot`; `the build record's digest, the list of the ordinary disk's files equal to the recipe's list in the build record`; `a second write of preboot.json`; `preboot.json's key is among the verdict's inputs, so a later change of it is a stale verdict under --strict`",
+    "the red team's reading of that draft (2026-11-29, by reading at d9910414b1; nothing run), the points this package owns, in its words: R4: the acceptance clause \"the list of the ordinary disk's files equals the recipe's list in the build record\" has no behaviour and no case: a recursive ls of the original equals the set recipe[].volume_path, else a lab error with no boot. | R5: preboot.json is not re-checked before each boot and its inputs key is computed when the verdict is written: write_preboot returns the digest of the bytes written; the file is compared with it before each boot; that digest is the inputs value. | R14: no consistency check of preboot (the gap WP-189 closed with check_build_record). The schema accepts: a copy naming a missing copy; disk_sha256 not the copy's digest; phase 1 on a copy other than none; efi_sha256 not the EFI's digest; a phase count other than the case's; two phases on one copy. check_preboot before writing, a case per rule, a mutant returning []."
+   ],
+   "files": [
+    "tools/project.py",
+    "tools/schemas_gen.py",
+    "docs/schemas",
+    "tests/test_monitor_steps.py",
+    "tests/test_validate_records.py",
+    "tests/mutants.py",
+    "tests/test_mutants_harness.py",
+    "docs/tests.json",
+    "docs/LATER.md",
+    "docs/PLAN-REVERSE.md"
+   ],
+   "contract_refs": [],
+   "actions": [
+    "سجل ما قبل الإقلاع preboot.json: يُفحص اتساقه قبل كتابته، ويُكتب مرة واحدة قبل أول إقلاع، ويُقارَن قبل كل إقلاع ببصمة ما كُتب، وبصمته بين مدخلات الحكم (من القسمة الثانية لـWP-181؛ مهندس المختبر)",
+    "design to decide at activation (2-3 options with trade-offs, the simplest among them): the fields of preboot.json (the draft's section D1 is one offer) and which of R14's rules are refusals before the write",
+    "test first, red seen locally before the change, under the fake QEMU of WP-181: one case per rule named in this record's inputs; SECURITY mutants",
+    "Budget (OS-EXEC-AR §2.3, line 44): 90 min or 120 tool calls; if the estimate at activation exceeds it, split before activating (the draft gives preboot.json no estimate of its own: it was inside its first part; taken at activation)"
+   ],
+   "acceptance": "the clauses of WP-181's acceptance named in this record's inputs, with the red team's R4, R5 and R14 as the inputs quote them: before preboot.json is written its content is checked against itself and the list of the original's files against the build record's recipe list, each failure a lab error with no boot; the file is written once; the digest of the bytes written is what the file is compared with before each boot and is the value of its key among the verdict's inputs; its schema evidence-preboot 1.0.0 is generated by tools/schemas_gen.py; shown on CI by host tests each seen failing first (TST-M5-LAB-TOOL, TST-M0-001) on synthetic trees and a fake QEMU; its mutants killed by the M6 gate. The cases are named at activation",
+   "test_ids": [
+    "TST-M5-LAB-TOOL",
+    "TST-M0-001",
+    "TST-M6-MUTANTS",
+    "TST-M0-005"
+   ],
+   "commands": [
+    "python3 tools/project.py test --target host --suite M5",
+    "python3 tools/project.py test --target host --suite M0",
+    "python3 tools/project.py test --target host --suite M6-GATE"
+   ],
+   "status": "planned",
+   "status_history": [
+    "planned"
+   ],
+   "evidence_refs": [],
+   "blocker": null
+  },
+  {
+   "id": "WP-192",
+   "stage": "M6",
+   "requirement_ids": [
+    "REQ-M6-003",
+    "REQ-M6-004"
+   ],
+   "depends_on": [
+    "WP-191"
+   ],
+   "inputs": [
+    "created 2026-11-30 at WP-181's second split, decided by the manager on 2026-11-29 (by his notes; no record of that date holds it) before WP-181's activation, as its budget line requires: the lab engineer's specification draft for WP-181's own part (2026-11-29; by reading, nothing built) estimates it so: `Total: about 140 calls and about 170 min, against 120 calls and 90 min`; for phases.json and the revision check alone it says `About 35 calls and 45 min.`, before the read-back and the red team's points below were added to this part",
+    "WP-181's acceptance, the clauses this package takes over, verbatim: `for each phase the digest of the very file passed to that boot, what it was derived from, the entry, the file's path and its digest as read from the volume, or its absence`; `each phase's outcome is recorded on its own (its role, its verdict, or that it was not observed), so three verdicts can be read apart in one run`",
+    "the red team's reading of that draft (2026-11-29, by reading at d9910414b1; nothing run), the points this package owns, in its words: R1 (part 2): a copy that removes a neighbouring file passes the read-back; volume_path must equal the entry's image_path as the build record has it; case + mutant. | R2 (part 2): derive removing an extra file is not seen by the read-back; use `fat32.py diff ORIGINAL COPY --expect-only VOL` (tools/project.py ~1083) and compare the file lists. | R3 (part 2): a refused entry, an empty image_path, or non-empty duplicates make an \"absent\" verdict pass for another reason: refuse the three. | R10: part 1's schema has no entry/image fields; part 2 adds read_back as schema version 1.1.0; a closed part 1 promises 1.0.0 alone. | R15 (part 2): part 2 reads back from the copies themselves and does not trust preboot's digests; F4's check comes before source_revision is written to the record. | R18: one screen.ppm path per run (~1191): phase 3 overwrites phase 1's image; part 2 names screen-<n>-<tag>.ppm; a PPM is likely over 1 MiB (unmeasured), against C17/G13: reword \"no disk image and no file over 1 MiB but screen*.ppm\". Limit: sockets build/<t>/mon<i>.sock (~1927) are shared by two concurrent runs in one tree. | R19 (part 2): F4 (c) is not enough: build-id.txt is written at build (~1433) and build/ is outside dirty_paths (~22): built at X, moved to Y, booted: RUN_TREE and tree_revision agree at Y, the record says Y (~1844), the ELF and EFI are X's. Refuse unless build-id.txt equals the first 12 characters of RUN_TREE[0] and the tree is clean; record both in preboot. Limit: binding the build's bytes to the commit byte for byte is part 3's rebuild test."
+   ],
+   "files": [
+    "tools/project.py",
+    "tools/schemas_gen.py",
+    "docs/schemas",
+    "tests/test_monitor_steps.py",
+    "tests/test_validate_records.py",
+    "tests/mutants.py",
+    "tests/test_mutants_harness.py",
+    "docs/tests.json",
+    "docs/LATER.md",
+    "docs/PLAN-REVERSE.md",
+    "platform/pc-qemu/target.json"
+   ],
+   "contract_refs": [],
+   "actions": [
+    "سجل لكل مرحلة phases.json (المرحلة التي لم تُشغَّل تُكتب NOT_RUN بسببها)، وقراءة كل نسخة من النسخة نفسها بعد اشتقاقها، ورفض التشغيل حين لا يطابق البناءُ مراجعةَ التشغيل (من القسمة الثانية لـWP-181؛ مهندس المختبر ومهندس الإصدار)",
+    "design to decide at activation (2-3 options with trade-offs, the simplest among them): the fields of phases.json (the draft's section D2 is one offer); how a copy's file list is compared with the original's (R2 names `fat32.py diff`); what binds the build to the run's revision (R19)",
+    "test first, red seen locally before the change, under the fake QEMU of WP-181: one case per point named in this record's inputs; SECURITY mutants",
+    "Budget (OS-EXEC-AR §2.3, line 44): 90 min or 120 tool calls; if the estimate at activation exceeds it, split before activating (the draft's figure in this record's inputs is of a smaller part; taken again at activation)"
+   ],
+   "acceptance": "the clauses of WP-181's acceptance named in this record's inputs, with the red team's points as the inputs quote them: phases.json is written once after the phases, a record per phase whose role is taken from preboot.json (the draft's section D2, one offer, as this record's action names it), a phase not reached recorded NOT_RUN with its reason; each copy is read back from the copy itself (R15): the entry, the image's path and its digest as read from the volume, or its absence, the image's path equal to the build record's (R1), the copy's file list compared with the original's so that a derivation that removes or adds another file is a lab error (R2), and a refused entry, an empty image path and duplicate paths refused (R3); the run is refused when the build does not name the run's revision or the tree is not clean (R19); each phase's screen dump has its own name (R18); the schemas evidence-phases 1.0.0 and evidence-preboot 1.1.0 (R10) are generated by tools/schemas_gen.py; shown on CI by host tests each seen failing first (TST-M5-LAB-TOOL, TST-M0-001) on synthetic trees and a fake QEMU; its mutants killed by the M6 gate. The cases are named at activation",
+   "test_ids": [
+    "TST-M5-LAB-TOOL",
+    "TST-M0-001",
+    "TST-M6-MUTANTS",
+    "TST-M0-005"
+   ],
+   "commands": [
+    "python3 tools/project.py test --target host --suite M5",
+    "python3 tools/project.py test --target host --suite M0",
+    "python3 tools/project.py test --target host --suite M6-GATE"
+   ],
+   "status": "planned",
+   "status_history": [
+    "planned"
+   ],
+   "evidence_refs": [],
+   "blocker": null
+  },
+  {
+   "id": "WP-193",
+   "stage": "M6",
+   "requirement_ids": [
+    "REQ-M6-003",
+    "REQ-M6-004"
+   ],
+   "depends_on": [
+    "WP-191"
+   ],
+   "inputs": [
+    "created 2026-11-30 at WP-181's second split, decided by the manager on 2026-11-29 (by his notes; no record of that date holds it) before WP-181's activation, as its budget line requires: the lab engineer's specification draft for WP-181's own part (2026-11-29; by reading, nothing built) estimates it so: `Total: about 140 calls and about 170 min, against 120 calls and 90 min`; of this part it says `New package, after the reviewer answers F1: the reference copy, by option (b), with a guest-job test in verify.yml. Its estimate needs a measured build time first.`",
+    "WP-181's acceptance, the clause this package takes over, verbatim: `the original disk is kept in a place of its own that is read-only for the run and is tied to the evidence by its digest and the copy's identity, not uploaded again with every run; unless rebuilding it to the same bytes from the commit is shown by a test, one reference copy is kept, a digest alone restoring nothing (the reviewer's reading of 2026-11-23)`",
+    "the designs of 2026-11-28 were put to the reviewer in issue #24, comment 7245895749, with four questions, and how the reference copy is kept (an artifact stored once per digest, or a rebuild from the commit shown by a test) was left unsettled (WP-181's line of that date); the owner's answer of 2026-11-28 in WP-181's record (its line of that date) chose to start without waiting; the option's text he chose says the reviewer's later objections are handled before the close (`اعتراضاته اللاحقة تُعالج قبل الإغلاق.`)"
+   ],
+   "files": [
+    "tools/project.py",
+    ".github/workflows/verify.yml",
+    "tests/test_ci_workflows.py",
+    "tests/test_monitor_steps.py",
+    "tests/mutants.py",
+    "tests/test_mutants_harness.py",
+    "docs/tests.json",
+    "docs/LATER.md",
+    "docs/PLAN-REVERSE.md"
+   ],
+   "contract_refs": [],
+   "actions": [
+    "النسخة المرجعية للقرص الأصلي: اختبار على CI أن إعادة بناء القرص من الالتزام تعطي البايتات نفسها، وإلا نسخة مرجعية واحدة تُحفظ خارج فرع الأدلة (من القسمة الثانية لـWP-181؛ مهندس الإصدار)",
+    "design to decide at activation (2-3 options with trade-offs, the simplest among them), after a measured build time: a test that rebuilds the ordinary recipe's disk from the checked-out commit and compares the bytes; or one reference copy kept as a CI artifact outside the evidence branch",
+    "test first, red seen locally before the change; the test's id and its job are named at activation",
+    "Budget (OS-EXEC-AR §2.3, line 44): 90 min or 120 tool calls; if the estimate at activation exceeds it, split before activating (no estimate yet: the draft asks for a measured build time first)"
+   ],
+   "acceptance": "the clause of WP-181's acceptance named in this record's inputs, shown on CI: by a test that rebuilds the ordinary recipe's disk from the checked-out commit to the same bytes as the original a case with copies records in preboot.json, seen failing first; or, where the recipe is not shown to rebuild to the same bytes, by one reference copy kept outside the evidence branch and tied to the evidence by its digest; which of the two is decided at activation; its mutants killed by the M6 gate. The cases are named at activation",
+   "test_ids": [
+    "TST-M5-LAB-TOOL",
+    "TST-M0-003",
     "TST-M6-MUTANTS",
     "TST-M0-005"
    ],
