@@ -1,0 +1,174 @@
+test_build_id_is_all_hex (__main__.BuildId.test_build_id_is_all_hex) ... ok
+test_build_ids_are_distinct (__main__.BuildId.test_build_ids_are_distinct) ... ok
+test_case_timeout_clears_the_slowest_clean_case (__main__.CaseTimeout.test_case_timeout_clears_the_slowest_clean_case) ... ok
+test_killers_and_suite_lookup_run_the_clean_project_py (__main__.CleanDriver.test_killers_and_suite_lookup_run_the_clean_project_py) ... ok
+test_declared_killers_run_to_the_end (__main__.EarlyExit.test_declared_killers_run_to_the_end) ... ok
+test_sweep_stops_at_the_first_kill (__main__.EarlyExit.test_sweep_stops_at_the_first_kill) ... ok
+test_a_dead_runs_worktree_is_removed_at_the_next_start (__main__.EvidenceFreeWorktree.test_a_dead_runs_worktree_is_removed_at_the_next_start) ... ok
+test_a_failing_worktree_add_leaves_nothing (__main__.EvidenceFreeWorktree.test_a_failing_worktree_add_leaves_nothing) ... fatal: invalid reference: HEAD
+fatal: '/tmp/wp130-09myqgcz/root/nawah-mutants-t4s7s9vx/wt' is not a working tree
+ok
+test_a_live_runs_worktree_and_foreign_worktrees_stay (__main__.EvidenceFreeWorktree.test_a_live_runs_worktree_and_foreign_worktrees_stay) ... ok
+test_the_worktree_holds_every_tree_but_evidence_and_the_run_holds_its_lock (__main__.EvidenceFreeWorktree.test_the_worktree_holds_every_tree_but_evidence_and_the_run_holds_its_lock) ... ok
+test_every_registered_stage_has_one_gate_run_by_the_mutants_workflow (__main__.GateMapping.test_every_registered_stage_has_one_gate_run_by_the_mutants_workflow) ... ok
+test_the_m6_gate_reports_ratio_and_live_security_mutants (__main__.GateMapping.test_the_m6_gate_reports_ratio_and_live_security_mutants) ... ok
+test_every_gate_oracle_names_what_the_gate_enforces (__main__.GateOracles.test_every_gate_oracle_names_what_the_gate_enforces) ... ok
+test_an_internal_error_is_no_kill (__main__.GuestKillCause.test_an_internal_error_is_no_kill) ... ok
+test_rc_1_with_the_case_verdict_line_is_a_kill (__main__.GuestKillCause.test_rc_1_with_the_case_verdict_line_is_a_kill) ... ok
+test_rc_1_without_the_case_verdict_line_is_no_kill (__main__.GuestKillCause.test_rc_1_without_the_case_verdict_line_is_no_kill) ... ok
+test_the_hold_mutant_is_registered (__main__.HoldMutant.test_the_hold_mutant_is_registered) ... ok
+test_every_mutant_file_is_an_input_of_the_guard_and_of_its_gate (__main__.Inputs.test_every_mutant_file_is_an_input_of_the_guard_and_of_its_gate) ... ok
+test_tooling_mutants_have_host_killers_only (__main__.Inputs.test_tooling_mutants_have_host_killers_only) ... ok
+test_a_security_mutant_with_a_missing_anchor_exits_1 (__main__.InvalidSecurity.test_a_security_mutant_with_a_missing_anchor_exits_1) ... ok
+test_the_verdict_counts_invalid_security_mutants (__main__.InvalidSecurity.test_the_verdict_counts_invalid_security_mutants) ... ok
+test_each_late_assertion_of_the_isolated_copy_fails_under_its_mutant (__main__.IsolatedCopyWitness.test_each_late_assertion_of_the_isolated_copy_fails_under_its_mutant) ... ok
+test_a_case_failing_on_the_clean_tree_is_no_kill (__main__.KillCause.test_a_case_failing_on_the_clean_tree_is_no_kill) ... ok
+test_a_test_file_that_does_not_compile_is_no_kill (__main__.KillCause.test_a_test_file_that_does_not_compile_is_no_kill) ... ok
+test_failing_tests_that_pass_clean_are_a_kill (__main__.KillCause.test_failing_tests_that_pass_clean_are_a_kill) ... ok
+test_a_failed_guest_killer_keeps_reason_run_and_ktest_lines (__main__.KillEvidence.test_a_failed_guest_killer_keeps_reason_run_and_ktest_lines) ... ok
+test_a_field_with_another_value_misses_the_expectation (__main__.KillEvidence.test_a_field_with_another_value_misses_the_expectation) ... ok
+test_a_host_killer_keeps_its_reason_and_no_lines (__main__.KillEvidence.test_a_host_killer_keeps_its_reason_and_no_lines) ... ok
+test_a_later_mutant_cannot_borrow_an_earlier_mutants_evidence (__main__.KillEvidence.test_a_later_mutant_cannot_borrow_an_earlier_mutants_evidence)
+H4b: two mutants, the same killer: the first fails with the field, the second ... ok
+test_a_met_expectation_passes (__main__.KillEvidence.test_a_met_expectation_passes) ... ok
+test_a_mutant_with_an_expectation_that_does_not_build_is_expected_missed (__main__.KillEvidence.test_a_mutant_with_an_expectation_that_does_not_build_is_expected_missed) ... ok
+test_a_mutant_without_expectation_is_judged_as_before (__main__.KillEvidence.test_a_mutant_without_expectation_is_judged_as_before) ... ok
+test_a_run_id_leaving_the_scratch_reads_no_lines (__main__.KillEvidence.test_a_run_id_leaving_the_scratch_reads_no_lines)
+H4d: a run id `..` or one with `/` in the verdict line: no line is read (a log planted ... ok
+test_a_setup_failure_before_the_sweep_is_not_the_declared_kill (__main__.KillEvidence.test_a_setup_failure_before_the_sweep_is_not_the_declared_kill) ... ok
+test_a_timeout_is_not_the_declared_kill (__main__.KillEvidence.test_a_timeout_is_not_the_declared_kill) ... ok
+test_a_user_trace_line_carrying_the_message_is_not_kept (__main__.KillEvidence.test_a_user_trace_line_carrying_the_message_is_not_kept)
+H1 (red team B1): a ring-3 program prints through SYS_TRACE `OSX|<id>|user|trace|...`, ... ok
+test_an_expect_error_fails_the_gate_itself (__main__.KillEvidence.test_an_expect_error_fails_the_gate_itself)
+H4c: not only --check: a gate run with EXPECT naming an unregistered mutant exits 1. ... ok
+test_an_expected_killer_that_did_not_fail_is_missed (__main__.KillEvidence.test_an_expected_killer_that_did_not_fail_is_missed) ... ok
+test_an_invalid_mutant_with_an_expectation_is_expected_missed (__main__.KillEvidence.test_an_invalid_mutant_with_an_expectation_is_expected_missed)
+H2 (red team B3): a non-SECURITY mutant with EXPECT that ends invalid (anchor gone) ... ok
+test_check_refuses_an_expectation_that_names_nothing_real (__main__.KillEvidence.test_check_refuses_an_expectation_that_names_nothing_real) ... ok
+test_multi_boot_logs_are_bounded_per_boot_and_a_missing_log_is_no_error (__main__.KillEvidence.test_multi_boot_logs_are_bounded_per_boot_and_a_missing_log_is_no_error) ... ok
+test_the_bad_first_expectations_are_pinned (__main__.KillEvidence.test_the_bad_first_expectations_are_pinned)
+WP-147: the guard of a write call on a stored first cluster that is no cluster of the ... ok
+test_the_boot_sector_expectations_are_pinned (__main__.KillEvidence.test_the_boot_sector_expectations_are_pinned)
+WP-106 (audit and red team on 6673854b3): the mount's bounds' mutants are declared by ... ok
+test_the_channel_and_map_expectations_are_pinned (__main__.KillEvidence.test_the_channel_and_map_expectations_are_pinned)
+WP-176 (syscall.md v1.17) and WP-177 (v1.18): M457 to M479, each anchor once in its kernel ... ok
+test_the_config_handle_close_expectation_is_pinned (__main__.KillEvidence.test_the_config_handle_close_expectation_is_pinned)
+WP-107 (RSK-028, config.md v1.3): M323 removes configd's one exit that closes the ... ok
+test_the_connect_expectations_are_pinned (__main__.KillEvidence.test_the_connect_expectations_are_pinned)
+WP-162 (REQ-M6-004; services.md v1.16): an application's CONNECT. M140 and M142 ... ok
+test_the_declared_expectations_name_registered_mutants_and_declared_killers (__main__.KillEvidence.test_the_declared_expectations_name_registered_mutants_and_declared_killers) ... ok
+test_the_expectations_content_is_pinned (__main__.KillEvidence.test_the_expectations_content_is_pinned)
+H4e (red team B2): deleting or weakening an expectation, or renaming the message or a ... ok
+test_the_isolated_copy_mutants_are_pinned (__main__.KillEvidence.test_the_isolated_copy_mutants_are_pinned)
+WP-180: M510..M562 mutate the host tool's `derive` and `diff` and what `check` names for ... ok
+test_the_job_bound_expectations_are_pinned (__main__.KillEvidence.test_the_job_bound_expectations_are_pinned)
+WP-164 (RSK-050; syscall.md v1.15): a job holds 32 live processes at most. M397 to ... ok
+test_the_job_memory_expectations_are_pinned (__main__.KillEvidence.test_the_job_memory_expectations_are_pinned)
+WP-170 (RSK-051; syscall.md v1.16): a job other than the root holds 8192 pages at most, ... ok
+test_the_launch_expectations_are_pinned (__main__.KillEvidence.test_the_launch_expectations_are_pinned)
+WP-161 (REQ-M6-004; services.md v1.15, ADR-0023 item 1): LAUNCH starts an application ... ok
+test_the_launch_rate_expectations_are_pinned (__main__.KillEvidence.test_the_launch_rate_expectations_are_pinned)
+WP-163 (services.md v1.18): LAUNCH is bounded in rate, 16 attempts in any 1000 ticks. ... ok
+test_the_launch_requester_expectations_are_pinned (__main__.KillEvidence.test_the_launch_requester_expectations_are_pinned)
+WP-101 (REQ-M6-004; services.md v1.14, ADR-0023): APPS and LAUNCH on a service's boot ... ok
+test_the_logout_expectations_are_pinned (__main__.KillEvidence.test_the_logout_expectations_are_pinned)
+WP-167 (REQ-M6-004; session.md v1.8): Sign out ends the session's job. M388, M389 and ... ok
+test_the_manager_reply_close_expectation_is_pinned (__main__.KillEvidence.test_the_manager_reply_close_expectation_is_pinned)
+WP-156 (RSK-028; services.md v1.13 note): M324 puts back the manager's CONNECT reply ... ok
+test_the_manager_stop_and_crash_expectations_are_pinned (__main__.KillEvidence.test_the_manager_stop_and_crash_expectations_are_pinned)
+WP-178 (services.md v1.21, session.md v1.12): the manager's orderly stop and its crash, ... ok
+test_the_net_client_drop_expectations_are_pinned (__main__.KillEvidence.test_the_net_client_drop_expectations_are_pinned)
+WP-108 (RSK-028; net.md parts B and C): netd frees a client's sockets and resets its ... ok
+test_the_owner_case_a_timeout_with_the_field_in_the_log_is_missed (__main__.KillEvidence.test_the_owner_case_a_timeout_with_the_field_in_the_log_is_missed)
+H4a: the reason is a timeout (or another exit) while the log carries the case line with ... ok
+test_the_read_load_expectations_are_pinned (__main__.KillEvidence.test_the_read_load_expectations_are_pinned)
+WP-112 (config.md v1.6): a user store is read for its owner's or an administrator's usable ... ok
+test_the_session_gate_expectations_are_pinned (__main__.KillEvidence.test_the_session_gate_expectations_are_pinned)
+WP-169 (services.md v1.19): LAUNCH needs an open session. M406 to M409, M411 and M412, ... ok
+test_the_session_job_expectations_are_pinned (__main__.KillEvidence.test_the_session_job_expectations_are_pinned)
+WP-102 (REQ-M6-004; services.md v1.17, ADR-0023 item 1): the session's job. M141, ... ok
+test_the_session_restart_expectations_are_pinned (__main__.KillEvidence.test_the_session_restart_expectations_are_pinned)
+WP-173 (services.md v1.20): the session's exit ends its job however it comes. M417 (the ... ok
+test_the_subscription_ownership_expectations_are_pinned (__main__.KillEvidence.test_the_subscription_ownership_expectations_are_pinned)
+WP-158 (RSK-028; config.md v1.5): a subscription belongs to the client that asked for ... ok
+test_the_user_store_creation_expectations_are_pinned (__main__.KillEvidence.test_the_user_store_creation_expectations_are_pinned)
+WP-157 (RSK-028; config.md v1.4): configd creates a user store only for a token that ... ok
+test_the_vmo_map_rights_expectation_is_pinned (__main__.KillEvidence.test_the_vmo_map_rights_expectation_is_pinned)
+WP-149 (K-3, RSK-040): M281 drops READ from what vmo_map asks for a mapping for ... ok
+test_a_killer_on_the_release_image_gets_it_built (__main__.M6Mutants.test_a_killer_on_the_release_image_gets_it_built)
+A mutant is built for the image its killers boot: TST-M6-INTERACTIVE-BOOT runs ... ok
+test_the_boot_mode_mutants_are_registered (__main__.M6Mutants.test_the_boot_mode_mutants_are_registered) ... ok
+test_the_wiring_mutants_are_registered (__main__.MutantsWorkflowMutants.test_the_wiring_mutants_are_registered) ... ok
+test_write_report_persists_what_is_decided (__main__.PartialReport.test_write_report_persists_what_is_decided) ... ok
+test_a_change_reset_cannot_undo_fails_the_run (__main__.ResetIsVerified.test_a_change_reset_cannot_undo_fails_the_run) ... ok
+test_the_nine_authority_mutants_are_security (__main__.SecuritySet.test_the_nine_authority_mutants_are_security) ... ok
+test_the_security_prefix_and_the_set_are_equal (__main__.SecuritySet.test_the_security_prefix_and_the_set_are_equal) ... ok
+test_the_harness_env_drops_the_shard_count (__main__.SeparateBuilds.test_the_harness_env_drops_the_shard_count) ... ok
+test_the_harness_env_has_no_shared_cargo_target (__main__.SeparateBuilds.test_the_harness_env_has_no_shared_cargo_target) ... ok
+test_a_bad_count_or_a_shard_option_in_the_merge_is_refused (__main__.ShardMerge.test_a_bad_count_or_a_shard_option_in_the_merge_is_refused) ... ok
+test_a_duplicate_across_shards_is_refused (__main__.ShardMerge.test_a_duplicate_across_shards_is_refused) ... ok
+test_a_duplicate_inside_a_shard_is_refused (__main__.ShardMerge.test_a_duplicate_inside_a_shard_is_refused) ... ok
+test_a_missing_shard_is_refused (__main__.ShardMerge.test_a_missing_shard_is_refused) ... ok
+test_a_report_of_another_shard_or_no_shard_report_is_refused (__main__.ShardMerge.test_a_report_of_another_shard_or_no_shard_report_is_refused) ... ok
+test_a_security_survivor_of_one_shard_fails_the_union (__main__.ShardMerge.test_a_security_survivor_of_one_shard_fails_the_union) ... ok
+test_a_selection_other_than_the_rules_is_refused (__main__.ShardMerge.test_a_selection_other_than_the_rules_is_refused) ... ok
+test_a_shard_failing_alone_does_not_fail_a_union_that_passes (__main__.ShardMerge.test_a_shard_failing_alone_does_not_fail_a_union_that_passes) ... ok
+test_a_shard_runs_its_own_mutants_and_writes_its_identity (__main__.ShardMerge.test_a_shard_runs_its_own_mutants_and_writes_its_identity) ... ok
+test_a_shard_that_did_not_finish_is_refused_though_every_mutant_is_decided (__main__.ShardMerge.test_a_shard_that_did_not_finish_is_refused_though_every_mutant_is_decided)
+A shard writes its report after every decided mutant; one that raised or was stopped ... ok
+test_a_truncated_shard_is_refused (__main__.ShardMerge.test_a_truncated_shard_is_refused) ... ok
+test_a_union_that_is_not_the_stage_is_refused_though_every_shard_passes (__main__.ShardMerge.test_a_union_that_is_not_the_stage_is_refused_though_every_shard_passes)
+Every shard alone passes, and the union fails: under a rule that leaves a mutant in no ... ok
+test_an_id_outside_its_selection_or_the_stage_is_refused (__main__.ShardMerge.test_an_id_outside_its_selection_or_the_stage_is_refused) ... ok
+test_an_identity_mismatch_is_refused (__main__.ShardMerge.test_an_identity_mismatch_is_refused) ... ok
+test_the_merge_of_every_shard_judges_the_union_and_prints_every_mutant (__main__.ShardMerge.test_the_merge_of_every_shard_judges_the_union_and_prints_every_mutant) ... ok
+test_the_ratio_is_over_the_unions_counts_never_the_mean_of_the_shards_ratios (__main__.ShardMerge.test_the_ratio_is_over_the_unions_counts_never_the_mean_of_the_shards_ratios) ... ok
+test_the_run_identity_is_the_ci_runs_when_set_else_the_git_head (__main__.ShardMerge.test_the_run_identity_is_the_ci_runs_when_set_else_the_git_head) ... ok
+test_the_union_carries_every_shards_findings (__main__.ShardMerge.test_the_union_carries_every_shards_findings) ... ok
+test_the_variable_without_shards_is_refused_never_a_full_run (__main__.ShardMerge.test_the_variable_without_shards_is_refused_never_a_full_run) ... ok
+test_the_merge_and_clash_mutants_are_registered (__main__.ShardMutants.test_the_merge_and_clash_mutants_are_registered) ... ok
+test_bad_shard_specs_are_refused (__main__.ShardSelection.test_bad_shard_specs_are_refused) ... ok
+test_every_m6_mutant_is_in_exactly_one_shard_for_n_1_to_16 (__main__.ShardSelection.test_every_m6_mutant_is_in_exactly_one_shard_for_n_1_to_16) ... ok
+test_main_refuses_a_bad_spec_before_any_run (__main__.ShardSelection.test_main_refuses_a_bad_spec_before_any_run) ... ok
+test_every_anchor_occurs_exactly_once_in_its_file (__main__.Stages.test_every_anchor_occurs_exactly_once_in_its_file)
+Each mutant's search text is an anchor that must match its file exactly once; a ... ok
+test_stage_of_m129_is_m5_and_m130_is_m6 (__main__.Stages.test_stage_of_m129_is_m5_and_m130_is_m6) ... ok
+test_a_source_mutant_its_host_killers_miss_is_built_before_the_sweep (__main__.ToolingMain.test_a_source_mutant_its_host_killers_miss_is_built_before_the_sweep) ... ok
+test_a_tooling_mutant_builds_nothing_and_sweeps_no_guest_case (__main__.ToolingMain.test_a_tooling_mutant_builds_nothing_and_sweeps_no_guest_case) ... ok
+test_a_tooling_mutant_is_host_only (__main__.ToolingMutants.test_a_tooling_mutant_is_host_only) ... ok
+test_every_registered_mutants_file_lies_under_a_restored_tree (__main__.ToolingMutants.test_every_registered_mutants_file_lies_under_a_restored_tree) ... ok
+test_reset_restores_tooling_and_sources (__main__.ToolingMutants.test_reset_restores_tooling_and_sources) ... ok
+test_the_image_is_built_for_guest_killers_only (__main__.ToolingMutants.test_the_image_is_built_for_guest_killers_only) ... ok
+test_a_crash_where_a_refusal_was_asked_is_refused (__main__.WitnessMatcher.test_a_crash_where_a_refusal_was_asked_is_refused) ... ok
+test_a_line_on_the_way_to_another_assertion_is_refused (__main__.WitnessMatcher.test_a_line_on_the_way_to_another_assertion_is_refused) ... ok
+test_an_assertin_line_without_its_words_is_refused (__main__.WitnessMatcher.test_an_assertin_line_without_its_words_is_refused) ... ok
+test_another_count_of_frames_is_refused (__main__.WitnessMatcher.test_another_count_of_frames_is_refused) ... ok
+test_the_line_that_raised_is_accepted (__main__.WitnessMatcher.test_the_line_that_raised_is_accepted) ... ok
+test_the_build_record_mutants_are_registered (__main__.WorkflowShardMutants.test_the_build_record_mutants_are_registered) ... ok
+test_the_ci_jobs_record_mutants_are_registered (__main__.WorkflowShardMutants.test_the_ci_jobs_record_mutants_are_registered) ... ok
+test_the_ci_jobs_record_second_round_mutants_are_registered (__main__.WorkflowShardMutants.test_the_ci_jobs_record_second_round_mutants_are_registered) ... ok
+test_the_critical_path_mutants_are_registered (__main__.WorkflowShardMutants.test_the_critical_path_mutants_are_registered) ... ok
+test_the_fallback_mirror_mutants_are_registered (__main__.WorkflowShardMutants.test_the_fallback_mirror_mutants_are_registered) ... ok
+test_the_gate_completeness_mutants_are_registered (__main__.WorkflowShardMutants.test_the_gate_completeness_mutants_are_registered) ... ok
+test_the_gate_mode_mutants_are_registered (__main__.WorkflowShardMutants.test_the_gate_mode_mutants_are_registered) ... ok
+test_the_gate_provenance_mutants_are_registered (__main__.WorkflowShardMutants.test_the_gate_provenance_mutants_are_registered) ... ok
+test_the_monitor_allow_list_mutants_are_registered (__main__.WorkflowShardMutants.test_the_monitor_allow_list_mutants_are_registered) ... ok
+test_the_monitor_allow_list_second_round_mutants_are_registered (__main__.WorkflowShardMutants.test_the_monitor_allow_list_second_round_mutants_are_registered) ... ok
+test_the_named_cases_print_each_case (__main__.WorkflowShardMutants.test_the_named_cases_print_each_case) ... ok
+test_the_round_seven_build_record_mutants_are_registered (__main__.WorkflowShardMutants.test_the_round_seven_build_record_mutants_are_registered) ... ok
+test_the_round_six_build_record_mutants_are_registered (__main__.WorkflowShardMutants.test_the_round_six_build_record_mutants_are_registered) ... ok
+test_the_run_json_record_of_the_shard_count_is_mutated (__main__.WorkflowShardMutants.test_the_run_json_record_of_the_shard_count_is_mutated) ... ok
+test_the_schemas_generator_mutant_is_registered (__main__.WorkflowShardMutants.test_the_schemas_generator_mutant_is_registered) ... ok
+test_the_wiring_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wiring_mutants_are_registered) ... ok
+test_the_wp194_correction6_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp194_correction6_mutants_are_registered) ... ok
+test_the_wp194_gate_hardening_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp194_gate_hardening_mutants_are_registered) ... ok
+test_the_wp194_round3_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp194_round3_mutants_are_registered) ... ok
+test_the_wp194_round4_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp194_round4_mutants_are_registered) ... ok
+test_the_wp194_round5_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp194_round5_mutants_are_registered) ... ok
+test_the_wp195_governing_inputs_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp195_governing_inputs_mutants_are_registered) ... ok
+test_the_wp195_round2_mutants_are_registered (__main__.WorkflowShardMutants.test_the_wp195_round2_mutants_are_registered) ... ok
+
+----------------------------------------------------------------------
+Ran 134 tests in 53.139s
+
+OK
