@@ -230,6 +230,13 @@ class Workflows(unittest.TestCase):
                 self.assertIn("runs-on", body, f"{f.name}: job {job} has no runner")
                 self.assertTrue(body.get("steps"), f"{f.name}: job {job} has no steps")
 
+    def test_verify_can_be_dispatched_on_a_branch(self):
+        # WP-196 (D1): the import and the gate take push and workflow_dispatch runs alone; after a
+        # code commit on a branch the operator dispatches verify there, on any branch.
+        on = load("verify.yml")["on"]
+        self.assertIn("workflow_dispatch", on)
+        self.assertFalse((on["workflow_dispatch"] or {}).get("branches"), on["workflow_dispatch"])
+
     def test_verify_triggers_limit_and_cancellation(self):
         doc = load("verify.yml")
         on = doc["on"]
@@ -2132,13 +2139,13 @@ class CiEvidenceImport(unittest.TestCase):
         # HEAD, its one job of the run's attempt.
         bindir = base / "bin"; bindir.mkdir()
         gh = bindir / "gh"
-        run = json.dumps({"status": "completed", "conclusion": "success", "head_sha": head, "event": "pull_request", "name": "verify",
+        run = json.dumps({"status": "completed", "conclusion": "success", "head_sha": head, "event": "workflow_dispatch", "name": "verify",
                           "run_attempt": 1, "path": ".github/workflows/verify.yml"})
         jobs = json.dumps({"total_count": 1, "jobs": [{"id": 1, "name": "merge", "run_attempt": 1}]})
         # WP-194 round 2: the run's repository, and the merge job's manifest notice over the new
         # directory, computed here with project.py's own function (this case is about the copy)
         run = json.dumps({**json.loads(run), "repository": {"full_name": "o/r"}, "head_repository": {"full_name": "o/r"},
-                          "pull_requests": [{"base": {"sha": head}}]})
+                          "pull_requests": []})
         ann = json.dumps([{"title": "ci-evidence-manifest", "message": project.evidence_manifest([self.new_dir])[1]}])
         gh.write_text("#!/bin/sh\ncase \"$*\" in\n  *'/jobs?'*) cat <<'JSON'\n" + jobs + "\nJSON\n  ;;\n"
                       "  *'/annotations?'*) cat <<'JSON'\n" + ann + "\nJSON\n  ;;\n  *) cat <<'JSON'\n" + run + "\nJSON\n  ;;\nesac\n")

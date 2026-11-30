@@ -512,7 +512,7 @@ class CheckedImport(unittest.TestCase):
     def git(self, cwd, *args):
         return subprocess.run(["git", *args], cwd=cwd, env=self.env, check=True, capture_output=True, text=True)
 
-    def fake_gh(self, status="completed", conclusion="success", workflow="verify", head=None, event="pull_request", attempt=1,
+    def fake_gh(self, status="completed", conclusion="success", workflow="verify", head=None, event="workflow_dispatch", attempt=1,
                 path=".github/workflows/verify.yml", jobs=None, jobs_reply=None, repo=REPO_NAME, head_repo=None, pull_requests=None,
                 ann=None, anns=None, ann_reply=None, jobs_page2=None):
         """A gh that answers GitHub's API in its real shapes (WP-194; the manager's reading of runs
@@ -699,7 +699,7 @@ class CheckedImport(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("api repos/{owner}/{repo}/check-runs/2/annotations?per_page=100&page=1", (self.bin / "calls.log").read_text().splitlines())
 
-    # R3: the run is of this repository, and a pull_request run ran the head's own workflow file.
+    # R3: the run is of this repository (WP-196: a pull_request run is refused whatever its base).
     def test_a_run_of_another_repository_is_refused(self):
         for field, value, text in (("repo", None, "import refused: run 42 is of repository None, not 'ccq9/nawah-os'"),  # round 3, G4 d
                                    ("repo", "evil/fork", "import refused: run 42 is of repository 'evil/fork', not 'ccq9/nawah-os'"),
@@ -720,17 +720,48 @@ class CheckedImport(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertIsNone(project.repo_from_url(url))
 
-    def test_a_pull_request_run_needs_its_base_an_ancestor_of_its_head(self):
+    def test_a_run_of_another_event_than_push_or_dispatch_is_refused(self):
+        """WP-196 (D1; the red team's rt2): what GitHub's API returns about a run's pull request is
+        its present state, so a pull_request run is refused whatever its base; push and
+        workflow_dispatch runs alone are taken, before the branch is fetched."""
         side = self.commit_side()
-        self.fake_gh(pull_requests=[{"base": {"sha": side}, "head": {"sha": "f" * 40}}])
-        self.assert_refused(self.run_import(), f"import refused: run 42 is a pull_request run whose base {side[:8]} is not an ancestor of its head {self.head[:8]}: it ran the merge commit's workflow file")
-        self.fake_gh(pull_requests=[])
-        self.assert_refused(self.run_import(), "import refused: run 42 is a pull_request run that names no pull request")
-        self.fake_gh(pull_requests=[{"base": {"sha": "0123456789abcdef0123456789abcdef01234567"}}])
-        self.assert_refused(self.run_import(), "import blocked: the pull request's base 01234567 of run 42 is not in this clone", project.E_BLOCKED)
-        self.fake_gh(event="push")  # control: a push run names no pull request and imports
-        r = self.run_import()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for name, kw, event in (("pull_request, its base an ancestor of its head", {"pull_requests": [{"base": {"sha": self.head}}]}, "pull_request"),
+                                ("pull_request, a foreign base (rt2)", {"pull_requests": [{"base": {"sha": side}}]}, "pull_request"),
+                                ("schedule", {}, "schedule")):
+            with self.subTest(name):
+                shutil.rmtree(self.root / "evidence" / self.run_dir.name, True)
+                self.fake_gh(event=event, **kw)
+                self.assert_refused(self.run_import(), f"import refused: run 42 is a {event} run: push and workflow_dispatch runs alone are taken (their workflow file is the one at the run's head); nothing imported")
+                self.assertFalse(any("ci-evidence" in l or "fetch" in l for l in (self.bin / "calls.log").read_text().splitlines()))
+                self.assertNotIn("ci/42", self.git(self.root, "branch", "-r").stdout)
+        for event in ("workflow_dispatch", "push"):
+            with self.subTest(control=event):
+                shutil.rmtree(self.root / "evidence" / self.run_dir.name, True)
+                self.fake_gh(event=event)
+                r = self.run_import()
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertTrue(self.imported())
+
+    def test_the_manifest_refuses_a_path_holding_a_control_character(self):
+        """WP-196 (D3; the red team's rt4): a file name holding a newline can make two directories'
+        lines one: x.log and y.log deleted, a directory named `x.log <sha of x>\\n<dir>` holding y.log
+        gives the same manifest. evidence_manifest refuses such a path, the import then."""
+        base = self.base / "m"; d = base / "20260101T000000Z-deadbeef-002"; d.mkdir(parents=True)
+        (d / "x.log").write_bytes(b"x"); (d / "y.log").write_bytes(b"y")
+        honest = manifest_of([d])
+        (d / "x.log").unlink(); (d / "y.log").unlink()
+        forged = f"x.log {sha(b'x')}\n{d.name}"
+        (d / forged).mkdir(); (d / forged / "y.log").write_bytes(b"y")
+        self.assertEqual(manifest_of([d]), honest)  # the forgery: one line where there were two
+        with self.assertRaises(ValueError) as cm:
+            project.evidence_manifest([d])
+        self.assertEqual(str(cm.exception), f"{d.name}/{forged!r} holds a character below 0x20 (a run directory's paths are printable)")
+        work = self.base / "work"
+        (self.run_dir / "a\nb.log").write_text("z")
+        self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", "control character")
+        self.git(work, "push", "-q", "-f", str(self.base / "origin"), "ci-evidence/42")
+        self.fake_gh()
+        self.assert_refused(self.run_import(), f"import refused: the manifest cannot be computed: {self.run_dir.name}/'a\\nb.log' holds a character below 0x20 (a run directory's paths are printable); nothing imported")
 
     def commit_side(self):
         """A commit beside HEAD (not its ancestor) the clone holds."""

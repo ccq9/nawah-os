@@ -3068,10 +3068,12 @@ MUTANTS = [
      '    if info.get("head_repository") != mine:',
      '    if False:',
      ['TST-M0-007'], "SECURITY: a run whose head is a fork's imports (R3)"),
+    # M808 re-anchored (WP-196, D1): the pull request's base is no longer judged; a pull_request
+    # run is refused by its event, and the sabotage takes it again.
     ('M808', 'tools/project.py',
-     '["git", "merge-base", "--is-ancestor", base, head], cwd=ROOT, capture_output=True).returncode != 0:',
-     '["git", "merge-base", "--is-ancestor", base, head], cwd=ROOT, capture_output=True).returncode == 2:',
-     ['TST-M0-007'], "SECURITY: a pull_request run whose merge commit's workflow file is not its head's imports (R3)"),
+     '    if info.get("event") not in RUN_EVENTS:\n',
+     '    if info.get("event") not in RUN_EVENTS + ("pull_request",):\n',
+     ['TST-M0-007'], "SECURITY: a pull_request run, whose merge commit's workflow file may not be its head's, imports (R3)"),
     ('M809', 'tools/project.py',
      '        if not data["jobs"] or len(data["jobs"]) < JOBS_PAGE or',
      '        if True or not data["jobs"] or len(data["jobs"]) < JOBS_PAGE or',
@@ -3315,6 +3317,59 @@ MUTANTS = [
      '            if not RUN_DIR_RE.fullmatch(n):\n',
      '            if False:\n',
      ['TST-M0-007'], "SECURITY: a run directory named outside the run id's form is imported where the gate's order and newest_runs() skip it"),
+    # M910, M911 (WP-197, the examination before a close: rt1, rt1b): a passed stage's claim does
+    # not narrow after the evidence. M910: a requirement moved out of a passed stage is not refused.
+    ('M910', 'tools/project.py',
+     '        if cur is not None and cur.get("stage") != st and now["stages"].get(st, {}).get("gate_status") == "passed":\n',
+     '        if False:\n',
+     ['TST-M0-001'], "SECURITY: a records-only commit moves a failing test's requirement out of a passed stage and --gate passes"),
+    # M911: a passed stage's exit condition naming a failing test is not refused.
+    ('M911', 'tools/project.py',
+     '                (pb.err if pb.strict else pb.warn)(w, f"passed but its exit condition names test {tid} whose verdict is {tv}")\n',
+     '                pass\n',
+     ['TST-M0-001'], "SECURITY: a stage stays passed while a test its exit condition names fails"),
+    # M912 (WP-197 round 2, rt5): the condition that the stage was passed at source_revision put back.
+    ('M912', 'tools/project.py',
+     '        if cur is not None and cur.get("stage") != st and now["stages"].get(st, {}).get("gate_status") == "passed":\n',
+     '        if cur is not None and cur.get("stage") != st and then["stages"].get(st, {}).get("gate_status") == "passed" and now["stages"].get(st, {}).get("gate_status") == "passed":\n',
+     ['TST-M0-001'], "SECURITY: one records commit moves a failing test's requirement out of a stage and closes it passed, and --gate passes (rt5)"),
+    # M896-M902 (WP-196, the examination before a close: rt2, rt3, rt4): the gate asks of a cited
+    # run what the import asks; the manifest's paths. M896: the import's event rule removed.
+    ('M896', 'tools/project.py',
+     '    why = event_refusal(run_id, info)\n',
+     '    why = None\n',
+     ['TST-M0-007'], "SECURITY: a pull_request or schedule run is imported"),
+    # M897: the gate's event rule removed.
+    ('M897', 'tools/project.py',
+     '        why = event_refusal(rid, info)\n',
+     '        why = None\n',
+     ['TST-M0-001'], "SECURITY: a cited pull_request run, added by hand in a records commit, passes the gate (rt2)"),
+    # M898: the gate's repository rule removed.
+    ('M898', 'tools/project.py',
+     '        origin = run_origin_refusal(rid, info)\n',
+     '        origin = None\n',
+     ['TST-M0-001'], "SECURITY: a cited run of another repository passes the gate"),
+    # M899: the gate's one-attempt rule removed.
+    ('M899', 'tools/project.py',
+     '        why = attempt_refusal(rid, info)\n',
+     '        why = None\n',
+     ['TST-M0-001'], "SECURITY: a cited run whose jobs mix attempts passes the gate (rt3)"),
+    # M900: a directory's attempt not compared with the run's.
+    ('M900', 'tools/project.py',
+     '            if have != str(info.get("attempt")):\n',
+     '            if False:\n',
+     ['TST-M0-001'], "SECURITY: a cited directory of another attempt of its run passes the gate"),
+    # M901: the manifest takes a path holding a control character.
+    ('M901', 'tools/project.py',
+     '            if any(ord(c) < 0x20 for c in rel):\n',
+     '            if False:\n',
+     ['TST-M0-007'], "SECURITY: a file name holding a newline makes two manifest lines one; a deleted log keeps the published manifest (rt4)"),
+    # M902 (not SECURITY): verify can no longer be dispatched, so a branch's code commit has no run
+    # the import and the gate take before a push to main.
+    ('M902', '.github/workflows/verify.yml',
+     '  workflow_dispatch:\n',
+     '',
+     ['TST-M0-003'], "verify is no longer dispatched on a branch: test_verify_can_be_dispatched_on_a_branch FAIL"),
     # M214..M218 (SECURITY, WP-121, files.md v1.7, ADR-0014 item 8): a write the volume cannot
     # hold whole changes nothing. M214: the write no longer asks for the clusters it needs.
     ("M214", "kernel/src/fs/fat32.rs",
@@ -4014,7 +4069,11 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # WP-195, the first real run of --this-run.
             "M890",
             # WP-194 correction 6, the import's citation of the newest run.
-            "M891", "M892", "M893", "M894", "M895"}
+            "M891", "M892", "M893", "M894", "M895",
+            # WP-197, a passed stage's claim does not narrow.
+            "M910", "M911", "M912",
+            # WP-196, the gate asks of a cited run what the import asks (M902 is not: no false record passes).
+            "M896", "M897", "M898", "M899", "M900", "M901"}
 
 
 def security_of(mid: str) -> bool:

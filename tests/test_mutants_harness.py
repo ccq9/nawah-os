@@ -2443,6 +2443,9 @@ class ShardMerge(unittest.TestCase):
                  "in_shard", "run_identity")
         orig = {n: getattr(mutants, n, missing) for n in names}
         security, argv, env = set(mutants.SECURITY), sys.argv, os.environ.pop(GATE_SHARDS, None)
+        # The synthetic ids M900.. (define) are SECURITY only where a case adds them: real mutants
+        # of that range (WP-197's M910, M911; WP-196's M900, M901) leave the set for these cases.
+        mutants.SECURITY.difference_update(f"M{n}" for n in range(900, 1000))
 
         def restore():
             for n, v in orig.items():
@@ -3172,6 +3175,40 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertNotEqual(m[2], m[3], mid)
             self.assertIn(mid, mutants.SECURITY, mid)
             self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
+    def test_the_wp197_mutants_are_registered(self):
+        # WP-197: the refusal of a requirement moved out of a passed stage removed (M910) and the
+        # refusal of a passed stage whose exit condition names a failing test removed (M911); each
+        # SECURITY, tools/project.py, killed by TST-M0-001, the M6 gate, one anchor once; round 2:
+        # the condition that the stage was passed at source_revision put back (M912, rt5).
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid in ("M910", "M911", "M912"):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY, mid)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
+    def test_the_wp196_mutants_are_registered(self):
+        # WP-196: the import's event rule (M896), the gate's event, repository and attempt rules
+        # (M897-M899), a directory's attempt (M900), the manifest's control character (M901), each
+        # SECURITY; verify's workflow_dispatch trigger (M902, not SECURITY); M808 re-anchored on the
+        # event rule; the M6 gate, one anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid, file, killer, security in (("M896", "tools/project.py", "TST-M0-007", True), ("M897", "tools/project.py", "TST-M0-001", True),
+                                            ("M898", "tools/project.py", "TST-M0-001", True), ("M899", "tools/project.py", "TST-M0-001", True),
+                                            ("M900", "tools/project.py", "TST-M0-001", True), ("M901", "tools/project.py", "TST-M0-007", True),
+                                            ("M902", ".github/workflows/verify.yml", "TST-M0-003", False), ("M808", "tools/project.py", "TST-M0-007", True)):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (file, [killer], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, security, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), security, mid)
+        self.assertIn("RUN_EVENTS", by_id["M808"][2])
 
     def test_the_named_cases_print_each_case(self):
         # WP-189 round 7 (E6): CI's output names each case with its result, as

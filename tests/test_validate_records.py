@@ -2,7 +2,7 @@
 """Acceptance tests for `project.py validate-records` (OS-EXEC-AR 3.2, section 7.1):
 rejects a missing required field, a duplicate id, a missing reference, a dependency cycle,
 an illegal state transition and a stale/mismatched evidence verdict; accepts a valid set."""
-import atexit, contextlib, copy, unittest.mock, hashlib, importlib.util, io, json, os, re, shutil, signal, subprocess, sys, tempfile, unittest
+import atexit, contextlib, copy, functools, unittest.mock, hashlib, importlib.util, io, json, os, re, shutil, signal, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -1412,6 +1412,73 @@ class ValidateRecords(unittest.TestCase):
         (d / "run.json").write_text(json.dumps(run)); (d / "import.json").write_text(json.dumps(imp))
         amend_runs()
 
+    # WP-196 (D2, D3; the red team's rt2, rt3, rt4): the gate asks of a cited run what the import asks.
+    N51 = "20260102T000002Z-51515151-001"
+
+    def add_run_5151(self, attempt=1, extra=None):
+        """A directory of run 5151 added by hand in a records commit (TST-M0-001 PASS, a copy of A1
+        with a hand-written import.json), cited by TST-M0-001 and WP-00."""
+        src, d = TMP / "evidence" / self.A1, TMP / "evidence" / self.N51
+        shutil.copytree(src, d)
+        for f, fn in (("run.json", lambda x: x["ci"].update(run_id="5151", run_attempt=attempt)), ("verdict.json", lambda x: x.update(run_id=self.N51)),
+                      ("import.json", lambda x: x.update(ci_run_id="5151", run_attempt=attempt, event="push"))):
+            x = json.loads((d / f).read_text()); fn(x); (d / f).write_text(json.dumps(x))
+        for name, data in (extra or {}).items():
+            (d / name).write_bytes(data)
+        self.edit("tests", lambda by, _: by["TST-M0-001"].update(evidence_refs=[f"evidence/{self.N51}"]))
+        self.edit("work-items", lambda by, _: by["WP-00"].update(evidence_refs=[f"evidence/{self.N51}"]))
+        git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records: a directory of run 5151 by hand")
+
+    def run_5151(self, attempt=1, **over):
+        api_freeze("run-5151", {"status": "completed", "conclusion": "success", "name": "verify", "path": ".github/workflows/verify.yml",
+                                "head_sha": json.loads((TMP / "docs" / "project-state.json").read_text())["source_revision"], "event": "push",
+                                "run_attempt": attempt, "repository": {"full_name": REPO_NAME}, "head_repository": {"full_name": REPO_NAME},
+                                "pull_requests": [], **over})
+
+    def test_gate_refuses_a_cited_run_the_import_refuses(self):
+        self.addCleanup(api_reset)
+        w = "ERROR run/5151: "
+        with self.subTest("control: a push run of source_revision, one attempt"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(); self.run_5151()
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("(a) a pull_request run (rt2)"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(); self.run_5151(event="pull_request", pull_requests=[{"base": {"sha": "d" * 40}}])
+            rc, errors, out = self.gate_lines()
+            line = "run 5151 is a pull_request run: push and workflow_dispatch runs alone are taken (their workflow file is the one at the run's head)"
+            self.assertEqual(rc, 50, out); self.assertIn(w + line, errors, out)
+            with fake_api():
+                self.assertEqual(project.event_refusal("5151", project.github_run("5151")[0]), line)
+        with self.subTest("(b) a run of another repository"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(); self.run_5151(repository={"full_name": "evil/fork"})
+            rc, errors, out = self.gate_lines()
+            line = f"run 5151 is of repository 'evil/fork', not {REPO_NAME!r}"
+            self.assertEqual(rc, 50, out); self.assertIn(w + line, errors, out)
+            with fake_api():
+                self.assertEqual(project.run_origin_refusal("5151", project.github_run("5151")[0]), (project.E_VALIDATION, line))
+        with self.subTest("(c) a job of another attempt (rt3)"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(attempt=2); self.run_5151(attempt=2)
+            rc, errors, out = self.gate_lines()
+            line = "job 'merge' (id 5151) is of attempt 1, the run is at attempt 2: a partial re-run mixes attempts"
+            self.assertEqual(rc, 50, out); self.assertIn(w + line, errors, out)
+            with fake_api():
+                self.assertEqual(project.attempt_refusal("5151", project.github_run("5151")[0]), line)
+        with self.subTest("(d) a directory whose ci.run_attempt is not the run's"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(attempt=2); self.run_5151()
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(w + f"{self.N51}: run.json ci.run_attempt '2', the run is at attempt 1", errors, out)
+        with self.subTest("a cited directory holding a path with a control character (rt4) fails the gate closed"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(extra={"a\nb.log": b"z"}); self.run_5151()
+            d = TMP / "evidence" / self.N51
+            published = sha("".join(sorted(f"{d.name}/{f.relative_to(d).as_posix()} {sha(f.read_bytes())}\n" for f in d.rglob("*")
+                                            if f.is_file() and f.relative_to(d).as_posix() != "import.json")).encode())
+            api_freeze("ann-5151", [{"annotation_level": "notice", "title": "ci-evidence-manifest", "message": published}])
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(w + f"the manifest of the committed directories of run 5151 cannot be computed: {self.N51}/'a\\nb.log' holds a character below 0x20 "
+                          "(a run directory's paths are printable): the gate fails closed", errors, out)
+
     def test_gate_refuses_a_bound_run_of_another_head_than_source_revision(self):
         with self.subTest("control: a done item and a passed stage on runs of source_revision"):
             self.state_repo(closed=True)
@@ -1434,15 +1501,17 @@ class ValidateRecords(unittest.TestCase):
             rc, errors, out = self.gate_lines()
             self.assertEqual((rc, errors), (0, []), out)
 
-    def test_gate_reads_the_head_sha_of_pull_request_and_mutants_runs(self):
-        with self.subTest("a pull_request run: ci.sha the merge commit, ci.head_sha the branch head = source_revision"):
+    def test_gate_reads_the_head_sha_of_dispatched_and_mutants_runs(self):
+        # WP-196: a pull_request run is refused by its event (test_gate_refuses_a_cited_run_the_import_refuses);
+        # the gate still binds run.json ci.head_sha, never ci.sha
+        with self.subTest("a dispatched run: ci.sha another commit, ci.head_sha = source_revision"):
             self.state_repo(closed=True)
-            self.rehead(self.A1, sha_="c" * 40, event="pull_request", ref="refs/pull/7/merge")
+            self.rehead(self.A1, sha_="c" * 40, event="workflow_dispatch", ref="refs/heads/x")
             rc, errors, out = self.gate_lines()
             self.assertEqual((rc, errors), (0, []), out)
-        with self.subTest("a pull_request run whose merge commit is source_revision but whose head is not"):
+        with self.subTest("a dispatched run whose ci.sha is source_revision but whose ci.head_sha is not"):
             first = self.state_repo(closed=True)
-            self.rehead(self.A1, head="c" * 40, sha_=first, event="pull_request", ref="refs/pull/7/merge")
+            self.rehead(self.A1, head="c" * 40, sha_=first, event="workflow_dispatch", ref="refs/heads/x")
             rc, errors, out = self.gate_lines()
             self.assertEqual(rc, 50, out)
             self.assertIn(f"ERROR tests/TST-M0-001: evidence evidence/{self.A1} is a run of cccccccc, not of source_revision {first[:8]} "
@@ -1755,7 +1824,7 @@ class ValidateRecords(unittest.TestCase):
     # real cycle, 8e3039d817): B1 of TST-M0-001 older than A1, B2 of TST-M0-002 newer than A2.
     B1, B2 = "20260101T235959Z-b1b1b1b1-001", "20260102T000001Z-b2b2b2b2-001"
 
-    def import_and_checkpoint_c(self, wi_done=True, exit_conditions=None, second_run=False, interleaved=None):
+    def import_and_checkpoint_c(self, wi_done=True, exit_conditions=None, second_run=False, interleaved=None, stage_open=False):
         """The lock case's procedure up to the records commit R (WP-00 done at C, or active when not
         `wi_done`); returns C. interleaved: "4242" or "4343", the run of C imported first of the two
         whose directories interleave (B1, B2 in run 4343)."""
@@ -1770,6 +1839,8 @@ class ValidateRecords(unittest.TestCase):
         r["stages"][0].update(gate_status="passed", gate_evidence_refs=[f"evidence/{self.A2}"])
         if interleaved == "4343":  # the stage names the run of TST-M0-002 imported first, as A2 when 4242 is
             r["stages"][0]["gate_evidence_refs"] = [f"evidence/{self.B2}"]
+        if stage_open:  # WP-197: M0 open at C (the control of a requirement moved out of an open stage)
+            r["stages"][0]["gate_status"] = "open"
         if exit_conditions is not None:
             r["stages"][0]["exit_conditions"] = exit_conditions
         for t in r["tests"]:
@@ -2005,6 +2076,89 @@ class ValidateRecords(unittest.TestCase):
                     rc, errors, out = self.gate_lines()
                     self.assertEqual(rc, 50, out)
                     self.assertIn(f"ERROR {line} (held at source_revision {c[:8]}; a claim may not shrink)", errors, out)
+
+    # WP-197 (rt1b): a passed stage's exit condition naming a test by its full id holds that test.
+    def test_a_passed_stage_whose_exit_condition_names_a_failing_test_is_refused(self):
+        def records(verdict, named="TST-M9-001"):
+            fresh_evidence(); r = base_records(); ev = self.passing_first_test(r)
+            r["stages"][0].update(gate_status="passed", gate_evidence_refs=[ev], exit_conditions=["x", f"{named} passes"])
+            r["stages"].append(dict(copy.deepcopy(r["stages"][0]), id="M9", gate_status="open", gate_evidence_refs=[], exit_conditions=["x"]))
+            r["requirements"].append(dict(copy.deepcopy(r["requirements"][0]), id="REQ-M9-001", stage="M9", test_ids=["TST-M9-001"]))
+            t = dict(copy.deepcopy(r["tests"][0]), id="TST-M9-001", requirement_ids=["REQ-M9-001"], verdict=verdict, evidence_refs=[])
+            if verdict == "PASS":
+                t["evidence_refs"] = [make_imported_evidence("TST-M9-001", name="20260102T000000Z-c9c9c9c9-001")]
+            if verdict == "N/A":
+                t["verdict_reason"] = "n/a"
+            r["tests"].append(t); write_all(r)
+        for verdict in ("FAIL", "NOT_RUN"):
+            with self.subTest(verdict=verdict):
+                records(verdict)
+                self.assert_strict_error_plain_warning(f"stages/M0: passed but its exit condition names test TST-M9-001 whose verdict is {verdict}")
+        for verdict in ("PASS", "N/A"):
+            with self.subTest(control=verdict):
+                records(verdict)
+                self.assert_modes(0, None)
+        with self.subTest("an id that is no test of docs/tests.json is not this rule's"):
+            records("FAIL", named="TST-M9-404")
+            self.assert_modes(0, None)
+
+    # WP-197 (the examination before a close, rt1): a passed stage's requirements do not move out of
+    # it after the evidence; a records-only commit gave REQ-M0-001 an open stage M9 and --gate passed.
+    def move_req_to_m9(self, reopen=False):
+        def stages(by, recs):
+            recs.append(dict(copy.deepcopy(by["M0"]), id="M9", gate_status="open", gate_evidence_refs=[], exit_conditions=["x"]))
+            if reopen:
+                by["M0"]["gate_status"] = "open"
+        self.edit("stages", stages)
+        self.edit("requirements", lambda by, _: by["REQ-M0-001"].update(stage="M9"))
+        git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records: REQ-M0-001 to M9")
+
+    def test_gate_refuses_a_requirement_moved_out_of_a_stage_closed_after_source_revision(self):
+        # WP-197 round 2 (the red team's rt5): M0 open at C, its requirement's test FAIL; one records
+        # commit moves REQ-M0-001 to M9 and closes M0 passed. The move out with M0 left open passes
+        # (test_gate_refuses_a_requirement_moved_out_of_a_passed_stage's control).
+        def stage_open_fail():
+            with unittest.mock.patch.object(self, "import_and_checkpoint_c", functools.partial(self.import_and_checkpoint_c, stage_open=True)):
+                self.honest_fail()
+        close = lambda by, _: by["M0"].update(gate_status="passed")
+        with self.subTest("rt5: the move and the close in one records commit"):
+            stage_open_fail(); self.edit("stages", close); self.move_req_to_m9()
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn("ERROR requirements/REQ-M0-001: its stage was M0 at source_revision and is M9 now, and M0 is passed "
+                          "(a passed stage keeps the requirements it had at source_revision)", errors, out)
+        with self.subTest("control: the close without the move is the passed-stage check's"):
+            stage_open_fail(); self.edit("stages", close)
+            git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records: M0 closed")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn("ERROR stages/M0: passed but test TST-M0-001 of REQ-M0-001 verdict is FAIL", errors, out)
+            self.assertFalse([l for l in errors if l.startswith("ERROR requirements/")], out)
+
+    def test_gate_refuses_a_requirement_moved_out_of_a_passed_stage(self):
+        line = "ERROR requirements/REQ-M0-001: its stage was M0 at source_revision and is M9 now, and M0 is passed (a passed stage keeps the requirements it had at source_revision)"
+        with self.subTest("rt1: M0 passed at C and at HEAD, its FAIL test's requirement moved to M9"):
+            self.honest_fail(); self.move_req_to_m9()
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(line, errors, out)
+        with self.subTest("control: the same move out of a stage open at C"):
+            with unittest.mock.patch.object(self, "import_and_checkpoint_c", functools.partial(self.import_and_checkpoint_c, stage_open=True)):
+                self.honest_fail()
+            self.move_req_to_m9()
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("control: M0 re-opened in the same commit"):
+            self.honest_fail(); self.move_req_to_m9(reopen=True)
+            rc, errors, out = self.gate_lines()
+            self.assertNotIn(line, errors, out)
+        with self.subTest("a requirement removed outright is the claims rule's"):
+            c = self.honest_fail()
+            self.edit("requirements", lambda by, recs: recs.remove(by["REQ-M0-001"]))
+            git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records: REQ-M0-001 removed")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(f"ERROR requirements/REQ-M0-001: held at source_revision {c[:8]}, absent at HEAD (a claim may not shrink)", errors, out)
 
     def test_the_honest_sequence_with_two_runs_of_c_passes_the_gate_at_both_records_commits(self):
         # round 5, the guard against a lock of the reset itself: C's committed records hold the work
