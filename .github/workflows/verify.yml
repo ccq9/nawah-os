@@ -265,13 +265,19 @@ jobs:
     # continue-on-error: its exit is its own mutants' line, never the gate's; a shard that did not
     # finish leaves no report or one that never says so, and g refuses the merge. A sharded run is
     # re-run whole: the merge refuses reports of another run attempt (L-023). The lab is job a's;
-    # 90 = (Toolchain 15 + the shard's 60) x 1.2, a hang guard (tests/test_ci_workflows.py
-    # MutationJob, StepBudget; shard-2 to shard-12 are this job with their own k). Twelve since
+    # 108 = (Toolchain 15 + the shard's 75) x 1.2, a hang guard (tests/test_ci_workflows.py
+    # MutationJob, StepBudget; shard-2 to shard-12 are this job with their own k). 60 -> 75 and
+    # 90 -> 108 (WP-194, rounds 3 and 5): the longest shard of run 46292653538 took 41.7 min
+    # (k = 11); four host test files, each run whole by each mutant it kills, grew locally since
+    # (TST-M0-001's 20 -> 76 s, TST-M0-005's 46 -> 62 s, TST-M0-007's 5 -> 18 s, TST-M0-003's
+    # 19 -> 19 s), so by id mod 12 the worst shard (k = 11: 7 older TST-M0-001 mutants x 56 s + 7
+    # new x 76 s, 17.2 min over the four files) is 41.7 + 17.2 = 58.9 min, x 1.2 = 70.6 -> 75
+    # (k = 3: 58.0; an estimate at local speed, not measured as a shard). Twelve since
     # WP-153: of run 44229918866's 4522 s of mutant time the longest of 6 shards held 1242 s, of
     # 12 it holds 655 s (M194 alone 359); of 8, 819 s with the four 5-min mutants apart (shards 1,
     # 2, 3 and 5); 10 and 11 put two of them together (M152 with M172, M172 with M194).
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -305,8 +311,9 @@ jobs:
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 1 of 12 (no verdict: job g merges the shards)"
         # A hang guard: the longest of twelve shards held 655 s of mutant time on run 44229918866
-        # (its merged report's seconds, not measured as a shard); a shard stopped here is refused by g.
-        timeout-minutes: 60
+        # (its merged report's seconds, not measured as a shard), 41.7 min on run 46292653538, 58.9
+        # estimated with WP-194's cases (the job's comment); a shard stopped here is refused by g.
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 1/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -318,7 +325,7 @@ jobs:
           retention-days: 7
   shard-2:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -351,7 +358,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 2 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 2/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -363,7 +370,7 @@ jobs:
           retention-days: 7
   shard-3:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -396,7 +403,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 3 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 3/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -408,7 +415,7 @@ jobs:
           retention-days: 7
   shard-4:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -441,7 +448,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 4 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 4/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -453,7 +460,7 @@ jobs:
           retention-days: 7
   shard-5:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -486,7 +493,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 5 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 5/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -498,7 +505,7 @@ jobs:
           retention-days: 7
   shard-6:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -531,7 +538,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 6 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 6/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -543,7 +550,7 @@ jobs:
           retention-days: 7
   shard-7:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -576,7 +583,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 7 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 7/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -588,7 +595,7 @@ jobs:
           retention-days: 7
   shard-8:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -621,7 +628,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 8 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 8/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -633,7 +640,7 @@ jobs:
           retention-days: 7
   shard-9:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -666,7 +673,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 9 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 9/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -678,7 +685,7 @@ jobs:
           retention-days: 7
   shard-10:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -711,7 +718,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 10 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 10/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -723,7 +730,7 @@ jobs:
           retention-days: 7
   shard-11:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -756,7 +763,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 11 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 11/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -768,7 +775,7 @@ jobs:
           retention-days: 7
   shard-12:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 108
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -801,7 +808,7 @@ jobs:
           python3 tools/project.py build --target pc-qemu
           python3 tools/project.py boot --target pc-qemu
       - name: "Mutation run, M6 gate shard 12 of 12 (no verdict: job g merges the shards)"
-        timeout-minutes: 60
+        timeout-minutes: 75
         continue-on-error: true
         run: python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json --shard 12/12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -921,6 +928,7 @@ jobs:
             srcs+=(--from "$d")
           done
           python3 tools/project.py adopt-native "${srcs[@]}"
+          python3 tools/project.py evidence-manifest --run "$GITHUB_RUN_ID" --annotate
           mkdir -p build
           for slot in a b g; do
             if [ -d "incoming/evidence-$slot/build" ]; then cp -r "incoming/evidence-$slot/build/." build/; fi
@@ -936,9 +944,14 @@ jobs:
         # failed adoption or in a cancelled run.
         if: ${{ !cancelled() && steps.adopt.outcome == 'success' }}
         # Hardened (security review M1, correction 2): the system git, no global or system
-        # config, no hooks, no traces, the token's header masked as soon as it exists. Code of
-        # the repository still runs earlier in this job (adopt, strict); a publish job of its
-        # own that runs none is WP-89.
+        # config, no hooks, no fsmonitor (WP-194 round 3), no traces, the token's header masked as
+        # soon as it exists. Code of the repository still runs earlier in this job (adopt, strict)
+        # and what it can set stays open: other local git settings that run programs, among them three
+        # that git 2.43 runs each of these with these very calls (the red team, round 3): a clean filter of
+        # .git/info/attributes on `add`, gpg.program with commit.gpgsign on `commit`, remote.origin.url as
+        # ext:: with protocol.ext.allow on `push`; BASH_ENV or
+        # LD_PRELOAD through GITHUB_ENV, a shadowed python3 or base64 through GITHUB_PATH; a publish
+        # job of its own that runs none is WP-89.
         env:
           PUSH_TOKEN: ${{ github.token }}
           GIT_CONFIG_GLOBAL: /dev/null
@@ -946,17 +959,17 @@ jobs:
         run: |
           set -e
           # -f: a re-run's evidence replaces the earlier attempt's branch (run 40397458355).
-          /usr/bin/git -c core.hooksPath=/dev/null checkout -q --orphan "ci-evidence/${GITHUB_RUN_ID}"
-          /usr/bin/git -c core.hooksPath=/dev/null rm -rfq --cached . >/dev/null
-          /usr/bin/git -c core.hooksPath=/dev/null add -f evidence/ build/pc-qemu/build-id.txt 2>/dev/null || /usr/bin/git -c core.hooksPath=/dev/null add -f evidence/
-          /usr/bin/git -c core.hooksPath=/dev/null add -f build/hygiene.log 2>/dev/null || true
-          /usr/bin/git -c core.hooksPath=/dev/null add -f build/mutants-m6-report.json 2>/dev/null || true
-          /usr/bin/git -c core.hooksPath=/dev/null add -f build/mutants-m6-report.shards 2>/dev/null || true
-          /usr/bin/git -c core.hooksPath=/dev/null -c user.name=nawah-ci -c user.email=ci@nawah-os.invalid commit -qm "CI evidence for ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false checkout -q --orphan "ci-evidence/${GITHUB_RUN_ID}"
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false rm -rfq --cached . >/dev/null
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f evidence/ build/pc-qemu/build-id.txt 2>/dev/null || /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f evidence/
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f build/hygiene.log 2>/dev/null || true
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f build/mutants-m6-report.json 2>/dev/null || true
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f build/mutants-m6-report.shards 2>/dev/null || true
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c user.name=nawah-ci -c user.email=ci@nawah-os.invalid commit -qm "CI evidence for ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
           unset GIT_TRACE GIT_TRACE_CURL GIT_CURL_VERBOSE GIT_TRACE_REDACT GIT_TRACE_PACKET GIT_TRACE2 GIT_TRACE2_EVENT GIT_TRACE2_PERF
-          /usr/bin/git -c core.hooksPath=/dev/null -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q -f origin "ci-evidence/${GITHUB_RUN_ID}"
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q -f origin "ci-evidence/${GITHUB_RUN_ID}"
       - name: A test job did not succeed
         if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')) }}
         run: |

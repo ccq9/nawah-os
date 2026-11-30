@@ -40,6 +40,8 @@
       "user/apps/jobs/Cargo.toml"
     ],
     "input_globs": [
+      "platform/pc-qemu/**/*",
+      "user/**/Cargo.toml",
       "kernel/src/**/*.rs",
       "platform/pc-qemu/manifests/*.txt",
       "user/**/*.rs",

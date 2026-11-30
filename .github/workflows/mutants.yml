@@ -124,9 +124,9 @@ jobs:
             python3 tools/project.py test --target host --suite "$s" || rc=1
           done
           exit $rc
-      - name: validate-records --strict (after the gates, over this run's native evidence)
+      - name: "validate-records --this-run (after the gates: staleness an error for this run's own evidence, a warning for the committed verdicts it did not re-run; WP-195)"
         if: always()
-        run: python3 tools/project.py validate-records --strict
+        run: python3 tools/project.py validate-records --this-run
       - name: Report
         if: always()
         run: |
@@ -158,23 +158,45 @@ jobs:
             build/mutants-m6-report.json
             build/mutants-scratch/
           retention-days: 7
+      # The manifest notice the import reads, printed in a step without the token (WP-194 round 3,
+      # as verify.yml prints it). `|| echo`: the publish step below runs always(), so a run that
+      # failed before any runner wrote a directory (the Toolchain step, a build) reaches it with
+      # no run directory of its own.
+      - name: Annotate the run's evidence manifest (without the token)
+        if: always()
+        run: |
+          python3 tools/project.py evidence-manifest --run "$GITHUB_RUN_ID" --annotate || echo "no run directory of this run: no manifest"
       - name: Publish evidence on a ci-evidence branch
         if: always()
+        # Hardened as verify.yml's publish step (WP-194, T9a): the system git, no global or system
+        # config, no hooks, no fsmonitor (round 3), no traces, the token's header masked as soon as
+        # it exists, the identity on the commit alone. This job ran the code under test: these lines
+        # narrow what that code can do with the token, they do not remove it. Open to code that ran
+        # earlier in this job: other local git settings that run programs, among them three that
+        # git 2.43 runs each of these with these very calls (the red team, round 3): a clean filter of
+        # .git/info/attributes on `add`, gpg.program with commit.gpgsign on `commit`, remote.origin.url as
+        # ext:: with protocol.ext.allow on `push`; BASH_ENV or LD_PRELOAD through
+        # GITHUB_ENV, a shadowed python3 or base64 through GITHUB_PATH; a publishing job that runs no
+        # candidate code is WP-89.
         env:
           PUSH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: 1
         run: |
           set -e
-          git config user.name "nawah-ci"
-          git config user.email "ci@nawah-os.invalid"
-          git checkout --orphan "ci-evidence/mutants-${GITHUB_RUN_ID}"
-          git rm -rfq --cached . >/dev/null
-          git add -f evidence/
+          # -f: a re-run's evidence replaces the earlier attempt's branch (run 40397458355).
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false checkout -q --orphan "ci-evidence/mutants-${GITHUB_RUN_ID}"
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false rm -rfq --cached . >/dev/null
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f evidence/
           # Each report that exists, one by one: a gate step that was skipped must not drop
           # the others (run 42481065666 lost the M5 report because M2 had none).
           for r in build/mutants-report.json build/mutants-m3-report.json build/mutants-m4-report.json build/mutants-m5-report.json build/mutants-m6-report.json; do
-            if [ -f "$r" ]; then git add -f "$r"; fi
+            [ -f "$r" ] || continue
+            /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f "$r"
           done
-          git add -f build/mutants-scratch 2>/dev/null || true
-          git commit -qm "mutation evidence for ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -f build/mutants-scratch 2>/dev/null || true
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c user.name=nawah-ci -c user.email=ci@nawah-os.invalid commit -qm "mutation evidence for ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q origin "ci-evidence/mutants-${GITHUB_RUN_ID}"
+          echo "::add-mask::$auth"
+          unset GIT_TRACE GIT_TRACE_CURL GIT_CURL_VERBOSE GIT_TRACE_REDACT GIT_TRACE_PACKET GIT_TRACE2 GIT_TRACE2_EVENT GIT_TRACE2_PERF
+          /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push -q -f origin "ci-evidence/mutants-${GITHUB_RUN_ID}"

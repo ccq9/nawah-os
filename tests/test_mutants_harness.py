@@ -205,7 +205,7 @@ class ToolingMutants(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             wt = pathlib.Path(tmp)
-            files = ["kernel/a.rs", "user/b.rs", "tools/c.py", "tests/d.py", ".github/workflows/e.yml"]
+            files = ["kernel/a.rs", "user/b.rs", "tools/c.py", "tests/d.py", ".github/workflows/e.yml", "platform/f/target.json", "docs/schemas/g.json"]
             for f in files:
                 (wt / f).parent.mkdir(parents=True, exist_ok=True)
                 (wt / f).write_text("clean\n")
@@ -217,6 +217,13 @@ class ToolingMutants(unittest.TestCase):
                 (wt / f).write_text("mutated\n")
             mutants.reset(wt)
             self.assertEqual({f: (wt / f).read_text() for f in files}, {f: "clean\n" for f in files})
+
+    def test_every_registered_mutants_file_lies_under_a_restored_tree(self):
+        # WP-194 round 3 (the final audit, G5): a mutant of a file outside RESTORED (M649 on
+        # docs/schemas, M835 on platform/) stayed applied for the rest of its shard.
+        outside = sorted(f"{m[0]} {m[1]}" for m in mutants.MUTANTS if pathlib.Path(m[1]).parts[0] not in mutants.RESTORED)
+        self.assertEqual(outside, [])
+        self.assertEqual(set(mutants.RESTORED), {"kernel", "user", "tools", "tests", ".github", "platform", "docs"})
 
     def test_a_tooling_mutant_is_host_only(self):
         for rel in ("tools/project.py", "tests/test_ci_workflows.py", ".github/workflows/verify.yml"):
@@ -236,7 +243,7 @@ def scratch_repo(tmp):
     """A git repository holding one file in each tree reset() restores."""
     import subprocess
     wt = pathlib.Path(tmp)
-    files = ["kernel/a.rs", "user/b.rs", "tools/c.py", "tests/d.py", ".github/workflows/e.yml"]
+    files = ["kernel/a.rs", "user/b.rs", "tools/c.py", "tests/d.py", ".github/workflows/e.yml", "platform/f/target.json", "docs/schemas/g.json"]
     for f in files:
         (wt / f).parent.mkdir(parents=True, exist_ok=True)
         (wt / f).write_text("clean\n")
@@ -3034,6 +3041,121 @@ class WorkflowShardMutants(unittest.TestCase):
             sec = n in (720, 721, 722, 726, 727, 728, 731)
             self.assertEqual(mid in mutants.SECURITY, sec, mid)
             self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_wp194_gate_hardening_mutants_are_registered(self):
+        # WP-194: the import's official run record (M740-M748, TST-M0-007), the gate's binding to
+        # source_revision and its allowed set (M749-M756) and the strict close rule (M757-M762),
+        # TST-M0-001; round 2: gate.yml (M790-M794), the manifest lines of verify.yml (M795) and
+        # mutants.yml (M796), TST-M0-003; the manifest, the run's reading, the binding's sabotages and
+        # the frozen exemption (M797-M821 but M805), on tools/project.py. M763-M767 are gone with
+        # gate-claim. SECURITY all but M743, M747, M748, M790, M791, M795, M796, M800, M812 and
+        # M813; each anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        files = {**{n: ".github/workflows/gate.yml" for n in range(790, 795)}, 795: ".github/workflows/verify.yml", 796: ".github/workflows/mutants.yml"}
+        killers = {797: "TST-M0-007", 799: "TST-M0-007", 800: "TST-M0-007", **{n: "TST-M0-007" for n in range(806, 814)}, 816: "TST-M0-007", 817: "TST-M0-007"}
+        for n in list(range(740, 763)) + [n for n in range(790, 822) if n != 805]:
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            rel = files.get(n, "tools/project.py")
+            killer = ["TST-M0-007"] if n <= 748 else (["TST-M0-003"] if n in files else [killers.get(n, "TST-M0-001")])
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (rel, killer, "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n not in (743, 747, 748, 790, 791, 795, 796, 800, 812, 813)
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+        for n in range(763, 768):
+            self.assertNotIn(f"M{n}", by_id)
+        for mid in ("M587", "M594", "M597", "M622"):  # re-anchored on the code that now holds their check
+            self.assertEqual((ROOT / "tools/project.py").read_text(encoding="utf-8").count(by_id[mid][2]), 1, mid)
+
+    def test_the_wp195_governing_inputs_mutants_are_registered(self):
+        # WP-195: the governing files dropped from every verdict (M770, M776-M778 on the build lock:
+        # TST-M0-007) or from the list, and the validator's lack rule (M771-M775: TST-M0-001);
+        # SECURITY M770 to M774; each anchor once in tools/project.py.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for n in range(770, 779):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            killer = ["TST-M0-001"] if 771 <= n <= 775 else ["TST-M0-007"]
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", killer, "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n <= 774
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_wp195_round2_mutants_are_registered(self):
+        # WP-195 round 2: T4 (M830-M832), T1 (M833), T2 (M834), T6 (M835 on pc-qemu's target.json),
+        # T7 (M836, M837); WP-194's T9a on mutants.yml's publish step (M838-M842, TST-M0-003).
+        # SECURITY all but M834, M835 and M842; the M6 gate; each anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        files = {835: "platform/pc-qemu/target.json"} | {n: ".github/workflows/mutants.yml" for n in range(838, 843)}
+        killers = {n: ["TST-M0-007"] for n in (833, 834, 835)} | {n: ["TST-M0-003"] for n in range(838, 843)}
+        for n in range(830, 843):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (files.get(n, "tools/project.py"), killers.get(n, ["TST-M0-001"]), "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n not in (834, 835, 842)
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_wp194_round3_mutants_are_registered(self):
+        # WP-194 round 3: G1 (M850-M852), G5 (M853, tests/mutants.py, TST-M0-005), G10 (M854, M855),
+        # G3 (M856 on gate.yml), G2 (M857 on verify.yml, M858 and M859 on mutants.yml), G4
+        # (M860-M866, M863 by TST-M0-007), G9 (M867), G6 (M868, M869). SECURITY all but M853, M854,
+        # M855, M868 and M869; the M6 gate; each anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        files = {853: "tests/mutants.py", 856: ".github/workflows/gate.yml", 857: ".github/workflows/verify.yml",
+                 858: ".github/workflows/mutants.yml", 859: ".github/workflows/mutants.yml"}
+        killers = {853: ["TST-M0-005"], 863: ["TST-M0-007"]} | {n: ["TST-M0-003"] for n in range(856, 860)}
+        for n in range(850, 870):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (files.get(n, "tools/project.py"), killers.get(n, ["TST-M0-001"]), "M6"), mid)
+            self.assertTrue(mutants.is_tooling(m[1]), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n not in (853, 854, 855, 868, 869)
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_wp194_round4_mutants_are_registered(self):
+        # WP-194 round 4: R4-1 (M870, M871), R4-2 (M872), R4-5 (M873, not SECURITY), R4-3 (M874);
+        # tools/project.py, killed by TST-M0-001, the M6 gate, each anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for n in range(870, 875):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            sec = n != 873
+            self.assertEqual(mid in mutants.SECURITY, sec, mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), sec, mid)
+
+    def test_the_wp194_round5_mutants_are_registered(self):
+        # WP-194 round 5: R5-1 (M880-M883), R5-2 (M884), R5-3 (M885, M886), R5-5 (M887), R5-4 (M888,
+        # M889); all SECURITY, tools/project.py, killed by TST-M0-001, the M6 gate, each anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for n in range(880, 890):
+            mid = f"M{n}"
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-001"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY, mid)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
 
     def test_the_named_cases_print_each_case(self):
         # WP-189 round 7 (E6): CI's output names each case with its result, as

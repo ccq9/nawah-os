@@ -23,11 +23,12 @@ dirty_state=true, and two cancelled verify runs had published evidence branches 
     nothing and leaves no directory; a successful import writes import.json beside an
     untouched run.json and checks out of the branch only the new run directories (WP-151).
 """
-import contextlib, copy, hashlib, importlib.util, io, json, os, shutil, stat, subprocess, sys, tempfile, unittest
+import atexit, contextlib, copy, re, hashlib, importlib.util, io, json, os, shutil, stat, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 TMP = Path(tempfile.mkdtemp(prefix="nawah-provenance-"))
+atexit.register(shutil.rmtree, TMP, True)  # round 4 (R4-7): removed when the module's tests end
 _prev_root = os.environ.get("NAWAH_ROOT")
 os.environ["NAWAH_ROOT"] = str(TMP)
 _spec = importlib.util.spec_from_file_location("project_provenance_tmp", REPO / "tools" / "project.py")
@@ -40,6 +41,7 @@ else:
 project.SCRATCH = None
 # The copy's oracle source (WP-92) holds the fixture's one host case, whose record and
 # verdict.json carry the same text, so the oracle rules hold on every set built here.
+REAL_HOST_SUITES = project.HOST_SUITES  # WP-195: the real cases, whose inputs the GoverningInputs cases derive
 project.HOST_SUITES = {"M0": [{"id": "TST-M0-001", "command": ["true"], "oracle": "exit 0", "inputs": [], "input_globs": []}]}
 SV = "1.0.0"
 RUN_SV = "1.1.0"
@@ -431,6 +433,45 @@ class SourceIdentity(unittest.TestCase):
         self.assertEqual(project.dirty_paths(), ["kernel/a.rs", "kernel/b.rs"])
 
 
+REPO_NAME = "ccq9/nawah-os"
+# The fake gh: a stand-in for GitHub's API that serves the JSON files fake_gh writes beside it, logs
+# each call, fails a call whose file has a `.fail` twin, and refuses any other call.
+FAKE_GH = r"""#!/usr/bin/env python3
+import pathlib, re, sys
+b = pathlib.Path(__file__).resolve().parent
+a = " ".join(sys.argv[1:])
+with open(b / "calls.log", "a") as log:
+    log.write(a + "\n")
+def out(name, empty):
+    if (b / (name + ".fail")).exists():
+        sys.stderr.write("HTTP 502: Bad Gateway\n"); sys.exit(1)
+    p = b / name
+    sys.stdout.write(p.read_text() if p.exists() else empty)
+m = re.fullmatch(r"api repos/\{owner\}/\{repo\}/actions/runs/([0-9]+)/jobs\?filter=latest&per_page=100&page=([0-9]+)", a)
+if m:
+    out(f"jobs-{m[2]}.json", '{"jobs": []}'); sys.exit(0)
+m = re.fullmatch(r"api repos/\{owner\}/\{repo\}/check-runs/([0-9]+)/annotations\?per_page=100&page=([0-9]+)", a)
+if m:
+    out(f"ann-{m[1]}-{m[2]}.json", "[]"); sys.exit(0)
+if re.fullmatch(r"api repos/\{owner\}/\{repo\}/actions/runs/([0-9]+)", a):
+    out("run.json", ""); sys.exit(0)
+sys.stderr.write("unexpected gh call: " + a + "\n"); sys.exit(2)
+"""
+
+
+def manifest_of(dirs):
+    """sha256 of the sorted lines `<dir>/<file> <sha256>` of every file of the directories but
+    their import.json (WP-194 round 2), each line ending in a newline."""
+    lines = []
+    for d in dirs:
+        for f in d.rglob("*"):
+            rel = f.relative_to(d).as_posix()
+            if f.is_file() and rel != "import.json":
+                lines.append(f"{d.name}/{rel} {sha(f.read_bytes())}")
+    return sha("".join(l + "\n" for l in sorted(lines)).encode())
+
+
+
 class CheckedImport(unittest.TestCase):
     """import-ci-evidence against a fake origin and a fake gh on PATH."""
 
@@ -439,7 +480,7 @@ class CheckedImport(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.base, True)
         base = self.base
         self.bin = base / "bin"; self.bin.mkdir()
-        self.env = {"PATH": f"{self.bin}:{os.environ.get('PATH', '/usr/bin:/bin')}", "HOME": str(base), "TMPDIR": str(base / "tmp"),
+        self.env = {"PATH": f"{self.bin}:{os.environ.get('PATH', '/usr/bin:/bin')}", "HOME": str(base), "TMPDIR": str(base / "tmp"), "GH_REPO": REPO_NAME,
                     "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
                     "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
         (base / "tmp").mkdir()
@@ -448,6 +489,9 @@ class CheckedImport(unittest.TestCase):
         self.root = base / "root"
         self.git(base, "init", "-q", "root")
         (self.root / "evidence").mkdir(); (self.root / "README").write_text("r")
+        # the two workflow files the import accepts by their literal path (WP-194, A1)
+        wf = self.root / ".github" / "workflows"; wf.mkdir(parents=True)
+        (wf / "verify.yml").write_text("name: verify\n"); (wf / "mutants.yml").write_text("name: mutants\n")
         self.git(self.root, "add", "-A"); self.git(self.root, "commit", "-q", "-m", "base")
         self.head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, env=self.env, capture_output=True, text=True, check=True).stdout.strip()
         self.git(self.root, "remote", "add", "origin", str(base / "origin"))
@@ -463,16 +507,279 @@ class CheckedImport(unittest.TestCase):
         self.git(work, "checkout", "-q", "-b", "ci-evidence/42")
         self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", "evidence")
         self.git(work, "push", "-q", str(base / "origin"), "ci-evidence/42")
+        self.git(work, "push", "-q", str(base / "origin"), "ci-evidence/42:ci-evidence/mutants-42")
 
     def git(self, cwd, *args):
         return subprocess.run(["git", *args], cwd=cwd, env=self.env, check=True, capture_output=True, text=True)
 
-    def fake_gh(self, status="completed", conclusion="success", workflow="verify", head=None, event="pull_request", attempt=1):
+    def fake_gh(self, status="completed", conclusion="success", workflow="verify", head=None, event="pull_request", attempt=1,
+                path=".github/workflows/verify.yml", jobs=None, jobs_reply=None, repo=REPO_NAME, head_repo=None, pull_requests=None,
+                ann=None, anns=None, ann_reply=None, jobs_page2=None):
+        """A gh that answers GitHub's API in its real shapes (WP-194; the manager's reading of runs
+        46263918236 and 46281857012): `actions/runs/<id>` the run (path, event, head_sha,
+        run_attempt, repository and head_repository full_name, pull_requests[].base.sha), its jobs
+        with filter=latest page by page (jobs on page 1, jobs_page2 on page 2, none after), and
+        `check-runs/<job id>/annotations` page by page: the publishing job (merge, or mutants) carries
+        one ci-evidence-manifest notice whose value is the manifest of the branch's directories of
+        run 42 as they are now (ann overrides it, anns replaces the list). jobs_reply/ann_reply:
+        "fail" exits 1, any other string is printed as is."""
         head = head or self.head
-        body = json.dumps({"status": status, "conclusion": conclusion, "headSha": head, "event": event, "workflowName": workflow, "attempt": attempt})
+        if pull_requests is None:
+            pull_requests = [{"base": {"sha": head}, "head": {"sha": "f" * 40}}] if event == "pull_request" else []
+        run = {"status": status, "conclusion": conclusion, "head_sha": head, "event": event, "name": workflow, "run_attempt": attempt, "path": path,
+               "repository": {"full_name": repo}, "head_repository": {"full_name": head_repo or repo}, "pull_requests": pull_requests}
+        if jobs is None:
+            jobs = [{"id": 1, "name": "a", "run_attempt": attempt}, {"id": 2, "name": "merge" if workflow != "mutants" else "mutants", "run_attempt": attempt}]
+        for f in self.bin.glob("*.json*"):
+            f.unlink()
+        (self.bin / "run.json").write_text(json.dumps(run))
+        total = len(jobs) + len(jobs_page2 or [])
+        (self.bin / "jobs-1.json").write_text(json.dumps({"total_count": total, "jobs": jobs}) if jobs_reply in (None, "fail") else jobs_reply)
+        if jobs_reply == "fail":
+            (self.bin / "jobs-1.json.fail").write_text("")
+        if jobs_page2 is not None:
+            (self.bin / "jobs-2.json").write_text(json.dumps({"total_count": total, "jobs": jobs_page2}))
+        if anns is None:
+            anns = [{"annotation_level": "warning", "title": "Node.js", "message": "Node.js 20 actions are deprecated"},
+                    {"annotation_level": "notice", "title": "ci-evidence-manifest", "message": ann or self.branch_manifest()}]
+        for j in jobs + (jobs_page2 or []):
+            if j.get("name") in ("merge", "mutants"):
+                (self.bin / f"ann-{j['id']}-1.json").write_text(json.dumps(anns) if ann_reply in (None, "fail") else ann_reply)
+                if ann_reply == "fail":
+                    (self.bin / f"ann-{j['id']}-1.json.fail").write_text("")
+        (self.bin / "calls.log").write_text("")
         gh = self.bin / "gh"
-        gh.write_text("#!/bin/sh\ncat <<'JSON'\n" + body + "\nJSON\n")
+        gh.write_text(FAKE_GH)
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
+
+    def branch_manifest(self, run_id="42"):
+        """The manifest digest of the work branch's directories naming run `run_id` (an
+        implementation of its own, so a change of project.py's is seen)."""
+        ev = self.base / "work" / "evidence"
+        dirs = [d for d in ev.iterdir() if d.is_dir() and (d / "run.json").exists()
+                and str((json.loads((d / "run.json").read_text()).get("ci") or {}).get("run_id")) == run_id]
+        return manifest_of(dirs)
+
+    def assert_refused(self, r, text, code=None):
+        self.assertEqual(r.returncode, project.E_VALIDATION if code is None else code, r.stdout + r.stderr)
+        self.assertIn(text, r.stdout)
+        self.assertFalse(self.imported())
+        self.assertEqual(list((self.base / "tmp").iterdir()), [], "a temporary copy was left behind")
+
+    def commit_root(self, msg):
+        self.git(self.root, "add", "-A"); self.git(self.root, "commit", "-q", "-m", msg)
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, env=self.env, capture_output=True, text=True, check=True).stdout.strip()
+
+    # WP-194, A1 (the owner's control 1): the literal path of the run's workflow file decides, and
+    # that file must be in HEAD with the bytes it had at the run's head; never the display name.
+    def test_a_run_of_another_workflow_file_named_verify_is_refused(self):
+        self.fake_gh(workflow="verify", path=".github/workflows/other.yml")
+        self.assert_refused(self.run_import(), "import refused: run 42 ran '.github/workflows/other.yml', not '.github/workflows/verify.yml'")
+
+    def test_a_path_differing_in_case_prefix_or_a_trailing_space_is_refused(self):
+        for path in (".github/workflows/Verify.yml", "./.github/workflows/verify.yml", ".github/workflows/verify.yml ", ".github/workflows/verify.yml@refs/heads/x"):
+            with self.subTest(path=path):
+                self.fake_gh(path=path)
+                self.assert_refused(self.run_import(), f"import refused: run 42 ran {path!r}, not '.github/workflows/verify.yml'")
+
+    def test_the_display_name_decides_nothing_the_path_does(self):
+        self.fake_gh(workflow="anything", path=".github/workflows/verify.yml")
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(self.imported())
+
+    def test_a_mutants_import_needs_the_mutants_workflow_file(self):
+        self.fake_gh(workflow="mutants", path=".github/workflows/verify.yml")
+        self.assert_refused(self.run_import("mutants-42"), "import refused: run mutants-42 ran '.github/workflows/verify.yml', not '.github/workflows/mutants.yml'")
+
+    def test_a_mutants_run_of_the_mutants_workflow_file_is_imported(self):
+        self.fake_gh(workflow="mutants", path=".github/workflows/mutants.yml")
+        r = self.run_import("mutants-42")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("imported 1 run(s) from CI run mutants-42", r.stdout)
+
+    def test_the_workflow_file_absent_at_HEAD_is_refused(self):
+        (self.root / ".github" / "workflows" / "verify.yml").unlink()
+        self.commit_root("drop verify.yml")
+        self.fake_gh()  # the run's head (the base commit) still held it
+        self.assert_refused(self.run_import(), "import refused: .github/workflows/verify.yml is not in the tree at HEAD")
+
+    def test_the_workflow_file_differing_by_one_byte_at_the_runs_head_is_refused(self):
+        (self.root / ".github" / "workflows" / "verify.yml").write_text("name: verifz\n")
+        self.commit_root("edit verify.yml by one byte")
+        self.fake_gh()  # the run ran on the base commit's file
+        self.assert_refused(self.run_import(), "import refused: .github/workflows/verify.yml at the run's head " + self.head[:8] + " differs from HEAD's")
+
+    def test_a_run_of_the_edited_workflow_file_is_imported_once_HEAD_holds_the_same_bytes(self):
+        (self.root / ".github" / "workflows" / "verify.yml").write_text("name: verifz\n")
+        self.head = self.commit_root("edit verify.yml by one byte")
+        self.fake_gh()  # the honest change: a run of the commit that holds the new file
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(self.imported())
+
+    def test_a_conclusion_other_than_success_or_a_run_in_progress_is_refused(self):
+        for status, conclusion in (("completed", "failure"), ("completed", "cancelled"), ("completed", None), ("in_progress", None)):
+            with self.subTest(status=status, conclusion=conclusion):
+                self.fake_gh(status=status, conclusion=conclusion)
+                self.assert_refused(self.run_import(), f"import refused: run 42 is {status}/{conclusion}, not completed/success")
+
+    # WP-194, A2: every job of the run is of the run's one attempt (no partial re-run mixed in).
+    def test_a_job_of_an_earlier_attempt_is_refused_naming_the_job_and_both_attempts(self):
+        jobs = [{"id": 1, "name": "a", "run_attempt": 2}, {"id": 2, "name": "shard-3", "run_attempt": 1}, {"id": 3, "name": "merge", "run_attempt": 2}]
+        self.set_run_attempt(2)  # the directory names attempt 2: A2's rule alone can refuse it (the audit)
+        self.fake_gh(attempt=2, jobs=jobs)
+        self.assert_refused(self.run_import(), "import refused: job 'shard-3' (id 2) is of attempt 1, the run is at attempt 2")
+
+    def set_run_attempt(self, attempt):
+        work = self.base / "work"
+        run = json.loads((self.run_dir / "run.json").read_text()); run["ci"]["run_attempt"] = attempt
+        self.run_json = json.dumps(run); (self.run_dir / "run.json").write_text(self.run_json)
+        self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", f"attempt {attempt}")
+        self.git(work, "push", "-q", "-f", str(self.base / "origin"), "ci-evidence/42")
+
+    def forge_branch(self):
+        """The red team's scenario (red194_import.py): ci-evidence/42 pushed by hand after the run,
+        its verdict forged; GitHub's run record still says success."""
+        work = self.base / "work"
+        (self.run_dir / "verdict.json").write_text(json.dumps({"test_id": "TST-X", "verdict": "PASS", "forged": True}))
+        self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", "forged")
+        self.git(work, "push", "-q", "-f", str(self.base / "origin"), "ci-evidence/42")
+
+    # WP-194 round 2 (R2): what the branch holds is bound to the run by its publishing job's one
+    # ci-evidence-manifest annotation.
+    def test_a_forged_branch_is_refused_by_the_runs_manifest(self):
+        genuine = self.branch_manifest()
+        self.forge_branch()
+        forged = self.branch_manifest()
+        self.assertNotEqual(genuine, forged)
+        jobs = [{"id": 1, "name": "a", "run_attempt": 1, "conclusion": "failure"}, {"id": 2, "name": "merge", "run_attempt": 1, "conclusion": "failure"}]
+        self.fake_gh(jobs=jobs, ann=genuine)
+        self.assert_refused(self.run_import(), f"import refused: the branch's directories of run 42 have manifest {forged}, the run's job 'merge' (id 2) annotated {genuine}")
+
+    def test_a_branch_directory_holding_a_symbolic_link_is_refused_at_import(self):
+        # WP-194 round 3 (G9): a symbolic link inside a run directory is refused when the manifest is
+        # computed (fail closed), whatever it points at.
+        genuine = self.branch_manifest()
+        work = self.base / "work"
+        (self.run_dir / "linked.log").symlink_to("stdout.log")
+        self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", "a link")
+        self.git(work, "push", "-q", "-f", str(self.base / "origin"), "ci-evidence/42")
+        self.fake_gh(ann=genuine)
+        self.assert_refused(self.run_import(), f"import refused: the manifest cannot be computed: {self.run_dir.name}/linked.log is a symbolic link (a run directory holds files and directories alone); nothing imported")
+
+    def test_the_manifest_annotation_must_be_one_and_64_hex(self):
+        good = {"annotation_level": "notice", "title": "ci-evidence-manifest", "message": None}
+        for label, anns, text in (("none", [], "import refused: job 'merge' (id 2) of run 42 carries no ci-evidence-manifest annotation"),
+                                  ("two", [dict(good, message="a" * 64), dict(good, message="a" * 64)], "import refused: job 'merge' (id 2) of run 42 carries 2 ci-evidence-manifest annotations"),
+                                  ("not hex", [dict(good, message="z" * 64)], "import refused: the ci-evidence-manifest annotation of job 'merge' (id 2) is " + repr("z" * 64) + ", not 64 lowercase hex"),
+                                  ("short", [dict(good, message="a" * 63)], "import refused: the ci-evidence-manifest annotation of job 'merge' (id 2) is " + repr("a" * 63) + ", not 64 lowercase hex")):
+            with self.subTest(label):
+                self.fake_gh(anns=anns)
+                self.assert_refused(self.run_import(), text)
+
+    def test_the_annotations_are_read_page_by_page_and_a_failing_call_blocks(self):
+        self.fake_gh()
+        (self.bin / "ann-2-2.json").write_text(json.dumps([{"annotation_level": "notice", "title": "ci-evidence-manifest", "message": "b" * 64}]))
+        (self.bin / "ann-2-1.json").write_text(json.dumps([{"annotation_level": "warning", "title": "w", "message": "m"}] * 99
+                                                          + [{"annotation_level": "notice", "title": "ci-evidence-manifest", "message": self.branch_manifest()}]))
+        self.assert_refused(self.run_import(), "import refused: job 'merge' (id 2) of run 42 carries 2 ci-evidence-manifest annotations")
+        self.fake_gh(ann_reply="fail")
+        self.assert_refused(self.run_import(), "import blocked: gh api repos/{owner}/{repo}/check-runs/2/annotations?per_page=100&page=1 failed", project.E_BLOCKED)
+        self.fake_gh(ann_reply="not json")
+        self.assert_refused(self.run_import(), "import blocked: gh api repos/{owner}/{repo}/check-runs/2/annotations?per_page=100&page=1 returned no JSON", project.E_BLOCKED)
+
+    def test_a_run_without_its_publishing_job_is_refused(self):
+        self.fake_gh(jobs=[{"id": 1, "name": "a", "run_attempt": 1}])
+        self.assert_refused(self.run_import(), "import refused: run 42 lists no job named 'merge' (the job that publishes and annotates its evidence)")
+
+    def test_the_honest_run_imports_with_its_manifest_and_the_calls_are_the_apis(self):
+        self.fake_gh()
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("api repos/{owner}/{repo}/check-runs/2/annotations?per_page=100&page=1", (self.bin / "calls.log").read_text().splitlines())
+
+    # R3: the run is of this repository, and a pull_request run ran the head's own workflow file.
+    def test_a_run_of_another_repository_is_refused(self):
+        for field, value, text in (("repo", None, "import refused: run 42 is of repository None, not 'ccq9/nawah-os'"),  # round 3, G4 d
+                                   ("repo", "evil/fork", "import refused: run 42 is of repository 'evil/fork', not 'ccq9/nawah-os'"),
+                                   ("head_repo", "evil/fork", "import refused: run 42 ran the head of repository 'evil/fork', not 'ccq9/nawah-os'")):
+            with self.subTest(field, value=value):
+                self.fake_gh(**{field: value})
+                self.assert_refused(self.run_import(), text)
+
+    def test_this_repositorys_name_comes_from_GH_REPO_or_the_origin_url(self):
+        del self.env["GH_REPO"]
+        self.fake_gh()
+        self.assert_refused(self.run_import(), "import blocked: this repository's name is not readable (GH_REPO unset and origin is not a github.com URL)", project.E_BLOCKED)
+        for url in ("https://github.com/ccq9/nawah-os.git", "git@github.com:ccq9/nawah-os.git", "https://github.com/ccq9/nawah-os"):
+            with self.subTest(url=url):
+                self.git(self.root, "config", "remote.origin.pushurl", "x")  # fetch stays on the local origin
+                self.assertEqual(project.repo_from_url(url), "ccq9/nawah-os")
+        for url in ("https://example.com/ccq9/nawah-os.git", str(self.base / "origin"), "https://github.com/ccq9"):
+            with self.subTest(url=url):
+                self.assertIsNone(project.repo_from_url(url))
+
+    def test_a_pull_request_run_needs_its_base_an_ancestor_of_its_head(self):
+        side = self.commit_side()
+        self.fake_gh(pull_requests=[{"base": {"sha": side}, "head": {"sha": "f" * 40}}])
+        self.assert_refused(self.run_import(), f"import refused: run 42 is a pull_request run whose base {side[:8]} is not an ancestor of its head {self.head[:8]}: it ran the merge commit's workflow file")
+        self.fake_gh(pull_requests=[])
+        self.assert_refused(self.run_import(), "import refused: run 42 is a pull_request run that names no pull request")
+        self.fake_gh(pull_requests=[{"base": {"sha": "0123456789abcdef0123456789abcdef01234567"}}])
+        self.assert_refused(self.run_import(), "import blocked: the pull request's base 01234567 of run 42 is not in this clone", project.E_BLOCKED)
+        self.fake_gh(event="push")  # control: a push run names no pull request and imports
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def commit_side(self):
+        """A commit beside HEAD (not its ancestor) the clone holds."""
+        self.git(self.root, "checkout", "-q", "-b", "side")
+        (self.root / "side.txt").write_text("s"); side = self.commit_root("side")
+        self.git(self.root, "checkout", "-q", "-")
+        return side
+
+    def test_the_jobs_second_page_is_read(self):
+        page1 = [{"id": 100 + i, "name": f"shard-{i}", "run_attempt": 2} for i in range(99)] + [{"id": 2, "name": "merge", "run_attempt": 2}]
+        self.set_run_attempt(2)
+        self.fake_gh(attempt=2, jobs=page1, jobs_page2=[{"id": 7, "name": "late", "run_attempt": 1}])
+        self.assert_refused(self.run_import(), "import refused: job 'late' (id 7) is of attempt 1, the run is at attempt 2")
+        self.fake_gh(attempt=2, jobs=page1, jobs_page2=[{"id": 7, "name": "late", "run_attempt": 2}])
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("api repos/{owner}/{repo}/actions/runs/42/jobs?filter=latest&per_page=100&page=2", (self.bin / "calls.log").read_text().splitlines())
+
+    # R4: the attempt is an integer of at least 1, and each job names one equal to it.
+    def test_an_attempt_that_is_no_positive_integer_is_refused(self):
+        for attempt in ("1", 0):
+            with self.subTest(attempt=attempt):
+                self.set_run_attempt(attempt)
+                self.fake_gh(attempt=attempt)
+                self.assert_refused(self.run_import(), f"import refused: run 42 names no attempt ({attempt!r})")
+
+    def test_a_job_naming_no_attempt_is_refused(self):
+        self.fake_gh(jobs=[{"id": 1, "name": "a"}, {"id": 2, "name": "merge", "run_attempt": 1}])
+        self.assert_refused(self.run_import(), "import refused: job 'a' (id 1) is of attempt None, the run is at attempt 1")
+
+    def test_the_jobs_are_read_with_filter_latest_page_by_page(self):
+        self.fake_gh()
+        r = self.run_import()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        calls = (self.bin / "calls.log").read_text().splitlines()
+        self.assertIn("api repos/{owner}/{repo}/actions/runs/42", calls)
+        self.assertIn("api repos/{owner}/{repo}/actions/runs/42/jobs?filter=latest&per_page=100&page=1", calls)
+
+    def test_a_failing_jobs_call_or_one_without_json_blocks_the_import(self):
+        for reply, text in (("fail", "import blocked: gh api repos/{owner}/{repo}/actions/runs/42/jobs?filter=latest&per_page=100&page=1 failed"),
+                            ("not json", "import blocked: gh api repos/{owner}/{repo}/actions/runs/42/jobs?filter=latest&per_page=100&page=1 returned no JSON"),
+                            ('{"total_count": 1}', "import blocked: gh api repos/{owner}/{repo}/actions/runs/42/jobs?filter=latest&per_page=100&page=1 returned no jobs list")):
+            with self.subTest(reply=reply):
+                self.fake_gh(jobs_reply=reply)
+                self.assert_refused(self.run_import(), text, project.E_BLOCKED)
+
+    def test_a_run_listing_no_job_is_refused(self):
+        self.fake_gh(jobs=[])
+        self.assert_refused(self.run_import(), "import refused: GitHub lists no job of run 42")
 
     def run_import(self, run="42"):
         return subprocess.run([sys.executable, "-I", str(REPO / "tools" / "project.py"), "import-ci-evidence", "--run", run],
@@ -506,13 +813,15 @@ class CheckedImport(unittest.TestCase):
             self.assertFalse(self.imported(), conclusion)
 
     def test_another_workflow_imports_nothing(self):
-        self.fake_gh(workflow="release")
+        self.fake_gh(workflow="release", path=".github/workflows/release.yml")
         self.assertNotEqual(self.run_import().returncode, 0)
         self.assertFalse(self.imported())
 
     def test_a_head_that_is_not_an_ancestor_of_HEAD_imports_nothing(self):
         self.fake_gh(head="0123456789abcdef0123456789abcdef01234567")
-        self.assertNotEqual(self.run_import().returncode, 0)
+        r = self.run_import()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("import refused: the run's head '01234567' is not an ancestor of HEAD", r.stdout)  # its own refusal (WP-194 round 2)
         self.assertFalse(self.imported())
 
     def test_a_malformed_run_id_imports_nothing(self):
@@ -896,6 +1205,148 @@ class AdoptNative(unittest.TestCase):
         self.assertEqual(rc, project.E_VALIDATION, out)
         self.assertIn("nothing new to adopt", out)
         self.assertEqual((TMP / "docs" / "tests.json").read_bytes(), self.tests_before)
+
+class GoverningInputs(unittest.TestCase):
+    """WP-195 (the owner's control 3): the governing files (the two workflows, the judge and the
+    readers it runs: project.GOVERNING_INPUTS) are among the inputs of every verdict the tool
+    writes, with their digests, and Cargo.toml and Cargo.lock among those of every verdict that
+    rests on a build. The inputs are computed by the code the commands run (target_inputs,
+    host_case_inputs, write_verdict) on a synthetic tree under TMP."""
+
+    BUILT = ("Cargo.toml", "Cargo.lock")
+
+    def setUp(self):
+        self.files = {}
+        for rel in (*project.GOVERNING_INPUTS, *self.BUILT, "tests/mutants.py"):
+            p = TMP / rel; p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(f"synthetic {rel}\n"); self.files[rel] = sha(p.read_bytes())
+            self.addCleanup(p.unlink)
+
+    def verdict_of(self, test_id, inputs):
+        rid = f"20260101T000000Z-governing-{test_id.lower()}"
+        d = TMP / "evidence" / rid; d.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(shutil.rmtree, d, True)
+        project.write_verdict(d, rid, test_id, "PASS", "o", "e", "o", inputs)
+        return json.loads((d / "verdict.json").read_text())["inputs"]
+
+    def assert_named(self, inputs, paths, what):
+        for rel in paths:
+            self.assertEqual(inputs.get(rel), self.files[rel], f"{what}: {rel} with its sha256")
+
+    def test_every_kind_of_verdict_names_the_governing_files_with_their_digests(self):
+        art = TMP / "build" / "kernel.efi"; art.parent.mkdir(parents=True, exist_ok=True); art.write_bytes(b"image")
+        self.addCleanup(shutil.rmtree, TMP / "build", True)
+        kinds = {}
+        for name in ("pc-qemu", "virt-qemu-aarch64"):  # a guest case of each cargo target, and its build test
+            t = json.loads((REPO / "platform" / name / "target.json").read_text())
+            kinds[f"build test of {name}"] = (t["build"]["test_id"], project.target_inputs(t))
+            kinds[f"guest case of {name}"] = ("TST-GUEST", project.target_inputs(t) | {"build/kernel.efi": sha(b"image")})
+        for suite, tid in (("M2", "TST-M2-MUTANTS"), ("M6-GATE", "TST-M6-MUTANTS"), ("M5", "TST-M5-UI-UNIT"), ("M6", "TST-M6-ENDED-REPLY"), ("M5", "TST-M5-BIDI")):
+            case = next(c for c in REAL_HOST_SUITES[suite] if c["id"] == tid)
+            kinds[f"{tid} (rests on a build)"] = (tid, project.host_case_inputs(case))
+        for what, (tid, inputs) in kinds.items():
+            with self.subTest(what):
+                got = self.verdict_of(tid, inputs)
+                self.assert_named(got, project.GOVERNING_INPUTS, what)
+                self.assert_named(got, self.BUILT, what)
+        # The host test through the command itself: cmd_test_host_case runs it and writes its verdict.
+        case = {"id": "TST-HOST-GOVERNED", "command": ["python3", "-c", "print('\\nOK')"], "oracle": "o", "inputs": [], "input_globs": []}
+        before = set((TMP / "evidence").iterdir()) if (TMP / "evidence").exists() else set()
+        self.assertEqual(project.cmd_test_host_case(case), 0)
+        (d,) = set((TMP / "evidence").iterdir()) - before
+        self.addCleanup(shutil.rmtree, d, True)
+        got = json.loads((d / "verdict.json").read_text())["inputs"]
+        self.assert_named(got, project.GOVERNING_INPUTS, "a host test")
+        for rel in self.BUILT:  # a python host test rests on no build
+            self.assertNotIn(rel, got)
+        self.assertNotIn("tests/mutants.py", got)
+
+    def test_the_cargo_targets_and_the_marked_host_tests_rest_on_the_lock(self):
+        # Round 2, T6 (S2): the lock enters through the code (target_inputs), not the editable record.
+        for t in sorted((REPO / "platform").glob("*/target.json")):
+            tj = json.loads(t.read_text())
+            cargo = any(step[0] == "cargo" for step in tj["build"]["steps"])
+            self.assertEqual(cargo, t.parent.name != "pc-qemu-e0", t.parent.name)
+            got = project.target_inputs(tj)
+            for rel in self.BUILT:
+                self.assertEqual(got.get(rel), self.files[rel] if cargo else None, f"{t.parent.name}: {rel}")
+        gates = [c for cs in REAL_HOST_SUITES.values() for c in cs if c["id"].endswith("-MUTANTS")]
+        self.assertEqual(len(gates), 5)
+        for c in gates:
+            self.assertIn("tests/mutants.py", c["inputs"], c["id"])
+
+    # Round 2, T2: a host test whose file runs cargo (a list element "cargo") rests on a build and
+    # is marked so (`"builds": True` in its HOST_SUITES entry, beside its command). Two files name
+    # cargo in lists without running it: tests/test_ci_workflows.py reads the workflows' cargo
+    # lines, tests/test_mutants_harness.py the harness's command lines.
+    NAMES_CARGO_WITHOUT_BUILDING = {"TST-M0-003", "TST-M0-005"}
+
+    def test_a_host_test_whose_file_runs_cargo_is_marked_as_resting_on_a_build(self):
+        import re
+        runs_cargo = {f"tests/{f.name}" for f in (REPO / "tests").glob("*.py")
+                      if re.search(r"""["']cargo["'] *,""", f.read_text(encoding="utf-8"))}
+        self.assertIn("tests/test_text.py", runs_cargo)
+        seen = []
+        for c in (c for cs in REAL_HOST_SUITES.values() for c in cs):
+            if set(c["command"]) & runs_cargo and c["id"] not in self.NAMES_CARGO_WITHOUT_BUILDING:
+                seen.append(c["id"])
+                self.assertTrue(project.rests_on_build(c), f"{c['id']} runs cargo but is not marked")
+                self.assertIs(c.get("builds"), True, c["id"])
+        for tid in ("TST-M5-BIDI", "TST-M5-SHAPING", "TST-M5-GLYPHS", "TST-M2-MUTANTS", "TST-M6-MUTANTS"):
+            self.assertIn(tid, seen)
+
+    def test_the_readers_the_judge_runs_are_governing(self):
+        # Round 2, T1: derived from tools/project.py's own source (a tool it imports through
+        # spec_from_file_location or executes as ROOT / "tools" / <file>) and from every target's
+        # host_checks (a tools/*.py a case is told to run). It cannot see a path built at run time
+        # from pieces, a tool a tests/*.py host test runs (that test's own inputs), nor a workflow step.
+        import re
+        src = (REPO / "tools" / "project.py").read_text(encoding="utf-8")
+        found = {f"tools/{n}" for n in re.findall(r'(?:parent|"tools") / "(\w+\.py)"', src)}
+        for t in sorted((REPO / "platform").glob("*/target.json")):
+            for case in (c for cs in json.loads(t.read_text()).get("suites", {}).values() for c in cs):
+                for check in case.get("host_checks", []) + [x for ph in case.get("phases", []) for x in ph.get("host_checks", [])]:
+                    found |= {a for a in check if re.fullmatch(r"tools/\w+\.py", a)}
+        for rel in ("tools/fat32.py", "tools/schemas_gen.py", "tools/screen.py", "tools/transcript.py", "tools/text_check.py"):
+            self.assertIn(rel, found)
+        for rel in sorted(found):
+            self.assertIn(rel, project.GOVERNING_INPUTS, f"{rel} is run by the judge or a case but is no governing input")
+
+    @staticmethod
+    def tree_paths(node):
+        """The tree files a target.json fragment names (a string that is a file of the repository)."""
+        if isinstance(node, dict):
+            for v in node.values():
+                yield from GoverningInputs.tree_paths(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from GoverningInputs.tree_paths(v)
+        elif isinstance(node, str) and re.fullmatch(r"[\w./-]{1,200}", node) and not node.startswith("/") and (REPO / node).is_file():
+            yield node
+
+    def test_what_a_guest_case_names_is_among_its_targets_inputs(self):
+        # Round 2, T6 (S1, S5): for every case, phase and the boot oracle of each target, every tree
+        # file it names (expect files, host_checks arguments, disk_files sources, lab files) is
+        # matched by the target's inputs or input_globs or is governing; so are the files under
+        # platform/<target>/ the code reads unnamed (the registry entries, the manifests) and every
+        # user/**/Cargo.toml of the cargo targets. Out: docs/schemas/*.json (applied live at every
+        # validation), tools/pre-merge.sh (judges no verdict).
+        counted = 0
+        for t in sorted((REPO / "platform").glob("*/target.json")):
+            tj = json.loads(t.read_text()); b = tj["build"]
+            covered = set(b["inputs"]) | set(project.GOVERNING_INPUTS)
+            for g in b.get("input_globs", ()):
+                covered |= {str(x.relative_to(REPO)) for x in REPO.glob(g) if x.is_file()}
+            named = set(self.tree_paths([tj.get("suites", {}), tj.get("boot_oracle", {}), tj.get("lab", {})]))
+            named |= {str(x.relative_to(REPO)) for x in t.parent.rglob("*") if x.is_file()}
+            if any("user/" in " ".join(step) for step in b["steps"]):  # a target that builds the user programs
+                named |= {str(x.relative_to(REPO)) for x in REPO.glob("user/**/Cargo.toml")}
+            counted += len(named)
+            self.assertEqual(sorted(named - covered), [], t.parent.name)
+        self.assertGreater(counted, 2)
+        own = next(c for c in REAL_HOST_SUITES["M0"] if c["id"] == "TST-M0-007")
+        self.assertIn("platform/*/target.json", own["input_globs"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

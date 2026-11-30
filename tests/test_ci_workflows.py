@@ -268,7 +268,11 @@ class Workflows(unittest.TestCase):
                 holders = [s.get("name") for s in body["steps"] if "github.token" in str(s)
                            or "secrets." in str(s)]
                 self.assertLessEqual(len(holders), 1, f"{f.name}: {job}: {holders}")
-                if holders:
+                if holders and f.name == "gate.yml":
+                    # WP-194 round 2: the gate reads the API with the workflow's token, which reads only
+                    self.assertEqual(holders, [next(s.get("name") for s in body["steps"] if "validate-records --gate" in str(s.get("run", "")))])
+                    self.assertNotIn("write", str(load(f.name).get("permissions")))
+                elif holders:
                     self.assertTrue(holders[0].startswith("Publish evidence"), holders)
             self.assertNotIn("secrets.", text, f"{f.name} reads a secret")
 
@@ -837,6 +841,61 @@ class HostStep(unittest.TestCase):
         self.assertTrue(any("stopped early" in b for b in self.problems(bare)))
 
 
+class GateWorkflow(unittest.TestCase):
+    """WP-194 round 2 (R1): gate.yml asks `validate-records --gate` at every pull request, push to
+    main and dispatch, on the committed head itself (never the merge commit), with the history the gate reads fetched by sha and
+    without blobs; no adoption, no publish; red is reported and the job fails closed on every
+    event (round 3: no continue-on-error). main moves only to a head whose `gate` check is green (proposed
+    as a required check; the protection rules are the owner's to set); verify's run does not depend on it."""
+
+    def doc(self):
+        return load("gate.yml")
+
+    def test_triggers_permissions_and_the_one_job(self):
+        doc = self.doc()
+        self.assertEqual(doc["name"], "gate")
+        on = doc["on"]
+        self.assertEqual(sorted(on), ["pull_request", "push", "workflow_dispatch"])
+        self.assertEqual(on["push"]["branches"], ["main"])
+        self.assertEqual(doc["permissions"], {"contents": "read", "actions": "read", "checks": "read"})
+        self.assertIs(doc["concurrency"]["cancel-in-progress"], True)
+        self.assertIn("gate-", str(doc["concurrency"]["group"]))
+        self.assertEqual(list(doc["jobs"]), ["gate"])
+        job = doc["jobs"]["gate"]
+        self.assertEqual(job["runs-on"], "ubuntu-24.04")
+        self.assertEqual(job["timeout-minutes"], StepBudget.GATE_LIMIT)
+        # WP-194 round 3 (G3): the job fails closed; nobody verified how GitHub shows a job that
+        # continues on error, and a red gate shown green is the dangerous direction.
+        self.assertNotIn("continue-on-error", job)
+        self.assertNotIn("continue-on-error", (WORKFLOWS / "gate.yml").read_text(encoding="utf-8"))
+        self.assertNotIn("permissions", job)
+
+    def test_the_steps_check_out_the_head_fetch_by_sha_and_run_the_gate(self):
+        steps = self.doc()["jobs"]["gate"]["steps"]
+        checkout = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        self.assertEqual(len(checkout), 1)
+        verify_pin = next(s["uses"] for s in load("verify.yml")["jobs"]["merge"]["steps"] if str(s.get("uses", "")).startswith("actions/checkout@"))
+        self.assertEqual(checkout[0]["uses"], verify_pin)
+        self.assertEqual(checkout[0]["with"], {"persist-credentials": False, "ref": "${{ github.event.pull_request.head.sha || github.sha }}"})
+        merge_tc = next(s for s in load("verify.yml")["jobs"]["merge"]["steps"] if str(s.get("name", "")).startswith("Toolchain"))
+        tc = [s for s in steps if str(s.get("name", "")).startswith("Toolchain")]
+        self.assertEqual(len(tc), 1)
+        self.assertEqual((tc[0]["run"], tc[0].get("timeout-minutes")), (merge_tc["run"], merge_tc.get("timeout-minutes")))
+        runs = [str(s.get("run", "")) for s in steps]
+        fetch = [l.strip() for r in runs for l in r.splitlines() if "git fetch" in l]
+        self.assertEqual(fetch, ['git fetch -q --no-tags --filter=blob:none --deepen=200 origin "$HEAD_SHA"'])
+        fstep = next(s for s in steps if "git fetch" in str(s.get("run", "")))
+        self.assertEqual(fstep["env"], {"HEAD_SHA": "${{ github.event.pull_request.head.sha || github.sha }}"})
+        gate = [s for s in steps if "validate-records" in str(s.get("run", ""))]
+        self.assertEqual(len(gate), 1)
+        self.assertEqual(gate[0]["run"].strip(), "python3 tools/project.py validate-records --gate")
+        self.assertEqual(gate[0]["env"], {"GH_TOKEN": "${{ github.token }}"})
+        text = (WORKFLOWS / "gate.yml").read_text(encoding="utf-8")
+        for word in ("adopt-native", "import-ci-evidence", "checkpoint", "git push", "upload-artifact", "download-artifact", "ci-evidence/", "contents: write"):
+            self.assertNotIn(word, text, word)
+        self.assertNotIn("gate", str(load("verify.yml").get("jobs", {}).keys()))
+
+
 class MergeJob(unittest.TestCase):
     """WP-83 (83a; ADR-0026 rule 5 as WP-81 amends it): verify's test jobs each write run
     directories with their own slot (NAWAH_RUN_SLOT, one distinct lowercase letter) and upload
@@ -863,6 +922,34 @@ class MergeJob(unittest.TestCase):
         found = [i for i, s in enumerate(steps) if pred(s)]
         assert len(found) == 1, f"{what}: {len(found)} steps"
         return found[0]
+
+    def test_the_merge_job_holds_no_gate_step(self):
+        """WP-194 round 2 (R1): the gate is gate.yml's; a red gate in job merge would stop the
+        adoption and the publish, so no run of a code commit could be imported (a lock)."""
+        for step in self.merge()["steps"]:
+            self.assertNotIn("--gate", str(step.get("run", "")), step.get("name"))
+            self.assertNotIn("gate-claim", str(step.get("run", "")), step.get("name"))
+
+    def test_the_merge_job_prints_the_manifest_of_what_it_publishes(self):
+        """WP-194 round 2 (R2): after adopt-native, in the adopt step, one line prints the
+        ci-evidence-manifest notice over this run's directories, the set the branch gets."""
+        steps = self.merge()["steps"]
+        lines = [l.strip() for s in steps for l in str(s.get("run", "")).splitlines() if "evidence-manifest" in l]
+        self.assertEqual(lines, ['python3 tools/project.py evidence-manifest --run "$GITHUB_RUN_ID" --annotate'])
+        adopt = next(s for s in steps if "project.py adopt-native" in str(s.get("run", "")))
+        run = adopt["run"]
+        self.assertLess(run.index("project.py adopt-native"), run.index("evidence-manifest"))
+
+    def test_the_mutants_publish_step_prints_the_manifest_of_what_it_publishes(self):
+        """WP-194 round 2 (R2): mutants.yml prints the notice over this run's directories before its
+        publish step commits them (round 3: in the step just before, without the token); a run with
+        none prints none and still publishes its reports (the import then refuses it: denial only)."""
+        steps = [s for j in load("mutants.yml")["jobs"].values() for s in j["steps"]]
+        lines = [(s.get("name"), l.strip()) for s in steps for l in str(s.get("run", "")).splitlines() if "evidence-manifest" in l]
+        self.assertEqual(lines, [("Annotate the run's evidence manifest (without the token)",
+                                  'python3 tools/project.py evidence-manifest --run "$GITHUB_RUN_ID" --annotate || echo "no run directory of this run: no manifest"')])
+        names = [s.get("name") for s in steps]
+        self.assertEqual(names.index("Annotate the run's evidence manifest (without the token)") + 1, names.index("Publish evidence on a ci-evidence branch"))
 
     def test_the_merge_job_needs_every_test_job_and_skips_a_cancelled_run(self):
         jobs, merge = self.jobs(), self.merge()
@@ -1106,7 +1193,9 @@ class MergeJob(unittest.TestCase):
         d = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, True)
         (d / "tools").mkdir()
-        (d / "tools" / "project.py").write_text("import json, sys\nopen('adopt-args', 'w').write(json.dumps(sys.argv[1:]))\n"
+        # the stub answers the step's later evidence-manifest call (WP-194 round 2) with 0 and records only adopt-native
+        (d / "tools" / "project.py").write_text("import json, sys\nif sys.argv[1:2] != ['adopt-native']: sys.exit(0)\n"
+                                                "open('adopt-args', 'w').write(json.dumps(sys.argv[1:]))\n"
                                                 f"sys.exit({adopt_rc})\n")
         # Each slot's artifact holds the workspace files under its root, as upload-artifact lays
         # them out (artifact_root, the WP-153 review), not a layout assumed here.
@@ -1133,7 +1222,7 @@ class MergeJob(unittest.TestCase):
                 put("build/pc-qemu/build-id.txt", slot)
         (d / "step.sh").write_text(self.adopt_step()["run"] if script is None else script)
         # GitHub's default for a run step without `shell:` on Linux: bash -e {0}.
-        r = subprocess.run(["bash", "-e", str(d / "step.sh")], cwd=d, capture_output=True, text=True)
+        r = subprocess.run(["bash", "-e", str(d / "step.sh")], cwd=d, capture_output=True, text=True, env=dict(os.environ, GITHUB_RUN_ID="42"))
         args = json.loads((d / "adopt-args").read_text()) if (d / "adopt-args").exists() else None
         return r.returncode, r.stdout + r.stderr, args, d
 
@@ -1228,22 +1317,7 @@ class MergeJob(unittest.TestCase):
         pub = next(s for s in self.merge()["steps"] if str(s.get("name", "")).startswith("Publish evidence"))
         self.assertIn("steps.adopt.outcome == 'success'", str(pub.get("if", "")))
         self.assertRegex(str(pub.get("if", "")), r"^\$\{\{.*\}\}$")
-        env = pub.get("env", {})
-        self.assertEqual(str(env.get("GIT_CONFIG_GLOBAL")), "/dev/null")
-        self.assertEqual(str(env.get("GIT_CONFIG_NOSYSTEM")), "1")
-        lines = [l.strip() for l in pub["run"].splitlines() if l.strip() and not l.strip().startswith("#")]
-        auth = next(i for i, l in enumerate(lines) if l.startswith("auth="))
-        self.assertEqual(lines[auth + 1], 'echo "::add-mask::$auth"')
-        unset = next(i for i, l in enumerate(lines) if l.startswith("unset "))
-        self.assertTrue({"GIT_TRACE", "GIT_TRACE_CURL", "GIT_CURL_VERBOSE", "GIT_TRACE_REDACT", "GIT_TRACE_PACKET",
-                         "GIT_TRACE2", "GIT_TRACE2_EVENT", "GIT_TRACE2_PERF"} <= set(lines[unset].split()[1:]), lines[unset])
-        gits = [l for l in lines if re.search(r"(^|[\s;|&(])(/usr/bin/)?git\s", l)]
-        self.assertTrue(gits)
-        for l in gits:
-            self.assertTrue(l.startswith("/usr/bin/git -c core.hooksPath=/dev/null "), l)
-        push = next(i for i, l in enumerate(lines) if " push " in l)
-        self.assertLess(unset, push)
-        self.assertLess(auth + 1, push)
+        assert_publish_hardened(self, pub)
 
     def test_the_token_reads_and_only_the_publishing_job_writes(self):
         doc = load("verify.yml")
@@ -1436,7 +1510,7 @@ class MutationJob(unittest.TestCase):
         pub = next(s for s in self.jobs()["merge"]["steps"] if str(s.get("name", "")).startswith("Publish evidence"))
         lines = [l.strip() for l in pub["run"].splitlines()]
         for x in (report, shard_dir()):
-            self.assertIn(f"/usr/bin/git -c core.hooksPath=/dev/null add -f {x} 2>/dev/null || true", lines,
+            self.assertIn(f"{HARDENED_GIT} add -f {x} 2>/dev/null || true", lines,
                           f"{x} is not on the run's evidence branch")
 
     def test_no_record_softens_the_gates_stale_verdict(self):
@@ -1478,8 +1552,18 @@ class StepBudget(unittest.TestCase):
     # WP-153: the M5 guest suite moves to job b, (Toolchain 15 + M5 18) x 1.2 = 39.6 -> 40; job a
     # keeps 62, a hang guard over its uncapped steps (its caps, 15 + M6 18, are 39.6 now; WP-102,
     # 15 + M6 19, 40.8; WP-167, 15 + M6 22, 44.4; WP-169, 15 + M6 24, 46.8; WP-178, 15 + M6 27, 50.4); twelve shards keep 90 each.
-    LIMITS = {"a": 62, "b": 40, **{f"shard-{k}": 90 for k in range(1, SHARDS + 1)}, "g": 180, "merge": 20}
-    CAPS = {"a": {"M6": 27}, "b": {"M5": 18}, **{f"shard-{k}": {"shard": 60} for k in range(1, SHARDS + 1)},
+    # WP-194 round 3 (G8): a shard's step 60 -> 65 and its job 90 -> 96 ((15 + 65) x 1.2): the
+    # longest shard of run 46292653538 took 41.7 min; TST-M0-001's file went from 20 s to 65 s
+    # locally and each mutant it kills runs it whole, so the worst shard by id mod 12 (k = 3: 10
+    # older mutants x 45 s + 5 new x 65 s = 12.9 min) is 40.5 + 12.9 = 53.4 min, x 1.2 = 64.1 -> 65.
+    # WP-194 round 5: 65 -> 75 and 96 -> 108 ((15 + 75) x 1.2): four host test files, each run whole
+    # by each mutant it kills, grew locally since that run (TST-M0-001's 20 -> 76 s, TST-M0-005's
+    # 46 -> 62 s, TST-M0-007's 5 -> 18 s, TST-M0-003's 19 -> 19 s); by id mod 12 the worst shard
+    # (k = 11: 7 older TST-M0-001 mutants x 56 s + 7 new x 76 s, 17.2 min over the four files) is
+    # 41.7 + 17.2 = 58.9 min, x 1.2 = 70.6 -> 75 (k = 3: 40.5 + 17.5 = 58.0). An estimate at local
+    # speed, not measured as a shard.
+    LIMITS = {"a": 62, "b": 40, **{f"shard-{k}": 108 for k in range(1, SHARDS + 1)}, "g": 180, "merge": 20}
+    CAPS = {"a": {"M6": 27}, "b": {"M5": 18}, **{f"shard-{k}": {"shard": 75} for k in range(1, SHARDS + 1)},
             "g": {"M6-GATE": 135}, "merge": {}}
 
     def caps(self):
@@ -1510,6 +1594,19 @@ class StepBudget(unittest.TestCase):
             total = sum(int(s["timeout-minutes"]) for s in job["steps"] if "timeout-minutes" in s)
             self.assertLessEqual(total * 1.2, job["timeout-minutes"],
                                  f"{name}: step caps {total} min + 20 % exceed the job's limit")
+
+    # WP-194 round 3 (G3): gate.yml's one job under the same rule: Toolchain 15 x 1.2 = 18, plus the
+    # checkout of the whole evidence tree (2 min 12 s on run 46281857012's job) = 20.2; 25 leaves
+    # room for the fetch and the gate itself.
+    GATE_LIMIT = 25
+
+    def test_the_gate_workflows_job_holds_its_caps_with_the_margin(self):
+        job = load("gate.yml")["jobs"]["gate"]
+        self.assertEqual(job.get("timeout-minutes"), self.GATE_LIMIT)
+        toolchain = [s for s in job["steps"] if str(s.get("name", "")).startswith("Toolchain")]
+        self.assertEqual([s.get("timeout-minutes") for s in toolchain], [15])
+        total = sum(int(s["timeout-minutes"]) for s in job["steps"] if "timeout-minutes" in s)
+        self.assertLessEqual(total * 1.2 + 2.2, job["timeout-minutes"], f"gate: step caps {total} min + 20 % + the checkout's 2.2 min exceed the job's limit")
 
     def test_a_bounded_suite_fits_its_cap_in_the_worst_case(self):
         _, per_job = self.caps()
@@ -2023,17 +2120,29 @@ class CiEvidenceImport(unittest.TestCase):
         self.git(self.root, "remote", "add", "origin", str(base / "origin"))
         shutil.copytree(self.run_dir, self.root / "evidence" / self.run_dir.name)
         (self.root / "base.txt").write_text("the committed base")
-        self.git(self.root, "add", "base.txt", "evidence")
+        (self.root / ".github" / "workflows").mkdir(parents=True)
+        (self.root / ".github" / "workflows" / "verify.yml").write_text("name: verify\n")  # the file the run ran (WP-194)
+        self.git(self.root, "add", "base.txt", "evidence", ".github")
         self.git(self.root, "commit", "-q", "-m", "base")
         head = self.git(self.root, "rev-parse", "HEAD").stdout.strip()
         (self.root / "staged.txt").write_text("the user's work")
         self.git(self.root, "add", "staged.txt")
-        # The checked import (ADR-0026) asks gh for the run: a fake gh on PATH answers success
-        # for a verify run whose head is the root's HEAD.
+        # The checked import (ADR-0026, WP-194) asks GitHub's API for the run and its jobs: a fake gh
+        # on PATH answers success for a run of .github/workflows/verify.yml whose head is the root's
+        # HEAD, its one job of the run's attempt.
         bindir = base / "bin"; bindir.mkdir()
         gh = bindir / "gh"
-        gh.write_text("#!/bin/sh\ncat <<'JSON'\n" + json.dumps({"status": "completed", "conclusion": "success", "headSha": head,
-                                                                   "event": "pull_request", "workflowName": "verify", "attempt": 1}) + "\nJSON\n")
+        run = json.dumps({"status": "completed", "conclusion": "success", "head_sha": head, "event": "pull_request", "name": "verify",
+                          "run_attempt": 1, "path": ".github/workflows/verify.yml"})
+        jobs = json.dumps({"total_count": 1, "jobs": [{"id": 1, "name": "merge", "run_attempt": 1}]})
+        # WP-194 round 2: the run's repository, and the merge job's manifest notice over the new
+        # directory, computed here with project.py's own function (this case is about the copy)
+        run = json.dumps({**json.loads(run), "repository": {"full_name": "o/r"}, "head_repository": {"full_name": "o/r"},
+                          "pull_requests": [{"base": {"sha": head}}]})
+        ann = json.dumps([{"title": "ci-evidence-manifest", "message": project.evidence_manifest([self.new_dir])[1]}])
+        gh.write_text("#!/bin/sh\ncase \"$*\" in\n  *'/jobs?'*) cat <<'JSON'\n" + jobs + "\nJSON\n  ;;\n"
+                      "  *'/annotations?'*) cat <<'JSON'\n" + ann + "\nJSON\n  ;;\n  *) cat <<'JSON'\n" + run + "\nJSON\n  ;;\nesac\n")
+        self.env["GH_REPO"] = "o/r"
         gh.chmod(0o755)
         self.env["PATH"] = f"{bindir}:{self.env['PATH']}"
 
@@ -2142,18 +2251,18 @@ class MutationHarness(unittest.TestCase):
         self.assertLess(pre_i, min(gate_idx))
         self.assertEqual(pre["run"].strip(), "python3 tools/project.py validate-records", "the check before the gates is not strict")
         self.assertGreater(post_i, max(gate_idx))
-        self.assertEqual(post["run"].strip(), "python3 tools/project.py validate-records --strict")
+        self.assertEqual(post["run"].strip(), "python3 tools/project.py validate-records --this-run")  # WP-195 round 2 (T7): --strict judging this run's own staleness
         self.assertEqual(post.get("if"), "always()", "the strict check reports even after a red gate")
         publish_i = next(i for i, s in enumerate(steps) if str(s.get("name", "")).startswith("Publish evidence"))
         self.assertLess(post_i, publish_i)
         publish = next(s for s in steps if str(s.get("name", "")).startswith("Publish evidence"))
         run = publish["run"]
-        self.assertIn("git add -f evidence/", run)
+        self.assertIn(f"{HARDENED_GIT} add -f evidence/", run)
         # Run 42481065666: one `git add` of every report failed when M2 had none, and the M5
         # report was lost with it; each report is added on its own, if it exists.
         self.assertNotRegex(run, r"git add -f evidence/ build/", "one missing report must not drop the others")
         loop = next(l for l in run.splitlines() if l.strip().startswith("for r in "))
-        self.assertIn('if [ -f "$r" ]; then git add -f "$r"; fi', run)
+        self.assertIn('[ -f "$r" ] || continue\n  ' + HARDENED_GIT + ' add -f "$r"', run)  # T9a: the hardened git
         upload = next(s for s in steps if str(s.get("uses", "")).startswith("actions/upload-artifact@"))
         for rep in ("build/mutants-report.json", "build/mutants-m3-report.json", "build/mutants-m4-report.json",
                     "build/mutants-m5-report.json", "build/mutants-m6-report.json"):
@@ -2209,7 +2318,7 @@ class MutationHarness(unittest.TestCase):
                                    capture_output=True, text=True).stdout.split()
         self.assertEqual([c for c in committed if fnmatch.fnmatchcase(c.rstrip("/") + "/", pattern)], [])
         publish = next(s for s in steps if str(s.get("name", "")).startswith("Publish evidence"))
-        self.assertIn("git add -f evidence/", publish["run"], "the evidence branch no longer carries the tree")
+        self.assertIn(f"{HARDENED_GIT} add -f evidence/", publish["run"], "the evidence branch no longer carries the tree")
 
     def stages_step(self):
         steps = next(iter(load("mutants.yml")["jobs"].values()))["steps"]
@@ -2285,7 +2394,7 @@ class MutationHarness(unittest.TestCase):
                          "the host suites run after a red gate, never after a failed baseline nor in a cancelled run")
         self.assertIn("timeout-minutes", mine)
         gates = [i for i, s in enumerate(steps) if str(s.get("name", "")).startswith("Mutation run, ")]
-        strict = next(i for i, s in enumerate(steps) if str(s.get("run", "")).strip() == "python3 tools/project.py validate-records --strict")
+        strict = next(i for i, s in enumerate(steps) if str(s.get("run", "")).strip() == "python3 tools/project.py validate-records --this-run")  # WP-195 round 2 (T7)
         self.assertLess(max(gates), host[0])
         self.assertEqual(strict, host[0] + 1, "the strict check comes right after the host suites")
         tool = lambda doc_steps: next(s for s in doc_steps if str(s.get("name", "")).startswith("Toolchain"))
@@ -2305,6 +2414,107 @@ class MutationHarness(unittest.TestCase):
         self.assertEqual(set(mutants.APPS), built)
         self.assertLessEqual(embedded, set(mutants.APPS), "an app the kernel embeds is not built by the harness")
         self.assertEqual(len(mutants.APPS), len(set(mutants.APPS)))
+
+
+HARDENED_GIT = "/usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false"  # WP-194 T9a: every git of a publish step;
+# core.fsmonitor=false since round 3 (G2): a local core.fsmonitor runs a program inside the step
+# that holds the token, and core.hooksPath does not cover it (the final red team, git 2.43)
+
+
+def assert_publish_hardened(tc, pub):
+    """The publish step's protections (security review M1, correction 2), one set of rules for
+    verify.yml's step and mutants.yml's (WP-194, T9a): the system git, no global or system config,
+    no hook, no trace, the token's header masked as soon as it exists, the identity on the commit
+    alone (no `git config`, which writes the repository's config), the push forced (a re-run's
+    evidence replaces the earlier attempt's branch, run 40397458355)."""
+    env = pub.get("env", {})
+    tc.assertEqual(str(env.get("GIT_CONFIG_GLOBAL")), "/dev/null")
+    tc.assertEqual(str(env.get("GIT_CONFIG_NOSYSTEM")), "1")
+    lines = [l.strip() for l in pub["run"].splitlines() if l.strip() and not l.strip().startswith("#")]
+    auth = next(i for i, l in enumerate(lines) if l.startswith("auth="))
+    tc.assertEqual(lines[auth + 1], 'echo "::add-mask::$auth"')
+    unset = next(i for i, l in enumerate(lines) if l.startswith("unset "))
+    tc.assertTrue({"GIT_TRACE", "GIT_TRACE_CURL", "GIT_CURL_VERBOSE", "GIT_TRACE_REDACT", "GIT_TRACE_PACKET",
+                   "GIT_TRACE2", "GIT_TRACE2_EVENT", "GIT_TRACE2_PERF"} <= set(lines[unset].split()[1:]), lines[unset])
+    gits = [l for l in lines if re.search(r"(^|[\s;|&(])(/usr/bin/)?git\s", l)]
+    tc.assertTrue(gits)
+    for l in gits:
+        tc.assertTrue(l.startswith(HARDENED_GIT + " "), l)
+        tc.assertNotRegex(l, r"\sconfig\s", "the identity goes on the commit, never into the repository's config")
+    commit = next(l for l in gits if " commit " in l)
+    tc.assertIn("-c user.name=nawah-ci -c user.email=ci@nawah-os.invalid commit ", commit)
+    push = next(i for i, l in enumerate(lines) if " push " in l)
+    tc.assertIn(" push -q -f origin ", lines[push])
+    tc.assertLess(unset, push)
+    tc.assertLess(auth + 1, push)
+
+
+class MutantsPublish(unittest.TestCase):
+    """WP-194 (T9a, the outside audit): mutants.yml's publish step has verify.yml's protections,
+    by the same rules (assert_publish_hardened), and keeps its own: the reports one by one,
+    build/mutants-scratch, its branch name, the manifest notice. Limit: the job that publishes
+    is the job that ran the code under test, so these lines narrow what that code can do with
+    the token and do not remove it (a publishing job of its own is WP-89)."""
+
+    def test_the_mutants_publish_step_is_hardened_as_verifys(self):
+        pub = next(s for job in load("mutants.yml")["jobs"].values() for s in job["steps"]
+                   if str(s.get("name", "")).startswith("Publish evidence"))
+        assert_publish_hardened(self, pub)
+        run = pub["run"]
+        self.assertNotIn("evidence-manifest", run, "the annotation is printed in a step without the token")
+        for own in ('checkout -q --orphan "ci-evidence/mutants-${GITHUB_RUN_ID}"', 'push -q -f origin "ci-evidence/mutants-${GITHUB_RUN_ID}"',
+                    'add -f build/mutants-scratch 2>/dev/null || true', '[ -f "$r" ] || continue\n  ' + HARDENED_GIT + ' add -f "$r"'):
+            self.assertIn(own, run)
+
+
+    def test_the_annotation_has_its_own_step_just_before_the_publish_step_and_the_token_is_the_publish_steps_alone(self):
+        # WP-194 round 3 (G2): as verify.yml prints it, after adopt-native in a step without the
+        # token. `|| echo` stays: the publish step runs always(), so a run that failed before any
+        # runner wrote a directory (the Toolchain step, a build) reaches it with no run directory.
+        for job in load("mutants.yml")["jobs"].values():
+            steps = job["steps"]
+            pub = [i for i, s in enumerate(steps) if str(s.get("name", "")).startswith("Publish evidence")]
+            if not pub:
+                continue
+            ann = [i for i, s in enumerate(steps) if "evidence-manifest" in str(s.get("run", ""))]
+            self.assertEqual(ann, [pub[0] - 1])
+            self.assertEqual(steps[ann[0]].get("if"), "always()")
+            self.assertEqual(steps[ann[0]]["run"].strip(),
+                             'python3 tools/project.py evidence-manifest --run "$GITHUB_RUN_ID" --annotate || echo "no run directory of this run: no manifest"')
+            holders = [i for i, s in enumerate(steps) if "github.token" in json.dumps(s) or "PUSH_TOKEN" in json.dumps(s)]
+            self.assertEqual(holders, pub)
+
+
+    def test_both_publish_steps_comments_name_the_three_settings_that_still_reach_the_token(self):
+        # WP-194 round 4 (R4-4) and round 5 (R5-6): the limit TST-M0-003's oracle states, pinned on
+        # the comments of verify.yml's and mutants.yml's publish steps.
+        for name in ("verify.yml", "mutants.yml"):
+            text = (WORKFLOWS / name).read_text(encoding="utf-8")
+            at = text.index("      - name: Publish evidence on a ci-evidence branch")
+            comment = " ".join(l.strip().lstrip("#").strip() for l in text[at:text.index("        env:", at)].splitlines() if l.strip().startswith("#"))
+            for words in ("a clean filter of .git/info/attributes on `add`", "gpg.program with commit.gpgsign on `commit`",
+                          "remote.origin.url as ext:: with protocol.ext.allow on `push`", "WP-89"):
+                self.assertIn(words, comment, name)
+
+
+class ThisRunCheck(unittest.TestCase):
+    """WP-195 round 2 (T7): mutants.yml's last check is `validate-records --this-run`: staleness an
+    error for this run's own evidence, a warning for the committed rest (it re-runs no guest suite
+    and not the M6 gate), so the workflow can succeed on the commit verify runs on. verify.yml's
+    strict step and gate.yml do not use the option."""
+
+    STEP = {"name": "validate-records --this-run (after the gates: staleness an error for this run's own evidence, a warning for the committed verdicts it did not re-run; WP-195)",
+            "if": "always()", "run": "python3 tools/project.py validate-records --this-run"}
+
+    def test_mutants_yml_ends_with_the_this_run_check(self):
+        steps = [s for job in load("mutants.yml")["jobs"].values() for s in job["steps"]
+                 if "validate-records" in str(s.get("run", ""))]
+        self.assertEqual([s.get("run") for s in steps], ["python3 tools/project.py validate-records", self.STEP["run"]])
+        self.assertEqual(steps[-1], self.STEP)
+
+    def test_verify_and_gate_do_not_use_the_option(self):
+        for name in ("verify.yml", "gate.yml"):
+            self.assertNotIn("--this-run", (WORKFLOWS / name).read_text(encoding="utf-8"), name)
 
 
 if __name__ == "__main__":

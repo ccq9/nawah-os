@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TST-M0-002: the M0 documents required by prompt 3.2 section 7 exist and the boot contract carries the sections of section 7 (inputs/outputs, ownership, states, errors, trace contract, timeouts, versioning, enforcement tests); every file ADR-0002 item 4 ports from Sol OS names its origin in its header; the twelve-role team methodology (docs/policies/team-methodology.md) is in place: its agent definitions, its workflow and the reverse plan it produces."""
+"""TST-M0-002: the M0 documents required by prompt 3.2 section 7 exist and the boot contract carries the sections of section 7 (inputs/outputs, ownership, states, errors, trace contract, timeouts, versioning, enforcement tests); every file ADR-0002 item 4 ports from Sol OS names its origin in its header; the fourteen-role team methodology (DEC-011) (docs/policies/team-methodology.md) is in place: its agent definitions, its workflow and the reverse plan it produces."""
 import re, subprocess, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

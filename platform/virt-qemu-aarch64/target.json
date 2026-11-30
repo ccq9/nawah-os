@@ -13,6 +13,7 @@
    "platform/virt-qemu-aarch64/target.json"
   ],
   "input_globs": [
+   "platform/virt-qemu-aarch64/**/*",
    "kernel/src/**/*.rs"
   ],
   "artifact": "${OUT}/NAWAH-A64.EFI",
