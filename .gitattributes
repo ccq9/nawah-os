@@ -2,3 +2,8 @@
 *.fd binary
 *.img binary
 *.efi binary
+# What a run writes under evidence/ is stored byte for byte (WP-194, 2026-11-30): a serial log
+# ends its lines with CR LF, and under the first line `git add` stored them as LF, so a published
+# run directory was not the one its run judged and annotated (the import of run 46336531539,
+# refused by the manifest rule). This line stays after the `*` line: the last match wins.
+evidence/** -text

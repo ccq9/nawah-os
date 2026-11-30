@@ -2517,5 +2517,50 @@ class ThisRunCheck(unittest.TestCase):
             self.assertNotIn("--this-run", (WORKFLOWS / name).read_text(encoding="utf-8"), name)
 
 
+class PublishedBytes(unittest.TestCase):
+    """WP-194, step 3 (2026-11-30): the first real import under the manifest rule was refused. Run
+    46336531539's job merge annotated 85f96fbb... over the run's files as the runner wrote them, and
+    the directories of its branch gave dbb89236...: under `* text=auto eol=lf` the publish step's
+    `git add -f evidence/` stored a serial log's CR LF line ends as LF (the firmware and the kernel
+    end their lines with CR LF), so the branch never held the bytes the run judged. What a run
+    writes under evidence/ is stored byte for byte: `evidence/** -text`, after the `*` line of
+    .gitattributes; the rest of the tree keeps its rule."""
+
+    SERIAL = b"UEFI firmware (version 2024.02)\r\n\x1b[2J\x1b[01;01Hktest|pass|a\r\nktest|pass|b\r\n"
+    FILES = {"serial.log": SERIAL, "stdout.log": b"T: PASS\n", "nested/serial-1.log": SERIAL, "host-check.log": b"a\r\nb\n"}
+
+    def test_git_stores_a_run_directorys_bytes_as_the_run_wrote_them(self):
+        d = pathlib.Path(tempfile.mkdtemp(prefix="nawah-bytes-"))
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+
+        def git(*a, **k):
+            return subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=d, check=True, capture_output=True, **k)
+
+        git("init", "-q")
+        shutil.copy(ROOT / ".gitattributes", d / ".gitattributes")  # the repository's own rules
+        run = d / "evidence" / "20261130T014601Z-fe66fcea-001-a"
+        for rel, data in self.FILES.items():
+            (run / rel).parent.mkdir(parents=True, exist_ok=True)
+            (run / rel).write_bytes(data)
+        (d / "notes.txt").write_bytes(self.SERIAL)  # the control: the same bytes outside evidence/
+        annotated = project.evidence_manifest([run])
+        git("add", "-f", "evidence/", "notes.txt", ".gitattributes")  # the publish steps' `add -f evidence/`
+        for rel, data in self.FILES.items():
+            with self.subTest(file=rel):
+                self.assertEqual(git("cat-file", "blob", f":evidence/{run.name}/{rel}").stdout, data,
+                                 f"{rel}: git stored other bytes than the run wrote")
+        # The directory as the import takes it from the branch (its own checkout call) gives the
+        # manifest the publishing job annotated.
+        git("-c", "user.name=t", "-c", "user.email=t@t.invalid", "commit", "-qm", "evidence")
+        out = pathlib.Path(tempfile.mkdtemp(prefix="nawah-bytes-out-"))
+        self.addCleanup(shutil.rmtree, out, ignore_errors=True)
+        subprocess.run(["git", "--literal-pathspecs", f"--work-tree={out}", "checkout", "-q", "HEAD", "--", f"evidence/{run.name}"],
+                       cwd=d, check=True, capture_output=True, env={**os.environ, "GIT_INDEX_FILE": str(out / ".index")})
+        self.assertEqual(project.evidence_manifest([out / "evidence" / run.name]), annotated)
+        # The control: the tree's rule stands outside evidence/ (a text file's CR LF is stored as LF),
+        # so the case measures the evidence line and not a repository without rules.
+        self.assertEqual(git("cat-file", "blob", ":notes.txt").stdout, self.SERIAL.replace(b"\r\n", b"\n"))
+
+
 if __name__ == "__main__":
     unittest.main()
