@@ -608,9 +608,10 @@ class ValidateRecords(unittest.TestCase):
         self.assertIn(f"ERROR run/4242: the committed directories of run 4242 (1) have manifest {api_manifest()}, the run's job 'merge' (id 4242) annotated {genuine}", out.splitlines(), out)
 
     # Round 2, T7: `validate-records --this-run`, mutants.yml's last check alone: the staleness
-    # kinds are errors for a verdict of this CI run's own checkout (run.json's ci names this run's
-    # id, attempt and commit, and no import.json) and warnings for the committed rest; every
-    # other error of --strict stays one; refused with --gate.
+    # kinds (inputs changed, inputs lack and, since the option's first real run on 2026-11-30, an
+    # oracle changed since the verdict) are errors for a verdict of this CI run's own checkout
+    # (run.json's ci names this run's id, attempt and commit, and no import.json) and warnings for
+    # the committed rest; every other error of --strict stays one; refused with --gate.
     NATIVE = {"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "777", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": "c" * 40}
 
     def this_run_records(self):
@@ -647,6 +648,34 @@ class ValidateRecords(unittest.TestCase):
         rc, out = self.this_run("--this-run")
         self.assertEqual(rc, 50, out)
         self.assertTrue(any(l.startswith("ERROR") and f"evidence {new}: inputs changed since verdict" in l for l in out.splitlines()), out)
+
+    def test_this_run_judges_a_changed_oracle_of_its_own_evidence_alone(self):
+        # The option's first real run (mutants run 46336517456 on 9ed0b88436, 2026-11-30) failed on its
+        # one error, `ERROR tests/TST-M6-MUTANTS: oracle differs from the one its evidence ran with
+        # (evidence/20261129T132757Z-d5660332-001-g); re-run the test`: a gate that run does not run,
+        # its committed verdict of an older oracle. An oracle changed since a verdict is a staleness
+        # kind as well: this run's to answer for its own evidence, a warning for a committed verdict
+        # it did not re-run (verify's strict step and the gate judge that one).
+        def older_oracle(ev):
+            v = json.loads((TMP / ev / "verdict.json").read_text())
+            v["oracle"] = "the oracle this verdict ran with, changed since"
+            (TMP / ev / "verdict.json").write_text(json.dumps(v))
+
+        def line(tid, ev):
+            return f"tests/{tid}: oracle differs from the one its evidence ran with ({ev}); re-run the test"
+
+        r, old, new = self.this_run_records()
+        older_oracle(old)  # the committed verdict
+        rc, out = self.this_run("--this-run")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("WARN " + line("TST-M0-001", old), out.splitlines(), out)
+        rc, out = self.this_run("--strict")
+        self.assertEqual(rc, 50, out)
+        self.assertIn("ERROR " + line("TST-M0-001", old), out.splitlines(), out)
+        older_oracle(new)  # this run's own verdict
+        rc, out = self.this_run("--this-run")
+        self.assertEqual(rc, 50, out)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("ERROR")], ["ERROR " + line("TST-M0-002", new)], out)
 
     def test_this_run_takes_as_its_own_no_imported_directory_and_no_other_attempt(self):
         # WP-194 round 3 (G6, the audit's probes P7 and P8): a directory with an import.json, or

@@ -3145,9 +3145,10 @@ class WorkflowShardMutants(unittest.TestCase):
 
     def test_the_wp194_round5_mutants_are_registered(self):
         # WP-194 round 5: R5-1 (M880-M883), R5-2 (M884), R5-3 (M885, M886), R5-5 (M887), R5-4 (M888,
-        # M889); all SECURITY, tools/project.py, killed by TST-M0-001, the M6 gate, each anchor once.
+        # M889); and WP-195's M890 (2026-11-30: a changed oracle under --this-run); all SECURITY,
+        # tools/project.py, killed by TST-M0-001, the M6 gate, each anchor once.
         by_id = {m[0]: m for m in mutants.MUTANTS}
-        for n in range(880, 890):
+        for n in range(880, 891):
             mid = f"M{n}"
             m = by_id.get(mid)
             self.assertIsNotNone(m, f"{mid} is not registered")

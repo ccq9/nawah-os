@@ -3281,6 +3281,12 @@ MUTANTS = [
      '                why = close_ref_refusal(e, check_evidence_dir(e, pb, w), by_id, pb, own=set(h.get("test_ids") or []))\n',
      '                why = None\n',
      ['TST-M0-001'], "SECURITY: a hardware record may rest on a run of another test"),
+    # M890 (WP-195, 2026-11-30, the first real run of --this-run): an oracle changed since a verdict
+    # is this run's to answer for its own evidence (oracle_is_error), a warning for the rest.
+    ('M890', 'tools/project.py',
+     '        return native_to_this_run(load_json(p / "run.json"), p)\n',
+     '        return False\n',
+     ['TST-M0-001'], "SECURITY: under --this-run a verdict this run wrote under another oracle than the record's passes"),
     # M214..M218 (SECURITY, WP-121, files.md v1.7, ADR-0014 item 8): a write the volume cannot
     # hold whole changes nothing. M214: the write no longer asks for the clusters it needs.
     ("M214", "kernel/src/fs/fat32.rs",
@@ -3976,7 +3982,9 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # round 4 (M873 is not: no false record passes).
             "M870", "M871", "M872", "M874",
             # round 5.
-            "M880", "M881", "M882", "M883", "M884", "M885", "M886", "M887", "M888", "M889"}
+            "M880", "M881", "M882", "M883", "M884", "M885", "M886", "M887", "M888", "M889",
+            # WP-195, the first real run of --this-run.
+            "M890"}
 
 
 def security_of(mid: str) -> bool:
