@@ -1,0 +1,30 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261128T202135Z-6c913f6c-001-g",
+ "started_at": "2026-11-28T20:21:34+00:00",
+ "finished_at": "2026-11-28T20:21:35+00:00",
+ "source_revision": "6c913f6c3d880aede0a30195ce7d373bb732edc6",
+ "dirty_state": false,
+ "dirty_paths": [],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-MUTANTS",
+ "commands": [
+  "python3 -I tests/mutants.py --target pc-qemu --stage M6 --report build/mutants-m6-report.json"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46182933662",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "6c913f6c3d880aede0a30195ce7d373bb732edc6",
+  "head_sha": "46aa82f9705a0ff848699d0d3c23c3b4317814e7",
+  "ref": "refs/pull/23/merge"
+ },
+ "notes": "environment NAWAH_GATE_SHARDS=12 (a mutation gate's command merges its shard reports, tests/mutants.py; L-023)"
+}
