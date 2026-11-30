@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261129T102937Z-d354eecb-001-a",
+ "started_at": "2026-11-29T10:29:37+00:00",
+ "finished_at": "2026-11-29T10:29:39+00:00",
+ "source_revision": "d354eecb324caa94ee8e68d1d841443c652f390e",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M0-007",
+ "commands": [
+  "python3 -I tests/test_evidence_provenance.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46251013167",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "d354eecb324caa94ee8e68d1d841443c652f390e",
+  "head_sha": "4467b63294ac4e5c13f789fb8203e97a5bf94e30",
+  "ref": "refs/pull/23/merge"
+ }
+}
