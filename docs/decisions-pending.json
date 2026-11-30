@@ -228,7 +228,8 @@
     "WP-89"
    ],
    "requested_at": "2026-11-10T11:10:00Z",
-   "status": "open"
+   "status": "open",
+   "answer": "2026-11-30: the owner chose in the session's decision dialog, the question as he saw it and his choice verbatim (the words `موصى به` are the manager's label): `حماية الفروع في إعدادات GitHub (القرار DEC-019، تنفّذينه أنتِ): الفرع main اليوم بلا حماية، ورمز الكتابة في مهام نشر الأدلة يستطيع الدفع إليه. الفحص المطلوب بالاسم ترضيه أي مهمة اسمها gate، فإن عرضت الإعدادات تثبيت مصدره على GitHub Actions فاختاريه. أي خيار تعتمدين؟` -> `main وحده (موصى به)`, the option's description as he saw it: `فحص gate مطلوب على main، بلا تجاوز للمسؤولين، مع منع الدفع القسري والحذف. فروع الأدلة تبقى كما هي: البيان المنشور يكشف أي تبديل فيها. قابل للتراجع من الإعدادات.`. By the manager's reading it is option B of this record for now: main's protection is his to set in GitHub's settings (not done by this answer; nothing in the repository shows it). The decision stays open for its other half: the rule on ci-evidence/** that stage M6's exit condition names (`مع قاعدة فرع الأدلة بيد المالك`) and WP-89's line (H1) ask for; of it he was shown, and did not choose, the ban on force-push and deletion (the option «main وفروع الأدلة»), and he was not shown option A's restriction of ci-evidence/** to github-actions alone (the \"update\" of WP-89's ruleset); the publish steps push their branch with force today, which such a rule would refuse; it is put to him again with WP-89, whose branch per attempt ends that forced push. Not verified by the manager: that GitHub accepts a direct push of a commit that carries the required check to a protected main (the examination's threat review of this date says to try it once)"
   },
   {
    "id": "DEC-028",

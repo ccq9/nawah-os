@@ -67,8 +67,8 @@
  "next_action": "WP-189: صورة التطبيق المسجَّل عند مسار مدخله وحده، وسجل بناء يربط المدخل بمسار صورته وبصمتها (من قسمة WP-181؛ مهندس الإصدار)",
  "required_inputs": [],
  "runner_status": "running",
- "checkpoint_generation": 329,
- "event_sequence": 329,
+ "checkpoint_generation": 330,
+ "event_sequence": 330,
  "pending_operations": [],
  "budget_counters": {
   "work_packages_done": 7,
