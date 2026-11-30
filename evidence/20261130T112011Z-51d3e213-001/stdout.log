@@ -1,0 +1,125 @@
+$ python3 -I tests/mutants.py --target pc-qemu --stage M2 --report build/mutants-report.json
+M01: killed by TST-M2-EXC-DF [30.0s] (IST1 points at the base of the #DF stack instead of its top)
+  TST-M2-EXC-DF: exit 0 != expected 161 run=20261130T112035Z-51d3e213-001
+    OSX|000000000001|ktest|start|name=exc_df
+M02: killed by TST-M2-IDT-LAYOUT,TST-M2-EXC-DF [27.3s] (#DF gate loses its IST (the const assertion on Gate::interrupt still holds))
+  TST-M2-IDT-LAYOUT: exit 37 != expected 33 run=20261130T112056Z-51d3e213-001
+    OSX|000000000002|ktest|start|name=idt_layout
+    OSX|000000000002|ktest|idt_layout|vector=8|mismatch=wrong_ist
+    OSX|000000000002|ktest|fail|idt layout mismatches
+  TST-M2-EXC-DF: exit 0 != expected 161 run=20261130T112103Z-51d3e213-001
+    OSX|000000000002|ktest|start|name=exc_df
+M03: killed by TST-M2-EXC-BP [21.0s] (error code left on the stack before iretq)
+  TST-M2-EXC-BP: exit 171 != expected 33 run=20261130T112124Z-51d3e213-001
+M04: killed by TST-M2-EXC-NESTED [22.0s] (nesting limit effectively removed)
+  TST-M2-EXC-NESTED: missing markers []; forbidden present ['|exc|vector=6|name=#UD|x947>3'] run=20261130T112145Z-51d3e213-001
+    OSX|000000000004|ktest|start|name=exc_nested
+M05: killed by TST-M2-PMM-COUNTS [20.8s] (free counter not decremented on allocation)
+  TST-M2-PMM-COUNTS: exit 35 != expected 33 run=20261130T112207Z-51d3e213-001
+M06: killed by TST-M2-PMM-DOUBLE-FREE [20.5s] (double-free detection removed)
+  TST-M2-PMM-DOUBLE-FREE: exit 37 != expected 33 run=20261130T112227Z-51d3e213-001
+    OSX|000000000006|ktest|start|name=pmm_double_free
+    OSX|000000000006|ktest|fail|double free not detected
+M07: killed by TST-M1-BOOT,TST-M2-PMM-EXHAUST [32.2s] (first MiB handed out)
+  TST-M1-BOOT: exit 173 != expected 33 run=20261130T112253Z-51d3e213-001
+  TST-M2-PMM-EXHAUST: exit 173 != expected 33 run=20261130T112259Z-51d3e213-001
+    OSX|000000000007|ktest|start|name=pmm_exhaust
+M08: killed by TST-M2-VMM-WP,TST-M2-VMM-SWITCH [27.0s] (enable_wp a no-op (WP bit constant zeroed); the test clears WP first, so firmware state cannot mask it)
+  TST-M2-VMM-WP: missing markers ['|ktest|vmm_wp|wp_off_write_ok=1|wp_now=1|target=0x', 'equal_values(expect_rip=(0x[0-9a-f]+) vs \\|rip=(0x[0-9a-f]+)\\|): None != 0x1d6b657f', 'equal_values(vmm_wp\\|wp_off_write_ok=1\\|wp_now=1\\|target=(0x[0-9a-f]+) vs \\|cr2=(0x[0-9a-f]+)\\|): None != 0x1d622008']; forbidden present [] run=20261130T112320Z-51d3e213-001
+    OSX|000000000008|ktest|start|name=vmm_wp
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112326Z-51d3e213-001
+    OSX|000000000008|ktest|start|name=vmm_switch
+    OSX|000000000008|ktest|fail|CR0.WP or EFER.NXE not set
+M09: killed by TST-M2-VMM-NX,TST-M2-VMM-SWITCH [26.7s] (.data/.bss executable (NX dropped))
+  TST-M2-VMM-NX: exit 37 != expected 173 run=20261130T112347Z-51d3e213-001
+    OSX|000000000009|ktest|start|name=vmm_nx
+    OSX|000000000009|ktest|vmm_nx|target=0x1d766360|expect_rip=0x1d766360
+    OSX|000000000009|ktest|fail|execution from .data did not fault
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112353Z-51d3e213-001
+    OSX|000000000009|ktest|start|name=vmm_switch
+    OSX|000000000009|ktest|fail|section permissions not applied
+M10: killed by TST-M2-VMM-SWITCH [19.9s] (image headers writable)
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112413Z-51d3e213-001
+    OSX|00000000000a|ktest|start|name=vmm_switch
+    OSX|00000000000a|ktest|fail|image headers not mapped read-only
+M11: killed by TST-M2-VMM-WP,TST-M2-VMM-SWITCH [26.6s] (.text writable)
+  TST-M2-VMM-WP: missing markers ['|exc|vector=14|name=#PF|error=0x3|', 'equal_values(expect_rip=(0x[0-9a-f]+) vs \\|rip=(0x[0-9a-f]+)\\|): 0x1d617f2c != 0x1d617f33', 'equal_values(vmm_wp\\|wp_off_write_ok=1\\|wp_now=1\\|target=(0x[0-9a-f]+) vs \\|cr2=(0x[0-9a-f]+)\\|): 0x1d617f2c != 0xffffffffffffffc6']; forbidden present [] run=20261130T112432Z-51d3e213-001
+    OSX|00000000000b|ktest|start|name=vmm_wp
+    OSX|00000000000b|ktest|vmm_wp|wp_off_write_ok=1|wp_now=1|target=0x1d617f2c
+    OSX|00000000000b|ktest|expect_rip=0x1d617f2c
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112439Z-51d3e213-001
+    OSX|00000000000b|ktest|start|name=vmm_switch
+    OSX|00000000000b|ktest|fail|section permissions not applied
+M12: killed by TST-M2-VMM-SWITCH [19.9s] (null page identity-mapped)
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112459Z-51d3e213-001
+    OSX|00000000000c|ktest|start|name=vmm_switch
+    OSX|00000000000c|ktest|fail|null page is mapped
+M13: killed by TST-M2-VMM-SWITCH [19.5s] (guard page mapped as stack)
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112519Z-51d3e213-001
+    OSX|00000000000d|ktest|start|name=vmm_switch
+    OSX|00000000000d|ktest|fail|a stack guard page is mapped
+M14: killed by TST-M2-VMM-SWITCH [19.5s] (boot-services memory never reclaimed)
+  TST-M2-VMM-SWITCH: exit 37 != expected 33 run=20261130T112538Z-51d3e213-001
+    OSX|00000000000e|ktest|start|name=vmm_switch
+    OSX|00000000000e|ktest|fail|no boot-services memory reclaimed
+M15: killed by TST-M2-IRQ-EOI,TST-M2-TIMER-TICKS [620.5s] (EOI never written)
+  TST-M2-IRQ-EOI: timeout (hang) run=20261130T112558Z-51d3e213-001
+  TST-M2-TIMER-TICKS: timeout (hang) run=20261130T113101Z-51d3e213-001
+M16: killed by TST-M2-TIMER-TICKS [316.5s] (timer one-shot instead of periodic)
+  TST-M2-TIMER-TICKS: timeout (hang) run=20261130T113618Z-51d3e213-001
+M17: killed by TST-M2-TIMER-TICKS [19.8s] (calibration off by 10x)
+  TST-M2-TIMER-TICKS: exit 37 != expected 33 run=20261130T114135Z-51d3e213-001
+    OSX|000000000011|ktest|start|name=timer_ticks
+    OSX|000000000011|ktest|timer_ticks|window1=452|window2=451|unexpected=0|max_depth=1|if=0
+    OSX|000000000011|ktest|fail|tick count outside 25..=100 per 50 ms
+M18: killed by TST-M2-SPURIOUS [19.9s] (wrong spurious vector programmed)
+  TST-M2-SPURIOUS: exit 37 != expected 33 run=20261130T114155Z-51d3e213-001
+    OSX|000000000012|ktest|start|name=spurious
+    OSX|000000000012|ktest|spurious|spurious=1|unexpected=2|last_unexpected=0xf0|total_after_window=0|svr=0x1fe
+    OSX|000000000012|ktest|fail|spurious vector register not 0x1FF
+M19: killed by TST-M2-TIMER-TICKS,TST-M2-IRQ-EOI [26.4s] (depth counter never decremented)
+  TST-M2-TIMER-TICKS: exit 37 != expected 33 run=20261130T114215Z-51d3e213-001
+    OSX|000000000013|ktest|start|name=timer_ticks
+    OSX|000000000013|ktest|timer_ticks|window1=51|window2=49|unexpected=0|max_depth=163|if=0
+    OSX|000000000013|ktest|fail|unexpected vector or handler re-entry
+  TST-M2-IRQ-EOI: exit 37 != expected 33 run=20261130T114221Z-51d3e213-001
+    OSX|000000000013|ktest|start|name=irq_eoi
+    OSX|000000000013|ktest|irq_eoi|first=1|second=1|test_ipis=2|unexpected=0|max_depth=66
+    OSX|000000000013|ktest|fail|unexpected vector or handler re-entry
+M20: killed by TST-M1-BOOT [24.2s] (IRQ0 left unmasked on the PIC)
+  TST-M1-BOOT: missing markers ['|kernel|irq|pic_masks=0xff,0xff|']; forbidden present [] run=20261130T114246Z-51d3e213-001
+M21: killed by TST-M2-LOCK-IRQSAVE [20.0s] (IF not restored when the guard drops)
+  TST-M2-LOCK-IRQSAVE: exit 37 != expected 33 run=20261130T114306Z-51d3e213-001
+    OSX|000000000015|ktest|start|name=lock_irqsave
+    OSX|000000000015|ktest|lock_irqsave|if_inside=0|if_after=0|if_inside_disabled=0|if_after_disabled=0|ticks_while_held=0|ticks_after=0|try_while_held=0|try_when_free=1|value=2
+    OSX|000000000015|ktest|fail|IF not cleared inside the lock or not restored after it
+M22: killed by TST-M2-LOCK-IRQSAVE [20.4s] (lock taken without disabling interrupts)
+  TST-M2-LOCK-IRQSAVE: exit 37 != expected 33 run=20261130T114326Z-51d3e213-001
+    OSX|000000000016|ktest|start|name=lock_irqsave
+    OSX|000000000016|ktest|lock_irqsave|if_inside=1|if_after=1|if_inside_disabled=0|if_after_disabled=0|ticks_while_held=20|ticks_after=20|try_while_held=0|try_when_free=1|value=2
+    OSX|000000000016|ktest|fail|IF not cleared inside the lock or not restored after it
+M23: killed by TST-M2-LOCK-REENTRY [318.0s] (re-entry detection removed (hangs; killed by timeout))
+  TST-M2-LOCK-REENTRY: timeout (hang) run=20261130T114347Z-51d3e213-001
+    OSX|000000000017|ktest|start|name=lock_reentry
+    OSX|000000000017|ktest|lock_reentry|held=1|reacquiring=1
+M24: killed by TST-M1-BOOT,TST-M2-VMM-SWITCH [30.1s] (RSDP checksum test inverted)
+  TST-M1-BOOT: exit 35 != expected 33 run=20261130T114908Z-51d3e213-001
+  TST-M2-VMM-SWITCH: exit 35 != expected 33 run=20261130T114914Z-51d3e213-001
+M25: killed by TST-M1-BOOT [22.8s] (I/O APIC entries ignored)
+  TST-M1-BOOT: missing markers ['|cpus=4|ioapics=1|ioapic_entries=24|ioapic_masked=24|']; forbidden present [] run=20261130T114937Z-51d3e213-001
+M26: killed by TST-M2-EXC-DF,TST-M2-VMM-GUARD [25.8s] (stack diagnostics never name the #DF stack)
+  TST-M2-EXC-DF: missing markers ['|stack=df']; forbidden present [] run=20261130T114956Z-51d3e213-001
+    OSX|00000000001a|ktest|start|name=exc_df
+  TST-M2-VMM-GUARD: missing markers ['|stack=df']; forbidden present [] run=20261130T115003Z-51d3e213-001
+    OSX|00000000001a|ktest|start|name=vmm_guard
+    OSX|00000000001a|ktest|vmm_guard|stack_base=0xffff900000001000|guard=0xffff900000000000|expect_cr2=0xffff900000000ff8
+M27: killed by TST-M1-BOOT [23.2s] (RSDP never handed to the kernel)
+  TST-M1-BOOT: exit 35 != expected 33 run=20261130T115026Z-51d3e213-001
+M28: killed by TST-M1-BOOT [23.8s] (I/O APIC entries unmasked instead of masked)
+  TST-M1-BOOT: missing markers ['|cpus=4|ioapics=1|ioapic_entries=24|ioapic_masked=24|']; forbidden present [] run=20261130T115050Z-51d3e213-001
+M29: killed by TST-M2-EXC-BP [19.4s] (#BP made fatal)
+  TST-M2-EXC-BP: exit 151 != expected 33 run=20261130T115109Z-51d3e213-001
+    OSX|00000000001d|ktest|start|name=exc_bp
+    OSX|00000000001d|ktest|expect_rip=0x1d614ddf
+
+OK: 29/29 valid mutants killed (100.0%, threshold 95%); survived=[]; surviving_security=[]; invalid=[]; invalid_security=[]; declared_killers_missed=[]; expected_missed=[]; report=build/mutants-report.json
