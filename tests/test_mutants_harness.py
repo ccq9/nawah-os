@@ -3158,6 +3158,21 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertIn(mid, mutants.SECURITY, mid)
             self.assertTrue(m[5].startswith("SECURITY: "), mid)
 
+    def test_the_wp194_correction6_mutants_are_registered(self):
+        # WP-194 correction 6: the import's comparison removed (M891) or inverted (M892); round 2:
+        # the uncited newer run's refusal removed (M893) or its "not cited" condition inverted
+        # (M894), the run id form's refusal removed (M895); each SECURITY, tools/project.py,
+        # killed by TST-M0-007, the M6 gate, one anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid in ("M891", "M892", "M893", "M894", "M895"):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M0-007"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertIn(mid, mutants.SECURITY, mid)
+            self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
     def test_the_named_cases_print_each_case(self):
         # WP-189 round 7 (E6): CI's output names each case with its result, as
         # tests/test_validate_records.py's does: the three files end in unittest.main(verbosity=2).

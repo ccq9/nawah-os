@@ -2259,8 +2259,8 @@ MUTANTS = [
      '    if False:\n        newest, unordered = newest_runs()',
      ["TST-M0-001"], "SECURITY: under --gate a test citing an older PASS beside a newer FAIL run of itself passes (e)"),
     ("M585", "tools/project.py",
-     '            if y and y[0] > Path(x).name:',
-     '            if y and y[0] < Path(x).name:',
+     '            if y and run_newer(y[0], Path(x).name):',
+     '            if y and run_newer(Path(x).name, y[0]):',
      ["TST-M0-001"], "SECURITY: the newer-run comparison turned around: a newer FAIL run beside a cited PASS passes the gate (e)"),
     ("M586", "tools/project.py",
      '        if pb.gate:\n            check_state_revision(',
@@ -3287,6 +3287,34 @@ MUTANTS = [
      '        return native_to_this_run(load_json(p / "run.json"), p)\n',
      '        return False\n',
      ['TST-M0-001'], "SECURITY: under --this-run a verdict this run wrote under another oracle than the record's passes"),
+    # M891, M892 (WP-194 correction 6, 2026-11-30, the first real cycle on 8e3039d817): the import
+    # cites a test's directory only when it is the test's newest run under evidence/ (run_newer).
+    # M891: the comparison removed, the import re-points always.
+    ('M891', 'tools/project.py',
+     '            if prior and run_newer(prior[0], d.name):\n',
+     '            if False:\n',
+     ['TST-M0-007'], "SECURITY: an older PASS imported after a newer FAIL of the same test puts the record on PASS"),
+    # M892: the comparison inverted, the import cites a directory only when an existing run is newer.
+    ('M892', 'tools/project.py',
+     '            if prior and run_newer(prior[0], d.name):\n',
+     '            if prior and run_newer(d.name, prior[0]):\n',
+     ['TST-M0-007'], "SECURITY: the import cites the older of two runs of a test, an older PASS covering a newer FAIL"),
+    # M893-M895 (WP-194 correction 6, round 2, the red team's R2 and R4): the import's refusals
+    # before it writes anything. M893: a newer run under evidence/ cited by no record refuses nothing.
+    ('M893', 'tools/project.py',
+     '            if tid in cites and prior and run_newer(prior[0], d.name) and f"evidence/{prior[0]}" not in cites[tid]:\n',
+     '            if False:\n',
+     ['TST-M0-007'], "SECURITY: a planted newer run of a test, cited by no record, makes every later import of the test 'not cited' and keeps the record on an older PASS"),
+    # M894: the "not cited by the record" condition inverted.
+    ('M894', 'tools/project.py',
+     '            if tid in cites and prior and run_newer(prior[0], d.name) and f"evidence/{prior[0]}" not in cites[tid]:\n',
+     '            if tid in cites and prior and run_newer(prior[0], d.name) and f"evidence/{prior[0]}" in cites[tid]:\n',
+     ['TST-M0-007'], "SECURITY: the import refuses beside a cited newer run and passes beside an uncited one"),
+    # M895: a new directory outside the run id's form is imported.
+    ('M895', 'tools/project.py',
+     '            if not RUN_DIR_RE.fullmatch(n):\n',
+     '            if False:\n',
+     ['TST-M0-007'], "SECURITY: a run directory named outside the run id's form is imported where the gate's order and newest_runs() skip it"),
     # M214..M218 (SECURITY, WP-121, files.md v1.7, ADR-0014 item 8): a write the volume cannot
     # hold whole changes nothing. M214: the write no longer asks for the clusters it needs.
     ("M214", "kernel/src/fs/fat32.rs",
@@ -3984,7 +4012,9 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # round 5.
             "M880", "M881", "M882", "M883", "M884", "M885", "M886", "M887", "M888", "M889",
             # WP-195, the first real run of --this-run.
-            "M890"}
+            "M890",
+            # WP-194 correction 6, the import's citation of the newest run.
+            "M891", "M892", "M893", "M894", "M895"}
 
 
 def security_of(mid: str) -> bool:

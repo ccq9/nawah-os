@@ -1751,9 +1751,14 @@ class ValidateRecords(unittest.TestCase):
 
     A3 = "20260103T000000Z-a3a3a3a3-001"
 
-    def import_and_checkpoint_c(self, wi_done=True, exit_conditions=None, second_run=False):
+    # WP-194 correction 6: a second run of C whose directories interleave with 4242's (the first
+    # real cycle, 8e3039d817): B1 of TST-M0-001 older than A1, B2 of TST-M0-002 newer than A2.
+    B1, B2 = "20260101T235959Z-b1b1b1b1-001", "20260102T000001Z-b2b2b2b2-001"
+
+    def import_and_checkpoint_c(self, wi_done=True, exit_conditions=None, second_run=False, interleaved=None):
         """The lock case's procedure up to the records commit R (WP-00 done at C, or active when not
-        `wi_done`); returns C."""
+        `wi_done`); returns C. interleaved: "4242" or "4343", the run of C imported first of the two
+        whose directories interleave (B1, B2 in run 4343)."""
         self.addCleanup(api_reset); self.addCleanup(shutil.rmtree, TMP / ".git", True)
         self.addCleanup(lambda: [p.unlink() for p in (TMP / "docs" / "project-state.json",) if p.exists()])
         if (TMP / ".git").exists(): shutil.rmtree(TMP / ".git")
@@ -1763,6 +1768,8 @@ class ValidateRecords(unittest.TestCase):
         else:
             r["work-items"][0].update(status="active", status_history=["planned", "active"])
         r["stages"][0].update(gate_status="passed", gate_evidence_refs=[f"evidence/{self.A2}"])
+        if interleaved == "4343":  # the stage names the run of TST-M0-002 imported first, as A2 when 4242 is
+            r["stages"][0]["gate_evidence_refs"] = [f"evidence/{self.B2}"]
         if exit_conditions is not None:
             r["stages"][0]["exit_conditions"] = exit_conditions
         for t in r["tests"]:
@@ -1793,8 +1800,21 @@ class ValidateRecords(unittest.TestCase):
                                 "run_attempt": 1, "repository": {"full_name": REPO_NAME}, "head_repository": {"full_name": REPO_NAME}, "pull_requests": []})
         api_freeze("ann-4242", [{"annotation_level": "notice", "title": "ci-evidence-manifest", "message": manifest}])
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), fake_api():
-            self.assertEqual(project.cmd_import_ci_evidence("4242"), 0, out.getvalue())
+        if interleaved:
+            w2 = base / "work2"; (w2 / "evidence").mkdir(parents=True)
+            for a, b in ((self.A1, self.B1), (self.A2, self.B2)):
+                shutil.copytree(work / "evidence" / a, w2 / "evidence" / b)
+                for f, fn in (("run.json", lambda d: d["ci"].update(run_id="4343")), ("verdict.json", lambda d, b=b: d.update(run_id=b))):
+                    d = json.loads((w2 / "evidence" / b / f).read_text()); fn(d); (w2 / "evidence" / b / f).write_text(json.dumps(d))
+            g(w2, "init", "-q"); g(w2, "checkout", "-q", "-b", "ci-evidence/4343"); g(w2, "add", "-A"); g(w2, "commit", "-q", "-m", "CI evidence")
+            g(w2, "push", "-q", str(base / "origin"), "ci-evidence/4343")
+            api_freeze("run-4343", {"status": "completed", "conclusion": "success", "name": "verify", "path": ".github/workflows/verify.yml", "head_sha": c, "event": "push",
+                                    "run_attempt": 1, "repository": {"full_name": REPO_NAME}, "head_repository": {"full_name": REPO_NAME}, "pull_requests": []})
+            api_freeze("ann-4343", [{"annotation_level": "notice", "title": "ci-evidence-manifest",
+                                     "message": project.evidence_manifest([w2 / "evidence" / self.B1, w2 / "evidence" / self.B2])[1]}])
+        for rid in (("4242", "4343") if interleaved == "4242" else ("4343", "4242") if interleaved else ("4242",)):
+            with contextlib.redirect_stdout(out), fake_api():
+                self.assertEqual(project.cmd_import_ci_evidence(rid), 0, out.getvalue())
         if second_run:  # a second run of C, 4343, with a newer directory of TST-M0-001 alone
             w2 = base / "work2"; (w2 / "evidence").mkdir(parents=True)
             shutil.copytree(work / "evidence" / self.A1, w2 / "evidence" / self.A3)
@@ -2000,6 +2020,18 @@ class ValidateRecords(unittest.TestCase):
         git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "records: the close")
         rc, errors, out = self.gate_lines()
         self.assertEqual((rc, errors), (0, []), out)
+
+    def test_two_interleaved_runs_of_c_pass_the_gate_in_either_order_of_import(self):
+        # WP-194 correction 6 (the first real cycle, 8e3039d817: --gate refused 4 lines after the
+        # import of verify then mutants): each test cites its newest run after either order.
+        for first in ("4242", "4343"):
+            with self.subTest(first=first):
+                self.import_and_checkpoint_c(wi_done=False, interleaved=first)
+                t = {r["id"]: r for r in json.loads((TMP / "docs" / "tests.json").read_text())["records"]}
+                self.assertEqual((t["TST-M0-001"]["evidence_refs"], t["TST-M0-002"]["evidence_refs"]), ([f"evidence/{self.A1}"], [f"evidence/{self.B2}"]))
+                rc, errors, out = self.gate_lines()
+                self.assertEqual((rc, errors), (0, []), out)
+                api_reset(); shutil.rmtree(TMP / ".git", True)
 
     # round 5 (R5-4): a hardware record's evidence is a claim: under --gate a PASS run of one of its
     # tests, bound to source_revision, and no test it names is lost.

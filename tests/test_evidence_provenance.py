@@ -975,6 +975,145 @@ class CheckedImport(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("imported 2 run(s) from CI run 42", r.stdout)
 
+    # WP-194 correction 6 (the first real cycle on 8e3039d817: verify 46352711673 and mutants
+    # 46352697478, their directories interleaved): the import cites a test's run only when it is
+    # that test's newest run under evidence/ by the run directory's name, the gate's own order.
+    V1, V2 = "20261130T042511Z-8e3039d8-001-a", "20261130T044000Z-8e3039d8-002-a"  # verify run 42
+    M1, M2 = "20261130T042335Z-8e3039d8-001", "20261130T064300Z-8e3039d8-002"  # mutants run 43
+
+    def push_run(self, branch, dirs):
+        """Branch ci-evidence/<branch> holding `dirs` ((name, test id, verdict)) of CI run <branch's
+        digits>, pushed over any earlier one; returns their manifest."""
+        work = self.base / f"work-{branch}"
+        if work.exists():
+            shutil.rmtree(work)
+        self.git(self.base, "init", "-q", work.name)
+        ci_run = branch.split("-")[-1]
+        for name, tid, verdict in dirs:
+            d = work / "evidence" / name; d.mkdir(parents=True)
+            (d / "verdict.json").write_text(json.dumps({"test_id": tid, "verdict": verdict}))
+            (d / "run.json").write_text(json.dumps({"run_id": name, "worker": "verification-runner",
+                                                    "ci": {"run_id": ci_run, "run_attempt": 1, "workflow": "x", "event": "push", "sha": "cafe", "head_sha": self.head, "ref": "x"}}))
+        self.git(work, "checkout", "-q", "-b", f"ci-evidence/{branch}")
+        self.git(work, "add", "-A"); self.git(work, "commit", "-q", "-m", "evidence")
+        self.git(work, "push", "-q", "-f", str(self.base / "origin"), f"ci-evidence/{branch}")
+        return manifest_of([work / "evidence" / n for n, _, _ in dirs])
+
+    def fresh_records(self, refs=None, extra=None):
+        """A fresh root: evidence/ holding `extra` ((name, test id, verdict)) alone; docs/ with T1 and
+        T2 (T1 citing `refs`), WP-1 and stage M1 citing `refs`."""
+        for d in (self.root / "evidence").iterdir():
+            shutil.rmtree(d)
+        for name, tid, verdict in extra or []:
+            d = self.root / "evidence" / name; d.mkdir()
+            (d / "verdict.json").write_text(json.dumps({"test_id": tid, "verdict": verdict}))
+        docs = self.root / "docs"; docs.mkdir(exist_ok=True)
+        refs = list(refs or [])
+        (docs / "tests.json").write_text(json.dumps({"records": [{"id": "T1", "verdict": "PASS" if refs else "NOT_RUN", "evidence_refs": refs},
+                                                                 {"id": "T2", "verdict": "NOT_RUN", "evidence_refs": []}]}))
+        (docs / "work-items.json").write_text(json.dumps({"records": [{"id": "WP-1", "evidence_refs": refs}]}))
+        (docs / "stages.json").write_text(json.dumps({"records": [{"id": "M1", "gate_evidence_refs": refs}]}))
+
+    def import_ok(self, branch, ann):
+        mutants = branch.startswith("mutants-")
+        self.fake_gh(workflow="mutants" if mutants else "verify", path=f".github/workflows/{'mutants' if mutants else 'verify'}.yml", ann=ann)
+        r = self.run_import(branch)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout.splitlines()
+
+    def cited(self, name="tests"):
+        return {r["id"]: (r.get("verdict"), r.get("evidence_refs", r.get("gate_evidence_refs")))
+                for r in json.loads((self.root / "docs" / f"{name}.json").read_text())["records"]}
+
+    def test_two_interleaved_runs_of_one_commit_leave_each_test_on_its_newest_run_in_either_order(self):
+        """(a) the real cycle's shape: T1 newer in V, T2 newer in M; V-then-M and M-then-V end alike,
+        and the older directory's line says it is not cited."""
+        v = self.push_run("42", [(self.V1, "T1", "PASS"), (self.V2, "T2", "FAIL")])
+        m = self.push_run("mutants-43", [(self.M1, "T1", "FAIL"), (self.M2, "T2", "PASS")])
+        for order in (("42", "mutants-43"), ("mutants-43", "42")):
+            with self.subTest(order=order):
+                self.fresh_records()
+                out = [line for b in order for line in self.import_ok(b, v if b == "42" else m)]
+                self.assertEqual(self.cited()["T1"], ("PASS", [f"evidence/{self.V1}"]), out)
+                self.assertEqual(self.cited()["T2"], ("PASS", [f"evidence/{self.M2}"]), out)
+                for name in (self.V1, self.V2, self.M1, self.M2):
+                    self.assertTrue((self.root / "evidence" / name / "import.json").is_file(), name)
+                if order[0] == "42":
+                    self.assertIn(f"imported {self.M1} T1 FAIL (not cited: evidence/{self.V1} is newer)", out)
+                    self.assertIn(f"imported {self.M2} T2 PASS", out)
+                else:
+                    self.assertIn(f"imported {self.V2} T2 FAIL (not cited: evidence/{self.M2} is newer)", out)
+                    self.assertIn(f"imported {self.V1} T1 PASS", out)
+                self.assertIn("imported 2 run(s) from CI run " + order[1], out)
+
+    def test_an_older_pass_imported_after_a_newer_fail_leaves_the_fail_cited(self):
+        """(b) SECURITY: an older PASS of T1, imported second, never covers the newer FAIL."""
+        self.fresh_records()
+        self.import_ok("42", self.push_run("42", [(self.V1, "T1", "FAIL")]))
+        out = self.import_ok("mutants-43", self.push_run("mutants-43", [(self.M1, "T1", "PASS")]))
+        self.assertEqual(self.cited()["T1"], ("FAIL", [f"evidence/{self.V1}"]), out)
+        self.assertIn(f"imported {self.M1} T1 PASS (not cited: evidence/{self.V1} is newer)", out)
+
+    def test_an_older_fail_imported_after_a_newer_pass_leaves_the_pass_cited_and_names_the_fail(self):
+        """(b) the mirror: the order decides, not the verdict."""
+        self.fresh_records()
+        self.import_ok("42", self.push_run("42", [(self.V1, "T1", "PASS")]))
+        out = self.import_ok("mutants-43", self.push_run("mutants-43", [(self.M1, "T1", "FAIL")]))
+        self.assertEqual(self.cited()["T1"], ("PASS", [f"evidence/{self.V1}"]), out)
+        self.assertIn(f"imported {self.M1} T1 FAIL (not cited: evidence/{self.V1} is newer)", out)
+
+    def test_another_record_follows_the_test_to_its_newest_run_and_not_to_an_older_one(self):
+        """(c) WP-1 and stage M1 cite T1's run P; V's newer T1 moves them (the control), M's T1,
+        newer than P and older than V's, does not."""
+        p = "20261130T040000Z-8e3039d8-001-z"
+        self.fresh_records(refs=[f"evidence/{p}"], extra=[(p, "T1", "PASS")])
+        self.import_ok("42", self.push_run("42", [(self.V1, "T1", "PASS")]))
+        for name in ("work-items", "stages"):
+            self.assertEqual(self.cited(name)[{"work-items": "WP-1", "stages": "M1"}[name]][1], [f"evidence/{self.V1}"], name)
+        self.import_ok("mutants-43", self.push_run("mutants-43", [(self.M1, "T1", "PASS")]))
+        for name in ("work-items", "stages"):
+            self.assertEqual(self.cited(name)[{"work-items": "WP-1", "stages": "M1"}[name]][1], [f"evidence/{self.V1}"], name)
+        self.assertEqual(self.cited()["T1"], ("PASS", [f"evidence/{self.V1}"]))
+
+    def evidence_state(self):
+        return (self.root / "docs" / "tests.json").read_bytes(), sorted(p.name for p in (self.root / "evidence").iterdir())
+
+    def test_a_newer_uncited_run_under_evidence_refuses_the_import(self):
+        """Round 2 (the red team's R2): a run of T1 under evidence/, newer than the imported one and
+        cited by no record, would leave T1 on its old run through every later import: the import is
+        refused before it writes anything. Control: the same newer directory cited by T1's record
+        gives the round-1 import (copied, "not cited")."""
+        old, planted = "20261130T040000Z-8e3039d8-001-z", "29991231T235959Z-00000000-001"
+        branch = self.push_run("42", [(self.V1, "T1", "FAIL")])
+        self.fresh_records(refs=[f"evidence/{old}"], extra=[(old, "T1", "PASS"), (planted, "T1", "PASS")])
+        before = self.evidence_state()
+        self.fake_gh(ann=branch)
+        r = self.run_import()
+        self.assertEqual(r.returncode, project.E_VALIDATION, r.stdout + r.stderr)
+        self.assertIn(f"import refused: T1's newest run evidence/{planted} is newer than {self.V1} and its record does not cite it; nothing imported", r.stdout.splitlines())
+        self.assertEqual(self.evidence_state(), before)
+        self.assertEqual(list((self.base / "tmp").iterdir()), [], "a temporary copy was left behind")
+        with self.subTest("control: the newer directory cited"):
+            self.fresh_records(refs=[f"evidence/{planted}"], extra=[(planted, "T1", "PASS")])
+            out = self.import_ok("42", branch)
+            self.assertIn(f"imported {self.V1} T1 FAIL (not cited: evidence/{planted} is newer)", out)
+            self.assertEqual(self.cited()["T1"], ("PASS", [f"evidence/{planted}"]))
+
+    def test_a_new_directory_outside_the_run_id_form_is_refused(self):
+        """Round 2 (the red team's R4): a directory of the run named outside the run id's form (an
+        upper-case slot) is one newest_runs() and the gate's order skip: refused before anything
+        is written."""
+        bad = self.V1[:-1] + "A"
+        branch = self.push_run("42", [(bad, "T1", "PASS"), (self.V2, "T2", "PASS")])
+        self.fresh_records()
+        before = self.evidence_state()
+        self.fake_gh(ann=branch)
+        r = self.run_import()
+        self.assertEqual(r.returncode, project.E_VALIDATION, r.stdout + r.stderr)
+        self.assertIn(f"import refused: {bad} is not a run directory name (<UTC second>-<revision>-<nnn>[-<slot>]); nothing imported", r.stdout.splitlines())
+        self.assertEqual(self.evidence_state(), before)
+        self.assertEqual(list((self.base / "tmp").iterdir()), [], "a temporary copy was left behind")
+
     def test_gh_naming_another_attempt_than_the_run_dirs_is_refused(self):
         self.fake_gh(attempt=2)
         self.assert_refused_whole(self.run_import(), self.run_dir.name)
