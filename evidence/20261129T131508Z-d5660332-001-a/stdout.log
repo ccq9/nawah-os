@@ -1,0 +1,107 @@
+$ python3 -I tests/test_monitor_steps.py
+T fake: FAIL (missing markers ["phase 1: exit 0 (expected 0); missing []; forbidden ['secret (console-1.log)']; []"]; forbidden present []) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: FAIL (timeout (hang)) run=rid
+T fake: PASS (exit code and serial markers match oracle; phase 1: qemu died with signal 11, retried) run=rid
+  serial| OSX|x|k|phase=1|
+T fake: FAIL (missing markers ['phase 1: console: svc listed 7 services']; forbidden present []) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: FAIL (missing markers ['phase 2: exit 0 (expected 0); missing []; forbidden []; ["phase 2: ends_by monitor: steps sent [0] of 2: the run ended before the lab\'s `quit`"]']; forbidden present []) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: FAIL (missing markers ["phase 1: ends_by monitor: steps sent [0] of 2: the run ended before the lab's `quit`"]; forbidden present []) run=rid
+  serial| OSX|x|k|phase=1|
+T fake: FAIL (missing markers []; forbidden present ['leak (console-1.log)']) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: PASS (exit code and serial markers match oracle) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: FAIL (missing markers []; forbidden present ['lab-user-1 (console.log)']) run=rid
+  serial| OSX|x|k|phase=1|
+  serial| OSX|x|k|phase=2|
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'drive_add 0 if=none,file=/etc/shadow') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'migrate exec:sh') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a\ndrive_add 0 if=none') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a\n') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a\rdrive_add 0') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey\ta') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'quit\x00') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a\x7f') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a drive_add 0 if=none') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'quit now') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'mouse_button 1 2') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: monitor is not a step object) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 2: 'drive_add 0 if=none,file=/etc/shadow') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: 'drive_add 0 if=none,file=/etc/shadow') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump /tmp/x') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN:../x}') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN} /tmp/x') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN:}') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN}x') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${DISK}') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: a step without a commands list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: a step without a commands list) run=rid
+
+MonitorAllowList: 169 committed cases and the boot oracle, 28 case-level and 13 phase-level monitors, all on the allow-list
+T fake: ERROR (LAB_ERROR: monitor line refused: phases is not a list) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: phase 1: not an object; phase 2: 'drive_add 0 if=none') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'drive_add 0 if=none') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'key-down a') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'key-up shift') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'key-down ret ret') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'key-down ret;x') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'sendkey a 100') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'mouse_move 10000 5') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'mouse_move 5 -10000') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN:a.b}') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 'screendump ${SCREEN:..}') run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: ['drive_add 0']) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: 5) run=rid
+T fake: ERROR (LAB_ERROR: monitor line refused: case: None) run=rid
