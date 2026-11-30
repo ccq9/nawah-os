@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261130T073517Z-8391a062-001-a",
+ "started_at": "2026-11-30T07:35:16+00:00",
+ "finished_at": "2026-11-30T07:35:24+00:00",
+ "source_revision": "8391a062db6727dc2b924a11d5274a51dc1e4710",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-APP-REGISTRY-FUZZ",
+ "commands": [
+  "cargo test --offline --release -p nawah-apps --target x86_64-unknown-linux-gnu --test registry"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46371733696",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "8391a062db6727dc2b924a11d5274a51dc1e4710",
+  "head_sha": "16da3959e7da2c0eeaba03007e65063f948859d2",
+  "ref": "refs/pull/23/merge"
+ }
+}
