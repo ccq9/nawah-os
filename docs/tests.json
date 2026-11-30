@@ -12,7 +12,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001"
    ]
   },
   {
@@ -26,7 +26,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064423Z-8e3039d8-001"
+    "evidence/20261130T092603Z-8e3039d8-001"
    ]
   },
   {
@@ -39,7 +39,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001"
+    "evidence/20261130T092604Z-8e3039d8-001"
    ]
   },
   {
@@ -52,7 +52,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064444Z-8e3039d8-001"
+    "evidence/20261130T092623Z-8e3039d8-001"
    ]
   },
   {
@@ -65,7 +65,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ]
   },
   {
@@ -104,7 +104,7 @@
    "command": "python3 tools/project.py build --target pc-qemu",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T042335Z-8e3039d8-001"
+    "evidence/20261130T070454Z-8e3039d8-001"
    ],
    "verdict_reason": "logical inference from the runner: step 'M1 build + guest suite' (tools/project.py build + test --suite M1, nonzero exit on any FAIL) concluded success on commit 8faf343 (CI run 39091622750); local evidence dir pending rust-std upload"
   },
@@ -118,7 +118,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M1",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "verdict_reason": "logical inference from the runner: step 'M1 build + guest suite' (tools/project.py build + test --suite M1, nonzero exit on any FAIL) concluded success on commit 8faf343 (CI run 39091622750); local evidence dir pending rust-std upload",
    "oracle_notes": [
@@ -135,7 +135,7 @@
    "command": "python3 tools/project.py test --target host --suite M1",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064603Z-8e3039d8-001"
+    "evidence/20261130T092743Z-8e3039d8-001"
    ]
   },
   {
@@ -474,7 +474,7 @@
    "command": "python3 tools/project.py test --target host --suite M2  (mutants workflow)",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T042426Z-8e3039d8-001"
+    "evidence/20261130T070546Z-8e3039d8-001"
    ],
    "stale_policy": "warn"
   },
@@ -919,7 +919,7 @@
    "command": "python3 tools/project.py test --target host --suite M3-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T045740Z-8e3039d8-001"
+    "evidence/20261130T073905Z-8e3039d8-001"
    ],
    "stale_policy": "warn"
   },
@@ -1221,7 +1221,7 @@
    "command": "python3 tools/project.py test --target host --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064605Z-8e3039d8-001"
+    "evidence/20261130T092745Z-8e3039d8-001"
    ]
   },
   {
@@ -1325,7 +1325,7 @@
    "command": "python3 tools/project.py test --target host --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064723Z-8e3039d8-001"
+    "evidence/20261130T092903Z-8e3039d8-001"
    ]
   },
   {
@@ -1639,7 +1639,7 @@
    "command": "python3 tools/project.py test --target host --suite M4-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T052144Z-8e3039d8-001"
+    "evidence/20261130T080312Z-8e3039d8-001"
    ],
    "stale_policy": "warn"
   },
@@ -1666,7 +1666,7 @@
    "command": "python3 tools/project.py test --target host --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064730Z-8e3039d8-001"
+    "evidence/20261130T092910Z-8e3039d8-001"
    ]
   },
   {
@@ -1732,7 +1732,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064736Z-8e3039d8-001"
+    "evidence/20261130T092916Z-8e3039d8-001"
    ]
   },
   {
@@ -1797,7 +1797,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064905Z-8e3039d8-001"
+    "evidence/20261130T093045Z-8e3039d8-001"
    ]
   },
   {
@@ -1810,7 +1810,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064856Z-8e3039d8-001"
+    "evidence/20261130T093035Z-8e3039d8-001"
    ]
   },
   {
@@ -1823,7 +1823,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064857Z-8e3039d8-001"
+    "evidence/20261130T093036Z-8e3039d8-001"
    ]
   },
   {
@@ -1836,7 +1836,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064858Z-8e3039d8-001"
+    "evidence/20261130T093038Z-8e3039d8-001"
    ]
   },
   {
@@ -1889,7 +1889,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064903Z-8e3039d8-001"
+    "evidence/20261130T093043Z-8e3039d8-001"
    ]
   },
   {
@@ -1902,7 +1902,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064904Z-8e3039d8-001"
+    "evidence/20261130T093044Z-8e3039d8-001"
    ]
   },
   {
@@ -2076,7 +2076,7 @@
    "command": "python3 tools/project.py test --target host --suite M5-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T055420Z-8e3039d8-001"
+    "evidence/20261130T083551Z-8e3039d8-001"
    ],
    "stale_policy": "warn"
   },
@@ -2438,7 +2438,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064920Z-8e3039d8-001"
+    "evidence/20261130T093059Z-8e3039d8-001"
    ],
    "oracle_notes": [
     "2026-11-22 (WP-178, L-145): created at the reviewer's choice in issue #24 (comment 7073928369): the form of the manager's ENDED answer checked on the host, apart from the guest cases of the session"
@@ -2493,7 +2493,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064910Z-8e3039d8-001"
+    "evidence/20261130T093050Z-8e3039d8-001"
    ],
    "oracle_notes": [
     "2026-11-15 (WP-100): the planned oracle (WP-47's, before the split) replaced by the case's source in tools/project.py HOST_SUITES[\"M6\"]; every class it named (over-long fields, bad ids, a missing ELF path, duplicate ids, non-UTF-8 names, no panic, the well-formed examples exactly) is kept, and the source adds the named errors of apps.md v1.",
@@ -2565,7 +2565,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064908Z-8e3039d8-001"
+    "evidence/20261130T093048Z-8e3039d8-001"
    ]
   },
   {
@@ -2578,7 +2578,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064909Z-8e3039d8-001"
+    "evidence/20261130T093049Z-8e3039d8-001"
    ]
   },
   {
@@ -2602,7 +2602,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064909Z-8e3039d8-002"
+    "evidence/20261130T093049Z-8e3039d8-002"
    ]
   },
   {
@@ -3161,7 +3161,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064907Z-8e3039d8-001"
+    "evidence/20261130T093047Z-8e3039d8-001"
    ]
   },
   {
@@ -3264,7 +3264,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092728Z-8e3039d8-001"
    ]
   },
   {

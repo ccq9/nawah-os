@@ -37,7 +37,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064423Z-8e3039d8-001"
+    "evidence/20261130T092603Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -78,7 +78,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -183,7 +183,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064423Z-8e3039d8-001"
+    "evidence/20261130T092603Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -356,10 +356,10 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T042335Z-8e3039d8-001",
-    "evidence/20261130T042418Z-8e3039d8-001",
+    "evidence/20261130T070454Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001",
     "evidence/20261130T042551Z-0a33bdaa-001-a",
-    "evidence/20261130T064603Z-8e3039d8-001"
+    "evidence/20261130T092743Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -559,7 +559,7 @@
     "evidence/20261130T042710Z-0a33bdaa-001-a",
     "evidence/20261130T042715Z-0a33bdaa-001-a",
     "evidence/20261130T042720Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -639,7 +639,7 @@
     "evidence/20261130T042725Z-0a33bdaa-001-a",
     "evidence/20261130T042730Z-0a33bdaa-001-a",
     "evidence/20261130T042735Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001",
     "evidence/20261130T042640Z-0a33bdaa-001-a"
    ],
    "blocker": null
@@ -758,7 +758,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T042426Z-8e3039d8-001"
+    "evidence/20261130T070546Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -822,7 +822,7 @@
     "evidence/20261130T042800Z-0a33bdaa-001-a",
     "evidence/20261130T042805Z-0a33bdaa-001-a",
     "evidence/20261130T042810Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -954,7 +954,7 @@
     "evidence/20261130T042820Z-0a33bdaa-001-a",
     "evidence/20261130T042825Z-0a33bdaa-001-a",
     "evidence/20261130T042834Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1028,7 +1028,7 @@
     "evidence/20261130T042844Z-0a33bdaa-001-a",
     "evidence/20261130T042854Z-0a33bdaa-001-a",
     "evidence/20261130T042859Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1104,7 +1104,7 @@
     "evidence/20261130T042929Z-0a33bdaa-001-a",
     "evidence/20261130T042934Z-0a33bdaa-001-a",
     "evidence/20261130T042938Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1177,7 +1177,7 @@
     "evidence/20261130T042948Z-0a33bdaa-001-a",
     "evidence/20261130T042953Z-0a33bdaa-001-a",
     "evidence/20261130T042958Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1262,8 +1262,8 @@
     "evidence/20261130T043024Z-0a33bdaa-001-a",
     "evidence/20261130T043029Z-0a33bdaa-001-a",
     "evidence/20261130T043039Z-0a33bdaa-001-a",
-    "evidence/20261130T064605Z-8e3039d8-001",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T092745Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1334,7 +1334,7 @@
     "evidence/20261130T043209Z-0a33bdaa-001-a",
     "evidence/20261130T043214Z-0a33bdaa-001-a",
     "evidence/20261130T043219Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1410,7 +1410,7 @@
     "evidence/20261130T043224Z-0a33bdaa-001-a",
     "evidence/20261130T043229Z-0a33bdaa-001-a",
     "evidence/20261130T043234Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001",
     "evidence/20261130T042839Z-0a33bdaa-001-a",
     "evidence/20261130T042854Z-0a33bdaa-001-a"
    ],
@@ -1470,9 +1470,9 @@
    ],
    "evidence_refs": [
     "evidence/20261130T042830Z-0a33bdaa-001-a",
-    "evidence/20261130T045740Z-8e3039d8-001",
+    "evidence/20261130T073905Z-8e3039d8-001",
     "evidence/20261130T042849Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1612,7 +1612,7 @@
     "evidence/20261130T043255Z-0a33bdaa-001-a",
     "evidence/20261130T043300Z-0a33bdaa-001-a",
     "evidence/20261130T043305Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -1685,7 +1685,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064723Z-8e3039d8-001",
+    "evidence/20261130T092903Z-8e3039d8-001",
     "evidence/20261130T043316Z-0a33bdaa-001-a",
     "evidence/20261130T043321Z-0a33bdaa-001-a",
     "evidence/20261130T043329Z-0a33bdaa-001-a"
@@ -1838,7 +1838,7 @@
     "evidence/20261130T043426Z-0a33bdaa-001-a",
     "evidence/20261130T043431Z-0a33bdaa-001-a",
     "evidence/20261130T043436Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2038,8 +2038,8 @@
    "evidence_refs": [
     "evidence/20261130T043523Z-0a33bdaa-001-a",
     "evidence/20261130T043530Z-0a33bdaa-001-a",
-    "evidence/20261130T064730Z-8e3039d8-001",
-    "evidence/20261130T042418Z-8e3039d8-001"
+    "evidence/20261130T092910Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2101,7 +2101,7 @@
    ],
    "evidence_refs": [
     "evidence/20261130T043537Z-0a33bdaa-001-a",
-    "evidence/20261130T052144Z-8e3039d8-001",
+    "evidence/20261130T080312Z-8e3039d8-001",
     "evidence/20261130T043523Z-0a33bdaa-001-a",
     "evidence/20261130T043329Z-0a33bdaa-001-a",
     "evidence/20261130T043245Z-0a33bdaa-001-a"
@@ -2255,7 +2255,7 @@
    "evidence_refs": [
     "evidence/20261130T042436Z-0a33bdaa-001-b",
     "evidence/20261130T042457Z-0a33bdaa-001-b",
-    "evidence/20261130T064736Z-8e3039d8-001"
+    "evidence/20261130T092916Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2331,7 +2331,7 @@
     "evidence/20261130T042509Z-0a33bdaa-001-b",
     "evidence/20261130T042521Z-0a33bdaa-001-b",
     "evidence/20261130T042543Z-0a33bdaa-001-b",
-    "evidence/20261130T064905Z-8e3039d8-001"
+    "evidence/20261130T093045Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2414,9 +2414,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064856Z-8e3039d8-001",
-    "evidence/20261130T064857Z-8e3039d8-001",
-    "evidence/20261130T064858Z-8e3039d8-001",
+    "evidence/20261130T093035Z-8e3039d8-001",
+    "evidence/20261130T093036Z-8e3039d8-001",
+    "evidence/20261130T093038Z-8e3039d8-001",
     "evidence/20261130T042617Z-0a33bdaa-001-b"
    ],
    "blocker": null
@@ -2490,8 +2490,8 @@
    "evidence_refs": [
     "evidence/20261130T042633Z-0a33bdaa-001-b",
     "evidence/20261130T042658Z-0a33bdaa-001-b",
-    "evidence/20261130T064903Z-8e3039d8-001",
-    "evidence/20261130T064904Z-8e3039d8-001"
+    "evidence/20261130T093043Z-8e3039d8-001",
+    "evidence/20261130T093044Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2653,7 +2653,7 @@
    "evidence_refs": [
     "evidence/20261130T043627Z-0a33bdaa-001-b",
     "evidence/20261130T043639Z-0a33bdaa-001-b",
-    "evidence/20261130T064903Z-8e3039d8-001"
+    "evidence/20261130T093043Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2716,7 +2716,7 @@
     "evidence/20261130T043115Z-0a33bdaa-001-b",
     "evidence/20261130T043146Z-0a33bdaa-001-b",
     "evidence/20261130T043220Z-0a33bdaa-001-b",
-    "evidence/20261130T052144Z-8e3039d8-001"
+    "evidence/20261130T080312Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2812,8 +2812,8 @@
     "evidence/20261130T042559Z-0a33bdaa-001-b",
     "evidence/20261130T043627Z-0a33bdaa-001-b",
     "evidence/20261130T043639Z-0a33bdaa-001-b",
-    "evidence/20261130T064903Z-8e3039d8-001",
-    "evidence/20261130T064905Z-8e3039d8-001"
+    "evidence/20261130T093043Z-8e3039d8-001",
+    "evidence/20261130T093045Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -2837,7 +2837,7 @@
     "evidence/20261130T042741Z-0a33bdaa-001-b",
     "evidence/20261130T042811Z-0a33bdaa-001-b",
     "evidence/20261130T043044Z-0a33bdaa-001-b",
-    "evidence/20261130T064857Z-8e3039d8-001",
+    "evidence/20261130T093036Z-8e3039d8-001",
     "evidence/20261130T043627Z-0a33bdaa-001-b",
     "evidence/20261130T042436Z-0a33bdaa-001-b",
     "evidence/20261130T042559Z-0a33bdaa-001-b",
@@ -2996,10 +2996,10 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T042426Z-8e3039d8-001",
-    "evidence/20261130T045740Z-8e3039d8-001",
-    "evidence/20261130T052144Z-8e3039d8-001",
-    "evidence/20261130T055420Z-8e3039d8-001"
+    "evidence/20261130T070546Z-8e3039d8-001",
+    "evidence/20261130T073905Z-8e3039d8-001",
+    "evidence/20261130T080312Z-8e3039d8-001",
+    "evidence/20261130T083551Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -3081,13 +3081,13 @@
    ],
    "evidence_refs": [
     "evidence/20261130T043542Z-0a33bdaa-001-a",
-    "evidence/20261130T064907Z-8e3039d8-001",
-    "evidence/20261130T042418Z-8e3039d8-001",
+    "evidence/20261130T093047Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001",
     "evidence/20261130T042551Z-0a33bdaa-001-a",
-    "evidence/20261130T064603Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
-    "evidence/20261130T064736Z-8e3039d8-001"
+    "evidence/20261130T092743Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
+    "evidence/20261130T092916Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -3180,7 +3180,7 @@
    ],
    "evidence_refs": [
     "evidence/20261130T043800Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001",
+    "evidence/20261130T070537Z-8e3039d8-001",
     "evidence/20261130T043255Z-0a33bdaa-001-a",
     "evidence/20261130T043300Z-0a33bdaa-001-a",
     "evidence/20261130T043305Z-0a33bdaa-001-a",
@@ -3390,8 +3390,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064908Z-8e3039d8-001",
-    "evidence/20261130T064903Z-8e3039d8-001",
+    "evidence/20261130T093048Z-8e3039d8-001",
+    "evidence/20261130T093043Z-8e3039d8-001",
     "evidence/20261130T042633Z-0a33bdaa-001-b",
     "evidence/20261130T043639Z-0a33bdaa-001-b"
    ],
@@ -3464,7 +3464,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064909Z-8e3039d8-002"
+    "evidence/20261130T093049Z-8e3039d8-002"
    ],
    "blocker": null
   },
@@ -4208,7 +4208,7 @@
     "evidence/20261130T043754Z-0a33bdaa-001-a",
     "evidence/20261130T043542Z-0a33bdaa-001-a",
     "evidence/20261130T043718Z-0a33bdaa-001-a",
-    "evidence/20261130T064425Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
     "evidence/20261130T042711Z-0a33bdaa-001-b",
     "evidence/20261130T042811Z-0a33bdaa-001-b",
     "evidence/20261130T043044Z-0a33bdaa-001-b",
@@ -4274,10 +4274,10 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -4360,8 +4360,8 @@
     "evidence/20261130T042633Z-0a33bdaa-001-b",
     "evidence/20261130T043627Z-0a33bdaa-001-b",
     "evidence/20261130T043542Z-0a33bdaa-001-a",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -4438,7 +4438,7 @@
    "evidence_refs": [
     "evidence/20261130T043729Z-0a33bdaa-001-a",
     "evidence/20261130T043734Z-0a33bdaa-001-a",
-    "evidence/20261130T064907Z-8e3039d8-001",
+    "evidence/20261130T093047Z-8e3039d8-001",
     "evidence/20261130T043542Z-0a33bdaa-001-a",
     "evidence/20261130T043255Z-0a33bdaa-001-a"
    ],
@@ -4795,8 +4795,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064325Z-8e3039d8-001"
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5158,8 +5158,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064909Z-8e3039d8-001",
-    "evidence/20261130T064908Z-8e3039d8-001"
+    "evidence/20261130T093049Z-8e3039d8-001",
+    "evidence/20261130T093048Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5222,9 +5222,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5304,9 +5304,9 @@
    ],
    "evidence_refs": [
     "evidence/20261130T043542Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064736Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092916Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5381,9 +5381,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5467,8 +5467,8 @@
    "evidence_refs": [
     "evidence/20261130T043633Z-0a33bdaa-001-a",
     "evidence/20261130T043542Z-0a33bdaa-001-a",
-    "evidence/20261130T042418Z-8e3039d8-001",
-    "evidence/20261130T064736Z-8e3039d8-001"
+    "evidence/20261130T070537Z-8e3039d8-001",
+    "evidence/20261130T092916Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5674,9 +5674,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5843,7 +5843,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001"
+    "evidence/20261130T092604Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -5902,7 +5902,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001"
+    "evidence/20261130T092504Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6007,7 +6007,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064903Z-8e3039d8-001"
+    "evidence/20261130T093043Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6076,12 +6076,12 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T042426Z-8e3039d8-001",
-    "evidence/20261130T045740Z-8e3039d8-001",
-    "evidence/20261130T052144Z-8e3039d8-001",
-    "evidence/20261130T055420Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T070546Z-8e3039d8-001",
+    "evidence/20261130T073905Z-8e3039d8-001",
+    "evidence/20261130T080312Z-8e3039d8-001",
+    "evidence/20261130T083551Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -6144,8 +6144,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064325Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -6283,8 +6283,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064445Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6438,7 +6438,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064910Z-8e3039d8-001"
+    "evidence/20261130T093050Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6527,7 +6527,7 @@
    "evidence_refs": [
     "evidence/20261130T043811Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6618,7 +6618,7 @@
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T043828Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6815,7 +6815,7 @@
     "evidence/20261130T043029Z-0a33bdaa-001-a",
     "evidence/20261130T043034Z-0a33bdaa-001-a",
     "evidence/20261130T043039Z-0a33bdaa-001-a",
-    "evidence/20261130T064605Z-8e3039d8-001"
+    "evidence/20261130T092745Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -6900,7 +6900,7 @@
    "evidence_refs": [
     "evidence/20261130T043159Z-0a33bdaa-001-a",
     "evidence/20261130T043024Z-0a33bdaa-001-a",
-    "evidence/20261130T064605Z-8e3039d8-001",
+    "evidence/20261130T092745Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -6976,7 +6976,7 @@
    "evidence_refs": [
     "evidence/20261130T043345Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -7056,7 +7056,7 @@
     "evidence/20261130T043518Z-0a33bdaa-001-a",
     "evidence/20261130T043511Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -7289,7 +7289,7 @@
     "evidence/20261130T043351Z-0a33bdaa-001-a",
     "evidence/20261130T043413Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -7664,7 +7664,7 @@
     "evidence/20261130T043039Z-0a33bdaa-001-a",
     "evidence/20261130T043046Z-0a33bdaa-001-a",
     "evidence/20261130T043053Z-0a33bdaa-001-a",
-    "evidence/20261130T064605Z-8e3039d8-001",
+    "evidence/20261130T092745Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -8783,7 +8783,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064605Z-8e3039d8-001",
+    "evidence/20261130T092745Z-8e3039d8-001",
     "evidence/20261130T043114Z-0a33bdaa-001-a",
     "evidence/20261130T043046Z-0a33bdaa-001-a",
     "evidence/20261130T043053Z-0a33bdaa-001-a",
@@ -8862,7 +8862,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064605Z-8e3039d8-001",
+    "evidence/20261130T092745Z-8e3039d8-001",
     "evidence/20261130T043114Z-0a33bdaa-001-a",
     "evidence/20261130T043046Z-0a33bdaa-001-a",
     "evidence/20261130T043053Z-0a33bdaa-001-a",
@@ -9057,7 +9057,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -9606,7 +9606,7 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -9669,10 +9669,10 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001",
-    "evidence/20261130T064547Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001",
+    "evidence/20261130T092728Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -9729,8 +9729,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -9840,7 +9840,7 @@
     "evidence/20261130T043305Z-0a33bdaa-001-a",
     "evidence/20261130T043310Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "id": "WP-156",
@@ -9910,7 +9910,7 @@
     "evidence/20261130T043351Z-0a33bdaa-001-a",
     "evidence/20261130T043334Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "id": "WP-157",
@@ -10009,7 +10009,7 @@
     "evidence/20261130T043351Z-0a33bdaa-001-a",
     "evidence/20261130T043345Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -10156,7 +10156,7 @@
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T043811Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "test_ids": [
@@ -10243,7 +10243,7 @@
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T043811Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "test_ids": [
@@ -10355,7 +10355,7 @@
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T044116Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -10438,7 +10438,7 @@
     "evidence/20261130T043800Z-0a33bdaa-001-a",
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -10494,8 +10494,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null,
@@ -10553,8 +10553,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null,
@@ -10641,7 +10641,7 @@
    "evidence_refs": [
     "evidence/20261130T043843Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T042711Z-0a33bdaa-001-b"
    ],
    "blocker": null,
@@ -10726,7 +10726,7 @@
     "evidence/20261130T043044Z-0a33bdaa-001-b",
     "evidence/20261130T042741Z-0a33bdaa-001-b",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -10817,7 +10817,7 @@
     "evidence/20261130T043828Z-0a33bdaa-001-a",
     "evidence/20261130T043811Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T044101Z-0a33bdaa-001-a",
     "evidence/20261130T044116Z-0a33bdaa-001-a"
    ],
@@ -10851,7 +10851,7 @@
     "evidence/20261130T044108Z-0a33bdaa-001-a",
     "evidence/20261130T044101Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "commands": [
@@ -11040,7 +11040,7 @@
     "evidence/20261130T043828Z-0a33bdaa-001-a",
     "evidence/20261130T043815Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -11108,7 +11108,7 @@
     "evidence/20261130T044128Z-0a33bdaa-001-a",
     "evidence/20261130T044122Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "actions": [
@@ -11188,7 +11188,7 @@
    "evidence_refs": [
     "evidence/20261130T043843Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "depends_on": [
@@ -11258,7 +11258,7 @@
    "evidence_refs": [
     "evidence/20261130T044108Z-0a33bdaa-001-a",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "depends_on": [
@@ -11336,7 +11336,7 @@
     "evidence/20261130T044108Z-0a33bdaa-001-a",
     "evidence/20261130T042608Z-0a33bdaa-001-b",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "depends_on": [
@@ -11413,9 +11413,9 @@
     "evidence/20261130T043843Z-0a33bdaa-001-a",
     "evidence/20261130T044004Z-0a33bdaa-001-a",
     "evidence/20261130T044046Z-0a33bdaa-001-a",
-    "evidence/20261130T064920Z-8e3039d8-001",
+    "evidence/20261130T093059Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null,
    "depends_on": [
@@ -11609,9 +11609,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064605Z-8e3039d8-001",
+    "evidence/20261130T092745Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g",
-    "evidence/20261130T064445Z-8e3039d8-001"
+    "evidence/20261130T092625Z-8e3039d8-001"
    ],
    "blocker": null
   },
@@ -11735,9 +11735,9 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064425Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092604Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -11843,8 +11843,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -11901,8 +11901,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -11960,8 +11960,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -12015,8 +12015,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064325Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092504Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -12071,8 +12071,8 @@
     "done"
    ],
    "evidence_refs": [
-    "evidence/20261130T064736Z-8e3039d8-001",
-    "evidence/20261130T064445Z-8e3039d8-001",
+    "evidence/20261130T092916Z-8e3039d8-001",
+    "evidence/20261130T092625Z-8e3039d8-001",
     "evidence/20261130T052515Z-0a33bdaa-001-g"
    ],
    "blocker": null
@@ -12244,7 +12244,8 @@
     "2026-11-30 (the manager): the reviews before the tree, 2026-11-29 and 2026-11-30 (local, scratch; their files in wp194-audit/, wp194-red/, wp195-audit/, wp195-red/, final-audit/, final-red/, r3-audit/, r3-red/, r4-audit/, r4-red/, r5-audit/, r5-red/ with the reviews). Round 1: the red team said to enter after fixes (the auditor's lists file holds no verdict word); its two blocking findings: the gate skipped on a pull request's second push, and a hand-pushed evidence branch (a forged PASS, its jobs' conclusion failure) imported and a hand-made run directory passing --gate. The whole after round 2, both packages: the auditor: of the 33 rows of his table of the first reviews' findings 26 closed, 5 closed otherwise than asked (one, WP-195's B1, refused under --gate alone), 1 accepted risk, 1 unverifiable until a real run; and a defect already at HEAD: the mutation harness restored only kernel, user, tools, tests and .github after each mutant; the red team: one blocking finding (a cited run directory whose ci.sha is empty left its run's manifest check) and seven to fix. The review of round 3: the auditor: items G1 to G9 confirmed, no regression, M850-M869 each used and correct; G10 as built was a new lock for runs of a records-only head, the checkpoint printed HEAD while it wrote source_revision, and the cases left temporary directories in /tmp; the red team: blocking: a hand-made run directory nested inside another evidence directory passed --gate; to fix: a committed FAIL run of source_revision could be deleted in a later commit, and a done item's test_ids could be emptied and the item closed on an old jobs record. The review of round 4: the auditor: enter after corrections, none of them on soundness: the automation log's exception accepted a deletion or a rewrite, oracle texts, and the publish steps' remaining settings, for which he asks the owner's written acceptance or the fix (WP-89); the red team: the forged-evidence routes it listed refused, and, blocking (A, B) and to fix (C, E), a new class: the claims narrowed in the records after source_revision beside honest evidence (a failing test set N/A, a test record deleted, test lists shortened, WP-05's jobs record not bound to its bytes). The review of round 5, the last under the manager's stopping rule (one auditor pass on the round's difference and the red team's re-run of its earlier reproductions, no new hunting; 2026-11-30): the auditor: enter after corrections: M874 was killed by a KeyError and not by the rule's case (re-anchored by the manager on the refusal's line; then `FAILED (failures=1)` in test_strict_and_gate_refuse_another_done_item_naming_no_test on a scratch copy), one clause of TST-M0-001's oracle said every run of source_revision binds its test while the code binds the newest run of each test (corrected by the manager), and three limits were missing (limits (k), (l) and (m)); of M880-M889 he probed M880, M884, M887 and M889 (each fails an assertion of its named case) and read the other six; the shard caps' arithmetic confirmed from both registries; the red team, on the tree before those two corrections: of its 32 earlier findings 26 closed (refused with its text, its mutants killed, a spy count or statically), 5 not re-run (one, the gate-claim step, no longer exists; a real GitHub run, a runner or the owner's ruleset alone can show the other four) and 1 open: with the publish steps' own lines on git 2.43 and the token set, a clean filter named in .git/info/attributes ran twice and gpg.program once, each seeing the token: limit (d), put to the owner with the close",
     "2026-11-30 (the manager): local runs on the tree that holds both packages (scratch, not evidence). On the sparse work tree, the manager's runs with the default temporary directory (fix5/mgr3-*.log after the last correction; test_monitor_steps and test_pre_merge, fix5/mgr-*.log, before it; no log kept of sync-oracles --check or of the main-tree test_m0_records run): tests/test_validate_records.py `Ran 110 tests` `OK` (77 s; 76 cases in 20 s at b38c28ee60), tests/test_ci_workflows.py `Ran 95 tests` `OK` (84 at b38c28ee60), tests/test_mutants_harness.py `Ran 133 tests` `OK` (126), tests/test_evidence_provenance.py `Ran 81 tests` `OK` (51), tests/test_monitor_steps.py `Ran 70 tests` `OK`, tests/test_pre_merge.py `Ran 3 tests` `OK`, `sync-oracles --check` exit 0. Mutants, each applied alone on a scratch copy against its whole killer file: the manager's matrix after round 2, the 81 registered or re-anchored then (76 new; M571, M587, M594, M597, M622 re-anchored), each killed, not run again on the final tree (mx/matrix-A.md, -B.md, -C.md); the engineer's matrices of rounds 3, 4 and 5 (fix3/, fix4/, fix5/matrix.md: 28, 34 and 33 rows, the mutants new or re-anchored in each round, every row a failing killer). On the main tree with the real records, the patch applied and uncommitted: tests/test_m0_records.py `Ran 6 tests` `OK`; `validate-records` 0 errors, 1622 warnings, 844 stale verdicts; `--strict` 1588 errors of three kinds: a verdict's inputs changed, a verdict's inputs lack governing files, a test's oracle differs from the one its evidence ran with (7): the state that the runs of the commit holding this package are to clear; `--gate` 2496 errors of those kinds and of: a cited run not of source_revision (860), a run's head (2), source_revision behind HEAD, an uncommitted change; no error of the own-test rule, of the no-test rule, of the additions-only rule or of the claims rule",
     "2026-11-30 (the manager): what an operator must now do, in order (from the auditor's reading of the code): one commit C holds the code; verify.yml runs on C by itself and mutants.yml is dispatched on the branch while its head is C; both runs are imported at HEAD == C, the run whose host-test directories are older first; `validate-records --strict`, then the checkpoint, then `--gate`; one records commit; after it no file outside evidence/ and the record files changes until the next code commit, nothing under evidence/ is deleted or modified, and the records drop no test, no listed id and no verdict of a run of that commit. A close after that commit is a records commit with a new checkpoint, which keeps source_revision. Runs of a records-only head are bound only when every cited test has a run of that head (the checkpoint then writes it); cited runs of two heads are refused. A re-run of a whole run replaces its evidence branch by a forced push: a rule that forbids forced pushes on ci-evidence/* turns a re-run's publish red. The `gate` check is green only at such a records commit; main moves only to a head whose `gate` check is green (making it a required check is the manager's proposal; her approval says she sets the protection rules (DEC-019) on main and ci-evidence/* herself)",
-    "2026-11-30 (the manager): the first real runs, on commit 9ed0b88436 (a pull_request run: its directories are named after the merge commit fe66fcea) (the commit that holds this package's code, committed at 01:42Z and pushed), a defect they exposed, and a correction. The correction, to the activation line above: the build ended at 01:14Z with the manager's two corrections after the final audit, not at 01:00Z. The runs, by GitHub's API as the manager read it (none of them is imported: no evidence of them is in the tree): the gate workflow's first run, 46336531617, ended red in its gate step, exit 50, `validate-records: 2495 error(s), 1 warning(s), 0 stale verdict(s) [gate]` (the cited runs are of earlier commits: what the design gives at a code commit), its job taking about two and a half minutes of its 25; verify run 46336531539 succeeded in its sixteen jobs, the twelve shard steps taking 35.5 to 57.4 minutes against their cap of 75 (58.9 was estimated at local speed for the longest), and its job merge printed one ci-evidence-manifest notice. `import-ci-evidence --run 46336531539` at that commit was then refused at its last check, the ones before it having passed on the API's real answers (the workflow's path and bytes, the conclusion, one run attempt, the repository, the base an ancestor of the head, one annotation): `import refused: the branch's directories of run 46336531539 have manifest dbb8923610e839877f47e51af3a66c5f81115fa8ce373ec0e34cc7aae787ad89, the run's job 'merge' (id 141598393135) annotated 85f96fbb4c0d894ba8a5cef7f462730ee32bccc1a3c473abd27f15817460023c`; nothing was imported. The cause: .gitattributes' line `* text=auto eol=lf` makes the publish step's `git add -f evidence/` store a text file's CR LF line ends as LF, while the annotation is computed over the files as the runner wrote them. Shown locally (scratch, not evidence): in a scratch repository with that file on git 2.43 a serial log of 67 bytes is stored as 64; a serial log written by a local run of the M1 guest suite (`preflight --suite M1`) holds 3 CR LF line ends among its 33 line feeds; that run's three directories, added and checked out as the publish step and the import do it, give another manifest than before the add under the committed .gitattributes and the same manifest with the line added below (step3/chain.log); and on the run's branch the text logs of its 198 new directories hold no CR (serial.log in 171 directories, numbered serial logs 37, stdout.log 198, host-check.log 171, 54 of them non-empty, console logs 3). So no log on this run's branch holds a CR, nor does any .log committed under evidence/ (`git ls-files --eol`), and `* text=auto eol=lf` dates from 226ef2b28a (2026-10-23) (a defect older than this package, exposed by its manifest rule), and the evidence of run 46336531539 cannot be imported: the files as written are in the run's artifacts alone, which this session's network does not reach. The fix, test first: tests/test_ci_workflows.py's test_git_stores_a_run_directorys_bytes_as_the_run_wrote_them (`FAILED (failures=4)` before the change, `OK` after: the manager's logs step3/red-bytes.log and step3/green-bytes.log), then the line `evidence/** -text` in .gitattributes, after the `*` line; .gitattributes joins TST-M0-003's inputs and its oracle holds the clause. No mutant: .gitattributes lies outside the trees the mutation harness restores; without the line an import is refused as this one was (a denial). Limits: run directories committed before this line keep the converted line ends; the line holds for what git adds under evidence/ and for no other path the publish steps add. The runs are to be repeated on the commit that holds this line"
+    "2026-11-30 (the manager): the first real runs, on commit 9ed0b88436 (a pull_request run: its directories are named after the merge commit fe66fcea) (the commit that holds this package's code, committed at 01:42Z and pushed), a defect they exposed, and a correction. The correction, to the activation line above: the build ended at 01:14Z with the manager's two corrections after the final audit, not at 01:00Z. The runs, by GitHub's API as the manager read it (none of them is imported: no evidence of them is in the tree): the gate workflow's first run, 46336531617, ended red in its gate step, exit 50, `validate-records: 2495 error(s), 1 warning(s), 0 stale verdict(s) [gate]` (the cited runs are of earlier commits: what the design gives at a code commit), its job taking about two and a half minutes of its 25; verify run 46336531539 succeeded in its sixteen jobs, the twelve shard steps taking 35.5 to 57.4 minutes against their cap of 75 (58.9 was estimated at local speed for the longest), and its job merge printed one ci-evidence-manifest notice. `import-ci-evidence --run 46336531539` at that commit was then refused at its last check, the ones before it having passed on the API's real answers (the workflow's path and bytes, the conclusion, one run attempt, the repository, the base an ancestor of the head, one annotation): `import refused: the branch's directories of run 46336531539 have manifest dbb8923610e839877f47e51af3a66c5f81115fa8ce373ec0e34cc7aae787ad89, the run's job 'merge' (id 141598393135) annotated 85f96fbb4c0d894ba8a5cef7f462730ee32bccc1a3c473abd27f15817460023c`; nothing was imported. The cause: .gitattributes' line `* text=auto eol=lf` makes the publish step's `git add -f evidence/` store a text file's CR LF line ends as LF, while the annotation is computed over the files as the runner wrote them. Shown locally (scratch, not evidence): in a scratch repository with that file on git 2.43 a serial log of 67 bytes is stored as 64; a serial log written by a local run of the M1 guest suite (`preflight --suite M1`) holds 3 CR LF line ends among its 33 line feeds; that run's three directories, added and checked out as the publish step and the import do it, give another manifest than before the add under the committed .gitattributes and the same manifest with the line added below (step3/chain.log); and on the run's branch the text logs of its 198 new directories hold no CR (serial.log in 171 directories, numbered serial logs 37, stdout.log 198, host-check.log 171, 54 of them non-empty, console logs 3). So no log on this run's branch holds a CR, nor does any .log committed under evidence/ (`git ls-files --eol`), and `* text=auto eol=lf` dates from 226ef2b28a (2026-10-23) (a defect older than this package, exposed by its manifest rule), and the evidence of run 46336531539 cannot be imported: the files as written are in the run's artifacts alone, which this session's network does not reach. The fix, test first: tests/test_ci_workflows.py's test_git_stores_a_run_directorys_bytes_as_the_run_wrote_them (`FAILED (failures=4)` before the change, `OK` after: the manager's logs step3/red-bytes.log and step3/green-bytes.log), then the line `evidence/** -text` in .gitattributes, after the `*` line; .gitattributes joins TST-M0-003's inputs and its oracle holds the clause. No mutant: .gitattributes lies outside the trees the mutation harness restores; without the line an import is refused as this one was (a denial). Limits: run directories committed before this line keep the converted line ends; the line holds for what git adds under evidence/ and for no other path the publish steps add. The runs are to be repeated on the commit that holds this line",
+    "2026-11-30 (the manager): the runs of commit 8e3039d817 (this package's code with the two fixes of this date), their import, a third defect and how it was handled. By GitHub's API as the manager read it and by the import's own output. (1) Verify run 46352711673 succeeded in its sixteen jobs (the twelve shard steps 36.3 to 58.2 minutes against their cap of 75) and was imported at that commit, `imported 198 run(s) from CI run 46352711673`, each PASS: the first import accepted under the manifest rule (its job merge annotated 8c261d1db59cdde45929f86ae5534b97fbb257a40529b101db72e60b99468f2f). (2) The mutants run 46352697478 (stages M2 M3 M4 M5) succeeded and was imported, `imported 29 run(s) from CI run mutants-46352697478`, each PASS (annotated 2bd662356983873a2506eb8796b26321c6720d5b9ff5a03fd53bba51a0151f0d). (3) After both, `validate-records --strict` gave 0 errors and 0 stale verdicts, the checkpoint named 8e3039d817, and `validate-records --gate` gave 4 errors, for two tests: `ERROR tests/TST-M1-BUILD: cites evidence/20261130T042335Z-8e3039d8-001 but a newer run evidence/20261130T042511Z-0a33bdaa-001-a (verdict PASS) exists`, the same for TST-M1-BOOT (20261130T042418Z-8e3039d8-001 against 20261130T042546Z-0a33bdaa-001-a), and for each the claims rule's line naming the newer run. The cause: replace_evidence_ref sets a test's evidence to the run it has just imported, also when that run is older than the one cited; the two runs of one commit interleaved (the mutants workflow's baseline step wrote the two M1 tests at 04:23Z and 04:24Z, verify's job a wrote them at 04:25Z, the mutants workflow's host suites came last, from 06:43Z), so neither order of importing those two runs satisfies the gate's newest-run rule (WP-185 (e)); --strict does not hold that rule, and a re-import re-points nothing (directories already under evidence/ are skipped), while removing part of a run fails the gate's manifest rule. No reference was edited by hand. (4) The records were committed at that state (16da3959e7), and the gate workflow's run 46371733676 on it ended red on those four errors alone, `validate-records: 4 error(s), 1 warning(s), 0 stale verdict(s) [gate]` (2495 errors at each of the three code commits before it): on GitHub's own checkout the job printed those four errors and no other (none from the manifests read through the API, the bound heads or the additions-only rule). (5) A second mutants run of the same commit, 46370699901, dispatched at 07:02Z after verify's run had ended (its directories are newer than verify's), succeeded and was imported at 16da3959e7, `imported 29 run(s) from CI run mutants-46370699901`, each PASS (annotated 3ff74da30806c8673765a1f95a537b2391f922f26bfc7fd730176cd7b8645dd7); then `validate-records --strict` gave `0 error(s), 1 warning(s), 0 stale verdict(s)`, the checkpoint kept 8e3039d817 (`rev=8e3039d8 (HEAD 16da3959)`), and `validate-records --gate`, run by the manager on that tree, gave `0 error(s), 1 warning(s), 0 stale verdict(s) [gate]` (the warning: source_revision is not HEAD, as the design keeps it). The gate workflow's run on the commit that holds this line is not in this line. (6) Of this record's limits, these runs show: for (h), the gate job took about three minutes of its 25 (3.0 and 3.1, runs 46352711710 and 46371733676), its fetch by sha without blobs succeeding, and the longest shard step took 58.2 minutes of its 75; the import accepted a verify run and two mutants runs under the manifest rule; the gate workflow (46371733676) raised no manifest error on the first two. Still not shown: a partly re-run run (limit (b)). (7) A new limit: the import can move a test's citation to an older run (above); until it is changed, an operator dispatches mutants.yml after verify's job a has written its M1 runs (about five minutes after the push) and imports verify first. The first mutants run's 29 directories stay in the tree as uncited runs of the same commit. The change of the import, and its row in docs/LATER.md, which can only come with a code commit, are put to the owner. (8) The work of this date on the two fixes and the three imports is again beyond the budget line's 90 minutes and 120 tool calls: put to the owner with the close"
    ],
    "acceptance": "the owner's controls 1 and 2 and the two holes of the machinery's examination, shown on CI by host tests and by the M6 gate. The behaviours, one clause each with the case that shows it, are the clauses of this package in the oracles of TST-M0-007, TST-M0-001, TST-M0-003 and TST-M0-005 as docs/tests.json holds them (synced from tools/project.py; the manager does not repeat them here). The cases this package adds, by name, read from the test files by the manager's script: TST-M0-001 (tests/test_validate_records.py, 111 cases in the file): test_a_hand_rewritten_governing_digest_is_refused_by_the_runs_manifest, test_strict_refuses_a_done_item_naming_no_test_on_a_run_directory, test_gate_refuses_a_bound_run_of_another_head_than_source_revision, test_gate_reads_the_head_sha_of_pull_request_and_mutants_runs, test_gate_refuses_each_path_outside_what_an_import_and_a_checkpoint_write, test_gate_passes_import_checkpoint_records_commit_and_breaks_on_one_more_code_line, test_strict_refuses_a_close_on_a_file_a_bare_directory_a_fail_or_a_foreign_run, test_gate_binds_the_cited_runs_content_to_its_runs_manifest, test_gate_refuses_a_cited_run_directory_without_a_readable_ci_identity, test_the_manifest_refuses_a_symbolic_link_and_leaves_out_the_top_level_import_json_alone, test_the_real_import_and_checkpoint_pass_the_gate_and_one_code_line_breaks_it, test_the_runs_of_a_records_only_head_are_bound_by_a_checkpoint_that_writes_it, test_gate_refuses_a_commit_after_source_revision_deleting_or_modifying_evidence, test_gate_refuses_a_claim_narrowed_after_the_evidence, test_the_honest_sequence_with_two_runs_of_c_passes_the_gate_at_both_records_commits, test_gate_holds_a_hardware_record_to_the_rules_of_a_claim, test_gate_refuses_a_cited_run_directory_nested_in_another, test_the_items_closed_naming_no_test_are_wp05_frozen_by_id, test_no_test_done_binds_wp05_to_its_one_record_and_its_bytes, test_strict_and_gate_refuse_another_done_item_naming_no_test, test_a_checkpoint_on_a_records_only_descendant_keeps_source_revision, test_gate_binds_a_run_cited_only_one_way, test_the_own_test_exemption_is_the_18_items_frozen_by_id, test_strict_refuses_a_done_item_on_a_run_of_a_test_that_is_not_its_own; TST-M0-007 (tests/test_evidence_provenance.py, 81 cases in the file): test_a_run_of_another_workflow_file_named_verify_is_refused, test_a_path_differing_in_case_prefix_or_a_trailing_space_is_refused, test_the_display_name_decides_nothing_the_path_does, test_a_mutants_import_needs_the_mutants_workflow_file, test_a_mutants_run_of_the_mutants_workflow_file_is_imported, test_the_workflow_file_absent_at_HEAD_is_refused, test_the_workflow_file_differing_by_one_byte_at_the_runs_head_is_refused, test_a_run_of_the_edited_workflow_file_is_imported_once_HEAD_holds_the_same_bytes, test_a_conclusion_other_than_success_or_a_run_in_progress_is_refused, test_a_job_of_an_earlier_attempt_is_refused_naming_the_job_and_both_attempts, test_a_forged_branch_is_refused_by_the_runs_manifest, test_a_branch_directory_holding_a_symbolic_link_is_refused_at_import, test_the_manifest_annotation_must_be_one_and_64_hex, test_the_annotations_are_read_page_by_page_and_a_failing_call_blocks, test_a_run_without_its_publishing_job_is_refused, test_the_honest_run_imports_with_its_manifest_and_the_calls_are_the_apis, test_a_run_of_another_repository_is_refused, test_this_repositorys_name_comes_from_GH_REPO_or_the_origin_url, test_a_pull_request_run_needs_its_base_an_ancestor_of_its_head, test_the_jobs_second_page_is_read, test_an_attempt_that_is_no_positive_integer_is_refused, test_a_job_naming_no_attempt_is_refused, test_the_jobs_are_read_with_filter_latest_page_by_page, test_a_failing_jobs_call_or_one_without_json_blocks_the_import, test_a_run_listing_no_job_is_refused; TST-M0-003 (tests/test_ci_workflows.py, 96 cases in the file): test_triggers_permissions_and_the_one_job, test_the_steps_check_out_the_head_fetch_by_sha_and_run_the_gate, test_the_merge_job_holds_no_gate_step, test_the_merge_job_prints_the_manifest_of_what_it_publishes, test_the_mutants_publish_step_prints_the_manifest_of_what_it_publishes, test_the_gate_workflows_job_holds_its_caps_with_the_margin, test_the_mutants_publish_step_is_hardened_as_verifys, test_the_annotation_has_its_own_step_just_before_the_publish_step_and_the_token_is_the_publish_steps_alone, test_both_publish_steps_comments_name_the_three_settings_that_still_reach_the_token, test_verify_and_gate_do_not_use_the_option, test_git_stores_a_run_directorys_bytes_as_the_run_wrote_them (added on 2026-11-30 after the first real import; the action line of that date); TST-M0-005 (tests/test_mutants_harness.py, 133 cases in the file): test_every_registered_mutants_file_lies_under_a_restored_tree, test_the_wp194_gate_hardening_mutants_are_registered, test_the_wp194_round3_mutants_are_registered, test_the_wp194_round4_mutants_are_registered, test_the_wp194_round5_mutants_are_registered. TST-M0-002's oracle says fourteen roles, as tests/test_m0_records.py checks. The mutants: M740-M762, M790-M804, M806-M821, M838-M842, M850-M867, M870-M874, M880-M889 (92; 77 SECURITY; not SECURITY: M743, M747-M748, M790-M791, M795-M796, M800, M812-M813, M842, M853-M855, M873; killed by TST-M0-001: M749-M762, M798, M801-M804, M814-M815, M818-M821, M850-M852, M854-M855, M860-M862, M864-M867, M870-M874, M880-M889; killed by TST-M0-003: M790-M796, M838-M842, M856-M859; killed by TST-M0-005: M853; killed by TST-M0-007: M740-M748, M797, M799-M800, M806-M813, M816-M817, M863), each registered with its anchor once in its file and pinned by the harness cases named above, killed by the M6 gate (TST-M6-MUTANTS). Limits (stated, not shown): (a) the import and the gate trust GitHub's API as `gh` returns it and the commits the importer's clone holds; a `gh` replaced on the operator's PATH is outside what the code can refuse. (b) Whether the jobs GitHub lists with filter=latest for a partly re-run run carry the earlier attempt's number is not verified by a real re-run. (c) The gate workflow is the pull request's own file and is no governing input: a pull request can change it; a required check matched by name is satisfied by any job named `gate`; merging to main is the owner's fast-forward (CLAUDE.md). (d) The job that publishes the mutation evidence is the job that ran the code under test: the publish step's protections narrow what that code can do with the token and do not remove it; three local git settings still reach it with the steps' calls on git 2.43 by the red team's runs (a clean filter with .git/info/attributes at `add`, gpg.program with commit.gpgsign at `commit`, an ext:: remote url at `push`), and variables written to GITHUB_ENV or GITHUB_PATH stay open; a publishing job that runs no candidate code is WP-89. (e) Code under test that prints a workflow command into the publishing job's log can add a second manifest annotation (the import is then refused: a denial) or stop command processing before the real one. (f) Evidence imported before this package carries no manifest annotation: such runs cannot be imported again, and the gate holds only when the cited runs are of source_revision. (g) Under --gate the record files may change after source_revision as whole files, not only the fields the import and the checkpoint write. (h) How GitHub shows the gate's check, the fetch by sha with --filter=blob:none on the runner's checkout, the gate job's duration against its 25 minutes and the shards' duration against their 75 (58.9 minutes estimated for the longest at local speed) are shown only by real runs. (i) The eighteen exempt items keep citing runs of tests outside their own. (j) The rule that the claims may not shrink, the rule that the automation log is only appended to and the hardware records held as claims run under --gate alone. (k) The baseline of that rule is the record files of source_revision: a narrowing committed inside the code commit itself is not held. (l) The newest run of source_revision of each test binds it: an older FAIL run of that commit beside a newer PASS run of the same test passes (a re-run). (m) A stage's exit conditions are held by the TST and REQ ids they name; their other text, and the entry conditions, may change. (n) The working-tree half of the append-only rule has no mutant (M887 leaves it refused). (o) A merge commit after source_revision is read against each of its parents and the gate fails closed on it: a path under evidence/ that differs from either parent otherwise than by an addition is refused",
    "test_ids": [
@@ -12306,7 +12307,8 @@
     "2026-11-30 (the manager): created and activated on the owner's approval quoted in the inputs; its dependency WP-186 is done. It shares its files, its commit and its CI runs with WP-194 (one work tree, one patch): the two cannot be shown apart. Deviations of the manager's, stated: the record is created and the activation recorded after the build; the budget line was exceeded: by the manager's count of the tool calls in the engineers' transcripts the lab engineer used 57 calls in round 1 and 51 in round 2 (18:34Z to 20:54Z; round 2 also held two items recorded under WP-194), and rounds 3, 4 and 5 were the 126, 24 and 24 calls shared with WP-194. Both are put to the owner with the close. The options and the manager's decisions: (1) which files govern: the two workflow files and tools/project.py alone; those and the readers the judge runs to judge a case, tools/screen.py, tools/transcript.py, tools/fat32.py, tools/schemas_gen.py and tools/text_check.py, in one tuple GOVERNING_INPUTS added where every verdict is written (taken; a case derives the readers from the tool's source and the targets' host checks); out, each with its reason: docs/schemas (applied live at every validation), tools/pre-merge.sh (judges no verdict), .github/workflows/gate.yml (writes no verdict). (2) a verdict whose inputs lack a governing file: an error under --gate alone (built in round 1); an error under --strict too, the four older mutation gates excepted as their staleness is, and under --gate for every test, a warning in plain validation (taken, on the auditor's count that verify re-runs every evidenced test but those four). (3) the mutants workflow's last check: left strict (refused: a lock with WP-194's binding, in the inputs); a new option `--this-run` used by that step alone, under which staleness is an error only for the verdicts of the checkout's own run and every other strict error stays (taken; refused together with --gate). (4) what a guest case reads: listed by hand; globs over the target's directory and the user crates' manifests with a case deriving from each target.json that every tree path a case names is among its target's inputs (taken)",
     "2026-11-30 (the manager): built on 2026-11-29, test first, in the same sparse worktree as WP-194 (local runs, scratch, not evidence) by the lab engineer in two rounds and by the assurance engineer of rounds 3 to 5 for round 3's items G6 and G8. By the engineers' logs (wp195/, fix3/): round 1 red-provenance.log `FAILED (errors=2)`, red-validate.log `FAILED (errors=6)`, red-validate-gate-only.log `FAILED (failures=7)`, then its five final logs `OK`; round 2 red2-validate.log `FAILED (failures=10, errors=3)`, red2-provenance.log `FAILED (failures=3, errors=1)`, red2-ci.log `FAILED (failures=1)`, red2-ci-publish.log `FAILED (failures=1)`. The lab engineer reported his second round unfinished, tests/test_monitor_steps.py red (`FAILED (failures=12, errors=2)`): the cause, found by the manager, was the manager's own instruction to use a temporary directory under the scratchpad, whose path is too long for the test's sockets (`OSError: AF_UNIX path too long`); with the default directory the manager's run of the same tree gave `Ran 70 tests` `OK`. His mutant matrix stopped after M771; the manager ran the matrix of both packages (the local-runs line of WP-194)",
     "2026-11-30 (the manager): the reviews before the tree, 2026-11-29 (local, scratch): of round 1, an independent auditor (enter after corrections: tools/text_check.py is a reader in no list; three text host tests build with cargo and their verdicts lacked the lock; the reason given for a gate-only rule refuted; by his report in the session: his lists file holds the first two and no verdict word) and the red team (enter after fixes; blocking: a verdict whose governing digests are rewritten by hand to the current files' passes the staleness check; no case held a verdict lacking every governing file, the state of every committed verdict). The first is refused under --gate by WP-194's manifest (the case test_a_hand_rewritten_governing_digest_is_refused_by_the_runs_manifest) and under --gate alone; the second has its case and mutants. The final audit and the final red team of both packages and the reviews of rounds 3 to 5 are in WP-194's review line",
-    "2026-11-30 (the manager): the first real run of `validate-records --this-run`, a defect it exposed, and the fix. By GitHub's API and the job's log as the manager read them (the run is not imported): the mutants run 46336517456 on commit 9ed0b88436 (dispatched with the stages M2 M3 M4 M5) ended in failure: its four gate steps succeeded (29.9, 22.0, 29.0 and 44.2 minutes), its host suites succeeded, its step `validate-records --this-run` failed with exit 50 on one error, `ERROR tests/TST-M6-MUTANTS: oracle differs from the one its evidence ran with (evidence/20261129T132757Z-d5660332-001-g); re-run the test`, under `validate-records: 1 error(s), 1311 warning(s), 681 stale verdict(s) [strict]`, and the steps after it, the manifest annotation and the publish step among them, succeeded. The cause: the option made two staleness kinds (a verdict's inputs changed; a verdict lacks governing files) warnings for evidence that is not this run's own and left the third as an error for every verdict: an oracle changed since the verdict. This run does not run the M6 gate, whose committed verdict (evidence/20261129T132757Z-d5660332-001-g) is of an older oracle: the record has since gained WP-189's rounds 6 to 8 clause and the gate's reset clause (WP-194's and this package's mutants); so the workflow could not succeed on a commit that changes an oracle of a test it does not run, the lock item T7 was written to remove. The fix, test first (local, scratch): tests/test_validate_records.py's test_this_run_judges_a_changed_oracle_of_its_own_evidence_alone (`FAILED (failures=1)` before, on the real run's error line, with the fixture's evidence ref; then the five cases of the option `OK`: the manager's logs step3/red-oracle.log and step3/green-oracle.log), then tools/project.py's oracle_is_error: under --this-run the line is a warning unless the evidence is this run's own (the rule of the two other kinds: no import.json, and the ci fields naming this run's id, attempt and commit), and an error when the run directory cannot be read; under --strict and --gate it is the error it was. Mutant M890 (SECURITY: the option passing a verdict this run wrote under another oracle), killed on a scratch copy by that case (`FAILED (failures=1)`, the copy's baseline `OK`: step3/m890-matrix.md). Reviewed by the auditor before the commit. The mutants run 46347360057 on commit 21c46bfc11 was cancelled by the manager: it carried the same defect. Limits: the option's success on a real run, and the import of a mutants run under the manifest rule, are not shown yet: no mutants run has succeeded since this package"
+    "2026-11-30 (the manager): the first real run of `validate-records --this-run`, a defect it exposed, and the fix. By GitHub's API and the job's log as the manager read them (the run is not imported): the mutants run 46336517456 on commit 9ed0b88436 (dispatched with the stages M2 M3 M4 M5) ended in failure: its four gate steps succeeded (29.9, 22.0, 29.0 and 44.2 minutes), its host suites succeeded, its step `validate-records --this-run` failed with exit 50 on one error, `ERROR tests/TST-M6-MUTANTS: oracle differs from the one its evidence ran with (evidence/20261129T132757Z-d5660332-001-g); re-run the test`, under `validate-records: 1 error(s), 1311 warning(s), 681 stale verdict(s) [strict]`, and the steps after it, the manifest annotation and the publish step among them, succeeded. The cause: the option made two staleness kinds (a verdict's inputs changed; a verdict lacks governing files) warnings for evidence that is not this run's own and left the third as an error for every verdict: an oracle changed since the verdict. This run does not run the M6 gate, whose committed verdict (evidence/20261129T132757Z-d5660332-001-g) is of an older oracle: the record has since gained WP-189's rounds 6 to 8 clause and the gate's reset clause (WP-194's and this package's mutants); so the workflow could not succeed on a commit that changes an oracle of a test it does not run, the lock item T7 was written to remove. The fix, test first (local, scratch): tests/test_validate_records.py's test_this_run_judges_a_changed_oracle_of_its_own_evidence_alone (`FAILED (failures=1)` before, on the real run's error line, with the fixture's evidence ref; then the five cases of the option `OK`: the manager's logs step3/red-oracle.log and step3/green-oracle.log), then tools/project.py's oracle_is_error: under --this-run the line is a warning unless the evidence is this run's own (the rule of the two other kinds: no import.json, and the ci fields naming this run's id, attempt and commit), and an error when the run directory cannot be read; under --strict and --gate it is the error it was. Mutant M890 (SECURITY: the option passing a verdict this run wrote under another oracle), killed on a scratch copy by that case (`FAILED (failures=1)`, the copy's baseline `OK`: step3/m890-matrix.md). Reviewed by the auditor before the commit. The mutants run 46347360057 on commit 21c46bfc11 was cancelled by the manager: it carried the same defect. Limits: the option's success on a real run, and the import of a mutants run under the manifest rule, are not shown yet: no mutants run has succeeded since this package",
+    "2026-11-30 (the manager): `validate-records --this-run` on real runs, after the fix of this date. By the jobs' logs as the manager read them: the mutants runs 46352697478 and 46370699901 of commit 8e3039d817 each ended in success, the step printing `validate-records: 0 error(s), 1312 warning(s), 681 stale verdict(s) [strict]`; both were imported under the manifest rule (WP-194's line of this date). So the two things the line above called not shown are shown by these runs: the option's success on a real run, and the import of a mutants run. After the imports `validate-records --strict` reports 0 stale verdicts and `validate-records --gate`, run by the manager, 0 errors (WP-194's line): no verdict a record cites lacks a governing file. The budget deviation is put to the owner with WP-194's"
    ],
    "acceptance": "the owner's control 3 and the machinery's hole 3, shown on CI by host tests and by the M6 gate. The behaviours, one clause each with the case that shows it, are the clauses of this package in the oracles of TST-M0-007, TST-M0-001, TST-M0-003 and TST-M0-005 as docs/tests.json holds them. The cases this package adds, by name, read from the test files by the manager's script: TST-M0-001 (tests/test_validate_records.py, 111 cases in the file): test_the_governing_list_names_the_workflows_the_judge_and_its_readers, test_a_byte_changed_in_a_governing_file_stales_the_verdict_in_each_mode, test_a_verdict_that_lacks_a_governing_file_is_refused_under_strict_and_gate, test_a_verdict_naming_no_governing_file_is_refused_under_strict_and_gate, test_this_run_judges_staleness_of_its_own_evidence_alone, test_this_run_takes_as_its_own_no_imported_directory_and_no_other_attempt, test_this_run_keeps_every_other_strict_error, test_this_run_is_refused_with_the_gate, test_an_older_gate_lacking_a_governing_file_warns_under_strict_and_fails_the_gate, test_a_legacy_run_is_asked_for_the_governing_files_only_by_the_gate, test_this_run_judges_a_changed_oracle_of_its_own_evidence_alone (added on 2026-11-30 after the option's first real run; the action line of that date); TST-M0-007 (tests/test_evidence_provenance.py, 81 cases in the file): test_every_kind_of_verdict_names_the_governing_files_with_their_digests, test_the_cargo_targets_and_the_marked_host_tests_rest_on_the_lock, test_a_host_test_whose_file_runs_cargo_is_marked_as_resting_on_a_build, test_the_readers_the_judge_runs_are_governing, test_what_a_guest_case_names_is_among_its_targets_inputs; TST-M0-003 (tests/test_ci_workflows.py, 96 cases in the file): test_mutants_yml_ends_with_the_this_run_check; TST-M0-005 (tests/test_mutants_harness.py, 133 cases in the file): test_the_wp195_governing_inputs_mutants_are_registered, test_the_wp195_round2_mutants_are_registered. The mutants: M770-M778, M830-M837, M868-M869, M890 (20; 12 SECURITY; not SECURITY: M775-M778, M834-M835, M868-M869; killed by TST-M0-001: M771-M775, M830-M832, M836-M837, M868-M869, M890; killed by TST-M0-007: M770, M776-M778, M833-M835), each registered with its anchor once in its file and pinned by the harness cases named above (M868 and M869 by WP-194's test_the_wp194_round3_mutants_are_registered, M890 by its test_the_wp194_round5_mutants_are_registered), killed by the M6 gate (TST-M6-MUTANTS). Limits (stated, not shown): (a) the staleness check reads the files a verdict lists: a file added later under one of its target's globs stales nothing; under --gate the binding to source_revision of WP-194 refuses the tree that holds it (docs/LATER.md). (b) After this package a change of one byte of a governing file stales every verdict: verify's run refreshes those of the tests it runs, and the four older mutation gates are refreshed only by the mutants workflow with stages M2 M3 M4 M5 (2 h 13 min on run 46281857012 by the manager's reading on GitHub; not imported). (c) Every verdict imported before this package lacks the governing files: --strict is red on them, the four older gates excepted, until the runs of the commit that holds this package are imported. (d) Under --strict between two gates a verdict rewritten by hand in a records commit is not refused; --gate refuses it. (e) `--this-run` lets a mutants run succeed beside stale verdicts, and verdicts of a changed oracle, of tests it did not run; the import copies that run's directories alone and --strict and --gate judge the others afterwards. (f) What the deriving cases cannot see: a reader started by a path built at run time; a file a guest case reads through a program rather than names in its target.json",
    "test_ids": [
