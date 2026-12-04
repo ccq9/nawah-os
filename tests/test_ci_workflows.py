@@ -241,8 +241,9 @@ class Workflows(unittest.TestCase):
         doc = load("verify.yml")
         on = doc["on"]
         self.assertEqual(on["push"]["branches"], ["main"])
-        self.assertIn("pull_request", on)
-        self.assertIn("workflow_dispatch", on)
+        # WP-198 (SF-3): the trigger set exactly; a new event is a decision of the publish step's
+        # allow-list (push and workflow_dispatch, the import's events) and of this case.
+        self.assertEqual(set(on), {"push", "pull_request", "workflow_dispatch"})
         self.assertTrue(all("timeout-minutes" in j for j in doc["jobs"].values()))
         group = doc.get("concurrency", {})
         self.assertIn("${{ github.ref }}", str(group.get("group", "")),
@@ -1325,6 +1326,26 @@ class MergeJob(unittest.TestCase):
         self.assertIn("steps.adopt.outcome == 'success'", str(pub.get("if", "")))
         self.assertRegex(str(pub.get("if", "")), r"^\$\{\{.*\}\}$")
         assert_publish_hardened(self, pub)
+
+    def test_a_pull_request_run_publishes_no_evidence_branch(self):
+        # WP-198 (the threat review): a pull_request run of verify.yml pushes no ci-evidence branch
+        # (the import refuses such a run anyway): an allow-list of the import's events, push and
+        # workflow_dispatch (SF-3). The condition is on the publish step alone: the merge job, the
+        # adoption, the strict check, the manifest's annotation and the artifacts run for every
+        # event as before; github.event_name occurs nowhere else in verify.yml (B2).
+        doc = load("verify.yml")
+        self.assertIn("pull_request", doc.get("on", doc.get(True)), "verify.yml has a pull_request trigger: the case is not vacuous")
+        merge = self.merge(); steps = merge["steps"]
+        pub = next(s for s in steps if str(s.get("name", "")).startswith("Publish evidence"))
+        cond = str(pub.get("if", ""))
+        self.assertEqual(cond, "${{ !cancelled() && steps.adopt.outcome == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}")
+        self.assertNotIn("event_name", str(merge.get("if", "")), "the merge job's own condition")
+        for s in steps:
+            if s is not pub:
+                self.assertNotIn("event_name", str(s.get("if", "")), s.get("name"))
+        text = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
+        self.assertEqual(text.count("github.event_name"), cond.count("github.event_name"),
+                         "github.event_name occurs in verify.yml outside the publish step's condition")
 
     def test_the_token_reads_and_only_the_publishing_job_writes(self):
         doc = load("verify.yml")

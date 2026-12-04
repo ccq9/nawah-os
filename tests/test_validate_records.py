@@ -1435,6 +1435,23 @@ class ValidateRecords(unittest.TestCase):
                                 "run_attempt": attempt, "repository": {"full_name": REPO_NAME}, "head_repository": {"full_name": REPO_NAME},
                                 "pull_requests": [], **over})
 
+    # WP-198 (the auditor): the gate's control for the event rule. A cited run of source_revision
+    # that GitHub's API answers as workflow_dispatch passes the gate; the same run answered as
+    # pull_request is refused by the event rule's line. A control: it adds no code and passes at
+    # once; under M897 (the gate's event rule removed) its pull_request half fails.
+    def test_gate_takes_a_dispatched_run_and_refuses_the_same_run_as_pull_request(self):
+        self.addCleanup(api_reset)
+        with self.subTest("workflow_dispatch: 0 errors"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(); self.run_5151(event="workflow_dispatch")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("the same run as pull_request: refused by the event rule"):
+            self.state_repo(closed=True); api_reset(); self.add_run_5151(); self.run_5151(event="pull_request")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn("ERROR run/5151: run 5151 is a pull_request run: push and workflow_dispatch runs alone are taken "
+                          "(their workflow file is the one at the run's head)", errors, out)
+
     def test_gate_refuses_a_cited_run_the_import_refuses(self):
         self.addCleanup(api_reset)
         w = "ERROR run/5151: "
@@ -2020,6 +2037,65 @@ class ValidateRecords(unittest.TestCase):
             self.assertEqual(rc, 50, out)
             self.assertIn(f"ERROR project-state: an uncommitted change modifies evidence/{B}/stdout.log: after source_revision a commit only adds under evidence/ "
                           f"(but {project.AUTOMATION_LOG})", errors, out)
+
+    # WP-198 (the red team's SHOULD FIX-1): the append-only rule of the automation log fails closed
+    # when git cannot read a parent's copy (or HEAD's, for the working tree) that the commit's tree
+    # holds: the parent's blob object is removed from the scratch repository's object store, so the
+    # real reader (git show) fails while git ls-tree still lists the entry. A copy a parent's tree
+    # does not hold is no error: a merge appending to the log, one parent not holding it, passes (a
+    # first commit of the log is status A and never reaches git_blob_held).
+    def test_append_only_fails_closed_when_a_parent_blob_cannot_be_read(self):
+        log = project.AUTOMATION_LOG
+
+        def drop_blob(rev):
+            sha = git_in_tmp("rev-parse", f"{rev}:{log}")
+            obj = TMP / ".git" / "objects" / sha[:2] / sha[2:]
+            self.assertTrue(obj.is_file(), f"the fixture expects a loose object for {rev}:{log}")
+            obj.unlink()
+
+        def two_commits(second):
+            self.state_repo(closed=True)
+            (TMP / log).parent.mkdir(parents=True, exist_ok=True)
+            (TMP / log).write_text('{"wp198": 1}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "log")
+            (TMP / log).write_text(second); git_in_tmp("commit", "-q", "-am", "second")
+            return git_in_tmp("rev-parse", "HEAD"), git_in_tmp("rev-parse", "HEAD~1")
+
+        with self.subTest("control: a commit that only appends passes"):
+            two_commits('{"wp198": 1}\n{"wp198": 2}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("control: a merge appending to the log, one parent not holding it, passes"):
+            self.state_repo(closed=True)
+            main = git_in_tmp("rev-parse", "--abbrev-ref", "HEAD"); git_in_tmp("branch", "wp198-side")
+            (TMP / log).parent.mkdir(parents=True, exist_ok=True)
+            (TMP / log).write_text('{"wp198": 1}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "log")
+            git_in_tmp("checkout", "-q", "wp198-side"); git_in_tmp("commit", "-q", "--allow-empty", "-m", "side, no log")
+            git_in_tmp("checkout", "-q", main); git_in_tmp("merge", "-q", "--no-ff", "--no-commit", "wp198-side")
+            (TMP / log).write_text('{"wp198": 1}\n{"wp198": 2}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "merge, appending")
+            side = git_in_tmp("rev-parse", "HEAD^2")
+            self.assertEqual(git_in_tmp("ls-tree", side, "--", log), "", "the fixture's second parent does not hold the log")
+            self.assertIn(log, git_in_tmp("diff-tree", "-r", "-m", "--name-only", "--no-commit-id", "HEAD", "--", log), "the merge changes the log against a parent")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("control: the parent's copy readable, the rewrite is refused by the append-only line"):
+            head, _ = two_commits('{"wp198": 9}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [f"ERROR project-state: commit {head[:8]} rewrites {log}: after source_revision it is only appended to"], out)
+        with self.subTest("the parent's copy unreadable: the gate fails closed"):
+            head, parent = two_commits('{"wp198": 9}\n'); drop_blob("HEAD~1")
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(f"ERROR project-state: git cannot read {log} at {parent[:8]}, a parent of commit {head[:8]}: the gate fails closed", errors, out)
+        with self.subTest("HEAD's copy unreadable while the working tree rewrites it: the gate fails closed"):
+            # HEAD adds the log (no commit-level read of it); the working tree rewrites it
+            self.state_repo(closed=True)
+            (TMP / log).parent.mkdir(parents=True, exist_ok=True)
+            (TMP / log).write_text('{"wp198": 1}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "log")
+            drop_blob("HEAD"); (TMP / log).write_text('{"wp198": 9}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertIn(f"ERROR project-state: git cannot read {log} at HEAD: the gate fails closed", errors, out)
 
     # round 5 (R5-1, R5-2): against the record files as source_revision holds them, the claims may
     # not shrink and the newest run of source_revision of each test binds it. The red team's fixture: the honest

@@ -941,8 +941,9 @@ jobs:
         run: python3 tools/project.py status --json
       - name: Publish evidence on a ci-evidence branch (readable where artifact download is blocked)
         # What was adopted is published even when the strict check failed; nothing after a
-        # failed adoption or in a cancelled run.
-        if: ${{ !cancelled() && steps.adopt.outcome == 'success' }}
+        # failed adoption or in a cancelled run; only in a push or a dispatched run, the events the
+        # import and the gate take (WP-196): never in a pull_request run (WP-198).
+        if: ${{ !cancelled() && steps.adopt.outcome == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         # Hardened (security review M1, correction 2): the system git, no global or system
         # config, no hooks, no fsmonitor (WP-194 round 3), no traces, the token's header masked as
         # soon as it exists. Code of the repository still runs earlier in this job (adopt, strict)

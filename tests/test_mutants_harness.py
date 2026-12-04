@@ -2444,7 +2444,7 @@ class ShardMerge(unittest.TestCase):
         orig = {n: getattr(mutants, n, missing) for n in names}
         security, argv, env = set(mutants.SECURITY), sys.argv, os.environ.pop(GATE_SHARDS, None)
         # The synthetic ids M900.. (define) are SECURITY only where a case adds them: real mutants
-        # of that range (WP-197's M910, M911; WP-196's M900, M901) leave the set for these cases.
+        # of that range (WP-197's M910, M911, M912; WP-196's M900, M901) leave the set for these cases.
         mutants.SECURITY.difference_update(f"M{n}" for n in range(900, 1000))
 
         def restore():
@@ -3190,6 +3190,27 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertNotEqual(m[2], m[3], mid)
             self.assertIn(mid, mutants.SECURITY, mid)
             self.assertTrue(m[5].startswith("SECURITY: "), mid)
+
+    def test_the_wp198_mutants_are_registered(self):
+        # WP-198: the automation log's append-only rule fails closed on a copy git cannot read
+        # (M733 a parent's, M734 HEAD's; TST-M0-001); a pull_request run publishes no evidence
+        # branch (M735; TST-M0-003); the import's call sites of the attempt and repository rules
+        # (M736, M737; TST-M0-007); round 2: an absent parent's copy read as unreadable (M738, not
+        # SECURITY: an honest merge refused) and a commit's parents lost (M739, SF-1; TST-M0-001);
+        # each SECURITY but M738, the M6 gate, one anchor once.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        for mid, file, killer in (("M733", "tools/project.py", "TST-M0-001"), ("M734", "tools/project.py", "TST-M0-001"),
+                                  ("M735", ".github/workflows/verify.yml", "TST-M0-003"), ("M736", "tools/project.py", "TST-M0-007"),
+                                  ("M737", "tools/project.py", "TST-M0-007"), ("M738", "tools/project.py", "TST-M0-001"),
+                                  ("M739", "tools/project.py", "TST-M0-001")):
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual([x[0] for x in mutants.MUTANTS].count(mid), 1, mid)
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), (file, [killer], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid != "M738", mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid != "M738", mid)
 
     def test_the_wp196_mutants_are_registered(self):
         # WP-196: the import's event rule (M896), the gate's event, repository and attempt rules

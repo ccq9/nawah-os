@@ -908,7 +908,7 @@ MUTANTS = [
      "        have = run_ci_identity(d) or tuple(expect)\n        if have is None:\n            print(f\"adopt refused: {d.name} carries no ci identity",
      ["TST-M0-007"], "SECURITY: a new directory without ci identity is adopted as if this run wrote it"),
     ("M187", ".github/workflows/verify.yml",
-     "        if: ${{ !cancelled() && steps.adopt.outcome == 'success' }}",
+     "        if: ${{ !cancelled() && steps.adopt.outcome == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}",
      "        if: always()",
      ["TST-M0-003"], "SECURITY: Publish runs even when the adopt step failed or the run was cancelled"),
     ("M188", ".github/workflows/verify.yml",
@@ -2813,6 +2813,40 @@ MUTANTS = [
      '    for man in sorted((ROOT / "platform" / target_name / "manifests").glob("*.txt")):\n        if man.is_file():',
      '    for man in sorted((ROOT / "platform" / target_name / "manifests").glob("*")):\n        if man.is_file():',
      ['TST-M5-LAB-TOOL'], 'system_binaries reads manifests the volume does not take, refusing an entry no binary the system loads stands behind (no false record)'),
+    # M733-M737 (WP-198, the examination of the evidence gate): the automation log's append-only
+    # rule fails closed on a copy git cannot read (M733 a parent's, M734 HEAD's for the working
+    # tree); a pull_request run publishes no evidence branch (M735); the import's call sites of the
+    # attempt rule (M736) and of the repository rule (M737).
+    ('M733', 'tools/project.py',
+     '                if held and b is None:\n',
+     '                if False:\n',
+     ['TST-M0-001'], "SECURITY: a parent's copy of the automation log that git cannot read is dropped: a rewrite of it passes the gate (SHOULD FIX-1)"),
+    ('M734', 'tools/project.py',
+     '            if held and before is None:\n',
+     '            if False:\n',
+     ['TST-M0-001'], "SECURITY: HEAD's copy of the automation log that git cannot read is dropped: an uncommitted rewrite of it passes the gate"),
+    ('M735', '.github/workflows/verify.yml',
+     "        if: ${{ !cancelled() && steps.adopt.outcome == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}\n",
+     "        if: ${{ !cancelled() && steps.adopt.outcome == 'success' }}\n",
+     ['TST-M0-003'], "SECURITY: a pull_request run of verify.yml pushes a ci-evidence branch"),
+    ('M736', 'tools/project.py',
+     '    why = attempt_refusal(run_id, info)\n',
+     '    why = None\n',
+     ['TST-M0-007'], "SECURITY: the import takes a run whose jobs mix attempts (the call site of the attempt rule)"),
+    ('M737', 'tools/project.py',
+     '    origin = run_origin_refusal(run_id, info)\n',
+     '    origin = None\n',
+     ['TST-M0-007'], "SECURITY: the import takes a run of another repository (the call site of the repository rule)"),
+    # M738, M739 (WP-198 round 2): a copy the parent's tree does not hold read as unreadable (M738,
+    # the auditor's X1: an honest merge refused); the parents of a commit lost (M739, SF-1).
+    ('M738', 'tools/project.py',
+     '    if t.returncode == 0 and not t.stdout:\n        return False, None\n',
+     '    if False:\n        return False, None\n',
+     ['TST-M0-001'], "a merge appending to the automation log, one parent not holding it, is refused (no false record passes)"),
+    ('M739', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], []\n',
+     ['TST-M0-001'], "SECURITY: a commit's parents are not read: a rewrite of the automation log passes the gate (SF-1)"),
     # M740..M762 (WP-194): the checked import's official run record (A1, A2), the gate's binding to
     # source_revision (B1, B2) and the strict close rule (C2); M763-M767 (the gate claim) went with it in round 2.
     ('M740', 'tools/project.py',
@@ -4073,7 +4107,9 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # WP-197, a passed stage's claim does not narrow.
             "M910", "M911", "M912",
             # WP-196, the gate asks of a cited run what the import asks (M902 is not: no false record passes).
-            "M896", "M897", "M898", "M899", "M900", "M901"}
+            "M896", "M897", "M898", "M899", "M900", "M901",
+            # WP-198, the examination of the evidence gate.
+            "M733", "M734", "M735", "M736", "M737", "M739"}
 
 
 def security_of(mid: str) -> bool:
