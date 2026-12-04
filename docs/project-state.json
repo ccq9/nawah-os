@@ -67,8 +67,8 @@
  "next_action": "WP-181: سجل بناء يربط مدخل التطبيق بمسار صورته وبصمتها، ونسخ القرص المعزولة للحالة، وسجل بصمات يُكتب مرة واحدة قبل أول إقلاع (الحزمة الثانية من قسمة WP-171؛ مهندس الإصدار ومهندس المختبر)",
  "required_inputs": [],
  "runner_status": "running",
- "checkpoint_generation": 337,
- "event_sequence": 337,
+ "checkpoint_generation": 339,
+ "event_sequence": 339,
  "pending_operations": [],
  "budget_counters": {
   "work_packages_done": 7,
