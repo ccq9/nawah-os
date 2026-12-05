@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261205T073153Z-0ee1fadb-001",
+ "started_at": "2026-12-05T07:31:52+00:00",
+ "finished_at": "2026-12-05T07:33:06+00:00",
+ "source_revision": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M3-FAT32-TOOL",
+ "commands": [
+  "python3 -I tests/test_fat32_tool.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "47482174493",
+  "run_attempt": 1,
+  "workflow": "mutants",
+  "event": "workflow_dispatch",
+  "sha": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+  "head_sha": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}
