@@ -12,7 +12,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172604Z-bf14a4cf-001"
+    "evidence/20261205T010008Z-b1b8d99a-001"
    ]
   },
   {
@@ -26,7 +26,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172651Z-bf14a4cf-001"
+    "evidence/20261205T010113Z-b1b8d99a-001"
    ]
   },
   {
@@ -39,7 +39,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172652Z-bf14a4cf-001"
+    "evidence/20261205T010115Z-b1b8d99a-001"
    ]
   },
   {
@@ -52,7 +52,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172704Z-bf14a4cf-001"
+    "evidence/20261205T010135Z-b1b8d99a-001"
    ]
   },
   {
@@ -65,7 +65,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172705Z-bf14a4cf-001"
+    "evidence/20261205T010136Z-b1b8d99a-001"
    ]
   },
   {
@@ -78,7 +78,7 @@
    "command": "python3 tools/project.py build --target pc-qemu-e0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152251Z-bf14a4cf-001-a"
+    "evidence/20261204T223910Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -91,7 +91,7 @@
    "command": "python3 tools/project.py boot --target pc-qemu-e0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152255Z-bf14a4cf-001-a"
+    "evidence/20261204T223913Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -104,7 +104,7 @@
    "command": "python3 tools/project.py build --target pc-qemu",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152257Z-bf14a4cf-001-a"
+    "evidence/20261204T223918Z-b1b8d99a-001-a"
    ],
    "verdict_reason": "logical inference from the runner: step 'M1 build + guest suite' (tools/project.py build + test --suite M1, nonzero exit on any FAIL) concluded success on commit 8faf343 (CI run 39091622750); local evidence dir pending rust-std upload"
   },
@@ -118,7 +118,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M1",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152332Z-bf14a4cf-001-a"
+    "evidence/20261204T224003Z-b1b8d99a-001-a"
    ],
    "verdict_reason": "logical inference from the runner: step 'M1 build + guest suite' (tools/project.py build + test --suite M1, nonzero exit on any FAIL) concluded success on commit 8faf343 (CI run 39091622750); local evidence dir pending rust-std upload",
    "oracle_notes": [
@@ -135,7 +135,7 @@
    "command": "python3 tools/project.py test --target host --suite M1",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172803Z-bf14a4cf-001"
+    "evidence/20261205T010301Z-b1b8d99a-001"
    ]
   },
   {
@@ -148,7 +148,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M1",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152337Z-bf14a4cf-001-a"
+    "evidence/20261204T224010Z-b1b8d99a-001-a"
    ],
    "verdict_reason": "logical inference from the runner: step 'M1 build + guest suite' (tools/project.py build + test --suite M1, nonzero exit on any FAIL) concluded success on commit 8faf343 (CI run 39091622750); local evidence dir pending rust-std upload"
   },
@@ -175,7 +175,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152342Z-bf14a4cf-001-a"
+    "evidence/20261204T224019Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -188,7 +188,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152347Z-bf14a4cf-001-a"
+    "evidence/20261204T224026Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -201,7 +201,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152352Z-bf14a4cf-001-a"
+    "evidence/20261204T224034Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -214,7 +214,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152357Z-bf14a4cf-001-a"
+    "evidence/20261204T224041Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -227,7 +227,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152402Z-bf14a4cf-001-a"
+    "evidence/20261204T224049Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -240,7 +240,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152407Z-bf14a4cf-001-a"
+    "evidence/20261204T224057Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -253,7 +253,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152412Z-bf14a4cf-001-a"
+    "evidence/20261204T224104Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -266,7 +266,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152417Z-bf14a4cf-001-a"
+    "evidence/20261204T224112Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -279,7 +279,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152422Z-bf14a4cf-001-a"
+    "evidence/20261204T224119Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -292,7 +292,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152427Z-bf14a4cf-001-a"
+    "evidence/20261204T224127Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -305,7 +305,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152432Z-bf14a4cf-001-a"
+    "evidence/20261204T224134Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -318,7 +318,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152436Z-bf14a4cf-001-a"
+    "evidence/20261204T224142Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -331,7 +331,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152441Z-bf14a4cf-001-a"
+    "evidence/20261204T224150Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -344,7 +344,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152446Z-bf14a4cf-001-a"
+    "evidence/20261204T224157Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -357,7 +357,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152451Z-bf14a4cf-001-a"
+    "evidence/20261204T224205Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -370,7 +370,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152456Z-bf14a4cf-001-a"
+    "evidence/20261204T224212Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -383,7 +383,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152501Z-bf14a4cf-001-a"
+    "evidence/20261204T224220Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -396,7 +396,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152506Z-bf14a4cf-001-a"
+    "evidence/20261204T224227Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -409,7 +409,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152511Z-bf14a4cf-001-a"
+    "evidence/20261204T224235Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -422,7 +422,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152516Z-bf14a4cf-001-a"
+    "evidence/20261204T224242Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -435,7 +435,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152521Z-bf14a4cf-001-a"
+    "evidence/20261204T224250Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -448,7 +448,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152526Z-bf14a4cf-001-a"
+    "evidence/20261204T224258Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -461,7 +461,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152535Z-bf14a4cf-001-a"
+    "evidence/20261204T224313Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -474,7 +474,7 @@
    "command": "python3 tools/project.py test --target host --suite M2  (mutants workflow)",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152332Z-bf14a4cf-001"
+    "evidence/20261204T223955Z-b1b8d99a-001"
    ],
    "stale_policy": "warn"
   },
@@ -488,7 +488,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M2",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152531Z-bf14a4cf-001-a"
+    "evidence/20261204T224305Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -501,7 +501,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152541Z-bf14a4cf-001-a"
+    "evidence/20261204T224321Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -514,7 +514,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152546Z-bf14a4cf-001-a"
+    "evidence/20261204T224329Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -527,7 +527,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152556Z-bf14a4cf-001-a"
+    "evidence/20261204T224344Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -540,7 +540,7 @@
    "command": "python3 tools/project.py build --target virt-qemu-aarch64",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153924Z-bf14a4cf-001-a"
+    "evidence/20261204T230231Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -553,7 +553,7 @@
    "command": "python3 tools/project.py boot --target virt-qemu-aarch64",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153926Z-bf14a4cf-001-a"
+    "evidence/20261204T230234Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -566,7 +566,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152601Z-bf14a4cf-001-a"
+    "evidence/20261204T224352Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -579,7 +579,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152605Z-bf14a4cf-001-a"
+    "evidence/20261204T224359Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -592,7 +592,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152610Z-bf14a4cf-001-a"
+    "evidence/20261204T224407Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -606,7 +606,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152615Z-bf14a4cf-001-a"
+    "evidence/20261204T224414Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -619,7 +619,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152620Z-bf14a4cf-001-a"
+    "evidence/20261204T224422Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -632,7 +632,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152625Z-bf14a4cf-001-a"
+    "evidence/20261204T224429Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -645,7 +645,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152630Z-bf14a4cf-001-a"
+    "evidence/20261204T224437Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -659,7 +659,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152635Z-bf14a4cf-001-a"
+    "evidence/20261204T224444Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -672,7 +672,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152640Z-bf14a4cf-001-a"
+    "evidence/20261204T224452Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -685,7 +685,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152650Z-bf14a4cf-001-a"
+    "evidence/20261204T224507Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -698,7 +698,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152655Z-bf14a4cf-001-a"
+    "evidence/20261204T224515Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -711,7 +711,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152705Z-bf14a4cf-001-a"
+    "evidence/20261204T224529Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -724,7 +724,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152710Z-bf14a4cf-001-a"
+    "evidence/20261204T224537Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -737,7 +737,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152715Z-bf14a4cf-001-a"
+    "evidence/20261204T224545Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -750,7 +750,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152734Z-bf14a4cf-001-a"
+    "evidence/20261204T224615Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -763,7 +763,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152739Z-bf14a4cf-001-a"
+    "evidence/20261204T224622Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -776,7 +776,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152744Z-bf14a4cf-001-a"
+    "evidence/20261204T224630Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -789,7 +789,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152749Z-bf14a4cf-001-a"
+    "evidence/20261204T224637Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -802,7 +802,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152754Z-bf14a4cf-001-a"
+    "evidence/20261204T224645Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -815,7 +815,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152759Z-bf14a4cf-001-a"
+    "evidence/20261204T224653Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -828,7 +828,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152804Z-bf14a4cf-001-a"
+    "evidence/20261204T224700Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -841,7 +841,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152957Z-bf14a4cf-001-a"
+    "evidence/20261204T224953Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -854,7 +854,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153002Z-bf14a4cf-001-a"
+    "evidence/20261204T225000Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -867,7 +867,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153007Z-bf14a4cf-001-a"
+    "evidence/20261204T225008Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -880,7 +880,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153012Z-bf14a4cf-001-a"
+    "evidence/20261204T225016Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -893,7 +893,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153017Z-bf14a4cf-001-a"
+    "evidence/20261204T225023Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -906,7 +906,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153022Z-bf14a4cf-001-a"
+    "evidence/20261204T225031Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -919,7 +919,7 @@
    "command": "python3 tools/project.py test --target host --suite M3-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T155242Z-bf14a4cf-001"
+    "evidence/20261204T231335Z-b1b8d99a-001"
    ],
    "stale_policy": "warn"
   },
@@ -933,7 +933,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152551Z-bf14a4cf-001-a"
+    "evidence/20261204T224337Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -947,7 +947,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152645Z-bf14a4cf-001-a"
+    "evidence/20261204T224459Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -960,7 +960,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152720Z-bf14a4cf-001-a"
+    "evidence/20261204T224552Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -974,7 +974,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152725Z-bf14a4cf-001-a"
+    "evidence/20261204T224600Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -987,7 +987,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152729Z-bf14a4cf-001-a"
+    "evidence/20261204T224607Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1000,7 +1000,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152811Z-bf14a4cf-001-a"
+    "evidence/20261204T224710Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1013,7 +1013,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152816Z-bf14a4cf-001-a"
+    "evidence/20261204T224718Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1026,7 +1026,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152821Z-bf14a4cf-001-a"
+    "evidence/20261204T224726Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1039,7 +1039,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152826Z-bf14a4cf-001-a"
+    "evidence/20261204T224734Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1052,7 +1052,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152833Z-bf14a4cf-001-a"
+    "evidence/20261204T224744Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1065,7 +1065,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152840Z-bf14a4cf-001-a"
+    "evidence/20261204T224755Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1078,7 +1078,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152847Z-bf14a4cf-001-a"
+    "evidence/20261204T224805Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1091,7 +1091,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152854Z-bf14a4cf-001-a"
+    "evidence/20261204T224816Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1104,7 +1104,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152901Z-bf14a4cf-001-a"
+    "evidence/20261204T224826Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1117,7 +1117,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152908Z-bf14a4cf-001-a"
+    "evidence/20261204T224837Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1130,7 +1130,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152915Z-bf14a4cf-001-a"
+    "evidence/20261204T224848Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1143,7 +1143,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152922Z-bf14a4cf-001-a"
+    "evidence/20261204T224900Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1156,7 +1156,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152930Z-bf14a4cf-001-a"
+    "evidence/20261204T224911Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1169,7 +1169,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152935Z-bf14a4cf-001-a"
+    "evidence/20261204T224919Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1182,7 +1182,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152940Z-bf14a4cf-001-a"
+    "evidence/20261204T224927Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1195,7 +1195,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152947Z-bf14a4cf-001-a"
+    "evidence/20261204T224937Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1208,7 +1208,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152952Z-bf14a4cf-001-a"
+    "evidence/20261204T224945Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1221,7 +1221,7 @@
    "command": "python3 tools/project.py test --target host --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172804Z-bf14a4cf-001"
+    "evidence/20261205T010303Z-b1b8d99a-001"
    ]
   },
   {
@@ -1234,7 +1234,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153027Z-bf14a4cf-001-a"
+    "evidence/20261204T225039Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1247,7 +1247,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153033Z-bf14a4cf-001-a"
+    "evidence/20261204T225047Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1260,7 +1260,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153038Z-bf14a4cf-001-a"
+    "evidence/20261204T225055Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1273,7 +1273,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153043Z-bf14a4cf-001-a"
+    "evidence/20261204T225102Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1286,7 +1286,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153048Z-bf14a4cf-001-a"
+    "evidence/20261204T225110Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1299,7 +1299,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153053Z-bf14a4cf-001-a"
+    "evidence/20261204T225118Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1312,7 +1312,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153058Z-bf14a4cf-001-a"
+    "evidence/20261204T225126Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1325,7 +1325,7 @@
    "command": "python3 tools/project.py test --target host --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172852Z-bf14a4cf-001"
+    "evidence/20261205T010421Z-b1b8d99a-001"
    ]
   },
   {
@@ -1338,7 +1338,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153109Z-bf14a4cf-001-a"
+    "evidence/20261204T225142Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1351,7 +1351,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153117Z-bf14a4cf-001-a"
+    "evidence/20261204T225153Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1364,7 +1364,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153122Z-bf14a4cf-001-a"
+    "evidence/20261204T225202Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1377,7 +1377,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153207Z-bf14a4cf-001-a"
+    "evidence/20261204T225310Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1390,7 +1390,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153128Z-bf14a4cf-001-a"
+    "evidence/20261204T225210Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1403,7 +1403,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153133Z-bf14a4cf-001-a"
+    "evidence/20261204T225219Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1416,7 +1416,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153139Z-bf14a4cf-001-a"
+    "evidence/20261204T225227Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1429,7 +1429,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153150Z-bf14a4cf-001-a"
+    "evidence/20261204T225245Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1443,7 +1443,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153156Z-bf14a4cf-001-a"
+    "evidence/20261204T225253Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1456,7 +1456,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153201Z-bf14a4cf-001-a"
+    "evidence/20261204T225302Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1469,7 +1469,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153214Z-bf14a4cf-001-a"
+    "evidence/20261204T225322Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1482,7 +1482,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153219Z-bf14a4cf-001-a"
+    "evidence/20261204T225329Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1495,7 +1495,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153224Z-bf14a4cf-001-a"
+    "evidence/20261204T225337Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1508,7 +1508,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153231Z-bf14a4cf-001-a"
+    "evidence/20261204T225346Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1521,7 +1521,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153236Z-bf14a4cf-001-a"
+    "evidence/20261204T225354Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1534,7 +1534,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153242Z-bf14a4cf-001-a"
+    "evidence/20261204T225403Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1547,7 +1547,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153247Z-bf14a4cf-001-a"
+    "evidence/20261204T225412Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1560,7 +1560,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153253Z-bf14a4cf-001-a"
+    "evidence/20261204T225420Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1573,7 +1573,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153259Z-bf14a4cf-001-a"
+    "evidence/20261204T225429Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1587,7 +1587,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153306Z-bf14a4cf-001-a"
+    "evidence/20261204T225439Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1600,7 +1600,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153312Z-bf14a4cf-001-a"
+    "evidence/20261204T225448Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1613,7 +1613,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153318Z-bf14a4cf-001-a"
+    "evidence/20261204T225457Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1626,7 +1626,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153325Z-bf14a4cf-001-a"
+    "evidence/20261204T225507Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1639,7 +1639,7 @@
    "command": "python3 tools/project.py test --target host --suite M4-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T161357Z-bf14a4cf-001"
+    "evidence/20261204T233752Z-b1b8d99a-001"
    ],
    "stale_policy": "warn"
   },
@@ -1653,7 +1653,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153104Z-bf14a4cf-001-a"
+    "evidence/20261204T225134Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -1666,7 +1666,7 @@
    "command": "python3 tools/project.py test --target host --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172857Z-bf14a4cf-001"
+    "evidence/20261205T010428Z-b1b8d99a-001"
    ]
   },
   {
@@ -1679,7 +1679,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152236Z-bf14a4cf-001-b"
+    "evidence/20261204T224030Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1693,7 +1693,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152306Z-bf14a4cf-001-b"
+    "evidence/20261204T224106Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1706,7 +1706,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152244Z-bf14a4cf-001-b"
+    "evidence/20261204T224040Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1719,7 +1719,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152259Z-bf14a4cf-001-b"
+    "evidence/20261204T224058Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1732,7 +1732,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172902Z-bf14a4cf-001"
+    "evidence/20261205T010434Z-b1b8d99a-001"
    ]
   },
   {
@@ -1745,7 +1745,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152315Z-bf14a4cf-001-b"
+    "evidence/20261204T224117Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1758,7 +1758,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152323Z-bf14a4cf-001-b"
+    "evidence/20261204T224127Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1771,7 +1771,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152330Z-bf14a4cf-001-b"
+    "evidence/20261204T224135Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1784,7 +1784,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152342Z-bf14a4cf-001-b"
+    "evidence/20261204T224149Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1797,7 +1797,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173019Z-bf14a4cf-001"
+    "evidence/20261205T010604Z-b1b8d99a-001"
    ]
   },
   {
@@ -1810,7 +1810,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173013Z-bf14a4cf-001"
+    "evidence/20261205T010554Z-b1b8d99a-001"
    ]
   },
   {
@@ -1823,7 +1823,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173014Z-bf14a4cf-001"
+    "evidence/20261205T010555Z-b1b8d99a-001"
    ]
   },
   {
@@ -1836,7 +1836,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173015Z-bf14a4cf-001"
+    "evidence/20261205T010557Z-b1b8d99a-001"
    ]
   },
   {
@@ -1849,7 +1849,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152353Z-bf14a4cf-001-b"
+    "evidence/20261204T224203Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1862,7 +1862,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152405Z-bf14a4cf-001-b"
+    "evidence/20261204T224217Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1875,7 +1875,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152425Z-bf14a4cf-001-b"
+    "evidence/20261204T224239Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1889,7 +1889,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173017Z-bf14a4cf-001"
+    "evidence/20261205T010602Z-b1b8d99a-001"
    ]
   },
   {
@@ -1902,7 +1902,7 @@
    "command": "python3 tools/project.py test --target host --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173018Z-bf14a4cf-001"
+    "evidence/20261205T010602Z-b1b8d99a-002"
    ]
   },
   {
@@ -1915,7 +1915,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152527Z-bf14a4cf-001-b"
+    "evidence/20261204T224346Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1928,7 +1928,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152501Z-bf14a4cf-001-b"
+    "evidence/20261204T224318Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1941,7 +1941,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152435Z-bf14a4cf-001-b"
+    "evidence/20261204T224249Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1954,7 +1954,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153250Z-bf14a4cf-001-b"
+    "evidence/20261204T225130Z-b1b8d99a-001-b"
    ],
    "oracle_notes": [
     "2026-11-14 (WP-92): carried from the record's earlier oracle (undated there): not exercised: moving a window by keyboard and a scale change."
@@ -1970,7 +1970,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153259Z-bf14a4cf-001-b"
+    "evidence/20261204T225140Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1983,7 +1983,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153316Z-bf14a4cf-001-b"
+    "evidence/20261204T225159Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -1996,7 +1996,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153321Z-bf14a4cf-001-b"
+    "evidence/20261204T225205Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2009,7 +2009,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153326Z-bf14a4cf-001-b"
+    "evidence/20261204T225212Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2023,7 +2023,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152735Z-bf14a4cf-001-b"
+    "evidence/20261204T224604Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2037,7 +2037,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152943Z-bf14a4cf-001-b"
+    "evidence/20261204T224819Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2050,7 +2050,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153234Z-bf14a4cf-001-b"
+    "evidence/20261204T225113Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2063,7 +2063,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153002Z-bf14a4cf-001-b"
+    "evidence/20261204T224839Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2076,7 +2076,7 @@
    "command": "python3 tools/project.py test --target host --suite M5-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T164231Z-bf14a4cf-001"
+    "evidence/20261205T001034Z-b1b8d99a-001"
    ],
    "stale_policy": "warn"
   },
@@ -2102,7 +2102,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152803Z-bf14a4cf-001-b"
+    "evidence/20261204T224633Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2116,7 +2116,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152831Z-bf14a4cf-001-b"
+    "evidence/20261204T224702Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2130,7 +2130,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152900Z-bf14a4cf-001-b"
+    "evidence/20261204T224733Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2143,7 +2143,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M3",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152700Z-bf14a4cf-001-a"
+    "evidence/20261204T224522Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2157,7 +2157,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152716Z-bf14a4cf-001-b"
+    "evidence/20261204T224540Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2170,7 +2170,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152722Z-bf14a4cf-001-b"
+    "evidence/20261204T224547Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2184,7 +2184,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152728Z-bf14a4cf-001-b"
+    "evidence/20261204T224555Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2197,7 +2197,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152649Z-bf14a4cf-001-b"
+    "evidence/20261204T224511Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2210,7 +2210,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152612Z-bf14a4cf-001-b"
+    "evidence/20261204T224433Z-b1b8d99a-001-b"
    ],
    "oracle_notes": [
     "2026-11-10 (WP-64): the oracle was rewritten to session.md v1.7 from the earlier text (spy focus=0 after the loss, 2E8B57 at (150,150)); recorded as a contract-driven change, not a weakened gate (PLAN-ANSWER §2.3 D5-B); the compositor's own hold is still observed after the phase-6 STOP (HOLDS locked=1), which keeps the rescue path and M106 covered."
@@ -2226,7 +2226,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152254Z-bf14a4cf-001-b"
+    "evidence/20261204T224051Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2239,7 +2239,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152556Z-bf14a4cf-001-b"
+    "evidence/20261204T224415Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2252,7 +2252,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152348Z-bf14a4cf-001-b"
+    "evidence/20261204T224156Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2265,7 +2265,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M5",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T152938Z-bf14a4cf-001-b"
+    "evidence/20261204T224812Z-b1b8d99a-001-b"
    ]
   },
   {
@@ -2278,7 +2278,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153330Z-bf14a4cf-001-a"
+    "evidence/20261204T225515Z-b1b8d99a-001-a"
    ],
    "oracle_notes": [
     "2026-11-10 (WP-64): `reason=list_failure` is a forbidden marker: a latent LIST failure on the system manifest would otherwise purge on every boot unseen."
@@ -2294,7 +2294,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153421Z-bf14a4cf-001-a"
+    "evidence/20261204T225616Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2307,7 +2307,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153501Z-bf14a4cf-001-a"
+    "evidence/20261204T225703Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2342,7 +2342,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153549Z-bf14a4cf-001-a"
+    "evidence/20261204T225812Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2399,7 +2399,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153632Z-bf14a4cf-001-a"
+    "evidence/20261204T225913Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2412,7 +2412,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153754Z-bf14a4cf-001-a"
+    "evidence/20261204T230038Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2425,7 +2425,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153836Z-bf14a4cf-001-a"
+    "evidence/20261204T230124Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2438,7 +2438,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173031Z-bf14a4cf-001"
+    "evidence/20261205T010619Z-b1b8d99a-001"
    ],
    "oracle_notes": [
     "2026-11-22 (WP-178, L-145): created at the reviewer's choice in issue #24 (comment 7073928369): the form of the manager's ENDED answer checked on the host, apart from the guest cases of the session"
@@ -2454,7 +2454,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153559Z-bf14a4cf-001-a"
+    "evidence/20261204T225828Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2467,7 +2467,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153604Z-bf14a4cf-001-a"
+    "evidence/20261204T225836Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2480,7 +2480,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153617Z-bf14a4cf-001-a"
+    "evidence/20261204T225851Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -2493,7 +2493,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173024Z-bf14a4cf-001"
+    "evidence/20261205T010610Z-b1b8d99a-001"
    ],
    "oracle_notes": [
     "2026-11-15 (WP-100): the planned oracle (WP-47's, before the split) replaced by the case's source in tools/project.py HOST_SUITES[\"M6\"]; every class it named (over-long fields, bad ids, a missing ELF path, duplicate ids, non-UTF-8 names, no panic, the well-formed examples exactly) is kept, and the source adds the named errors of apps.md v1.",
@@ -2565,7 +2565,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173022Z-bf14a4cf-001"
+    "evidence/20261205T010607Z-b1b8d99a-001"
    ]
   },
   {
@@ -2578,7 +2578,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173022Z-bf14a4cf-002"
+    "evidence/20261205T010608Z-b1b8d99a-001"
    ]
   },
   {
@@ -2602,7 +2602,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173023Z-bf14a4cf-001"
+    "evidence/20261205T010609Z-b1b8d99a-001"
    ]
   },
   {
@@ -3148,7 +3148,7 @@
    "command": "python3 tools/project.py test --target host --suite M6-GATE",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T161801Z-bf14a4cf-001-g"
+    "evidence/20261204T233819Z-b1b8d99a-001-g"
    ]
   },
   {
@@ -3161,7 +3161,7 @@
    "command": "python3 tools/project.py test --target host --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T173021Z-bf14a4cf-001"
+    "evidence/20261205T010606Z-b1b8d99a-001"
    ]
   },
   {
@@ -3174,7 +3174,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153506Z-bf14a4cf-001-a"
+    "evidence/20261204T225711Z-b1b8d99a-001-a"
    ],
    "oracle_notes": [
     "2026-11-10 (WP-64): timeout 180 s -> 60 s (measured 8 s on CI run 42696067096; a hang guard, not an oracle change)."
@@ -3190,7 +3190,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153543Z-bf14a4cf-001-a"
+    "evidence/20261204T225803Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3203,7 +3203,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153518Z-bf14a4cf-001-a"
+    "evidence/20261204T225729Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3216,7 +3216,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153523Z-bf14a4cf-001-a"
+    "evidence/20261204T225737Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3229,7 +3229,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153554Z-bf14a4cf-001-a"
+    "evidence/20261204T225820Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3264,7 +3264,7 @@
    "command": "python3 tools/project.py test --target host --suite M0",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T172748Z-bf14a4cf-001"
+    "evidence/20261205T010242Z-b1b8d99a-001"
    ]
   },
   {
@@ -3277,7 +3277,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153512Z-bf14a4cf-001-a"
+    "evidence/20261204T225720Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3290,7 +3290,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153528Z-bf14a4cf-001-a"
+    "evidence/20261204T225744Z-b1b8d99a-001-a"
    ],
    "oracle_notes": [
     "2026-11-10 (WP-73): the held-copy WHOAMI check (a service holds a token copy during a REQUEST, session.md:14) is deferred to WP-71 with its mechanism; this case measures the kernel's live-token count and the trace line, and TST-M4-TOKEN-OBJECTS proves that a revocation is visible to every copy."
@@ -3306,7 +3306,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153626Z-bf14a4cf-001-a"
+    "evidence/20261204T225904Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3320,7 +3320,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153851Z-bf14a4cf-001-a"
+    "evidence/20261204T230143Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3333,7 +3333,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153906Z-bf14a4cf-001-a"
+    "evidence/20261204T230204Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3346,7 +3346,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153912Z-bf14a4cf-001-a"
+    "evidence/20261204T230213Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3359,7 +3359,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153918Z-bf14a4cf-001-a"
+    "evidence/20261204T230221Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3373,7 +3373,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M4",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153144Z-bf14a4cf-001-a"
+    "evidence/20261204T225236Z-b1b8d99a-001-a"
    ]
   },
   {
@@ -3387,7 +3387,7 @@
    "command": "python3 tools/project.py test --target pc-qemu --suite M6",
    "verdict": "PASS",
    "evidence_refs": [
-    "evidence/20261130T153858Z-bf14a4cf-001-a"
+    "evidence/20261204T230153Z-b1b8d99a-001-a"
    ]
   }
  ]
