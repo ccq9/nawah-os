@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261130T133025Z-51d3e213-001",
+ "started_at": "2026-11-30T13:30:24+00:00",
+ "finished_at": "2026-11-30T13:30:25+00:00",
+ "source_revision": "51d3e21300d2388f557886ec0b121bc94d2c804e",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M5-UI-TOOL",
+ "commands": [
+  "python3 -I tests/test_transcript_tool.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46407549468",
+  "run_attempt": 1,
+  "workflow": "mutants",
+  "event": "workflow_dispatch",
+  "sha": "51d3e21300d2388f557886ec0b121bc94d2c804e",
+  "head_sha": "51d3e21300d2388f557886ec0b121bc94d2c804e",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}

@@ -16,6 +16,15 @@ RELPATHS = {"type": "array", "items": RELPATH, "uniqueItems": True}
 STR = {"type": "string", "minLength": 1}
 STRS = {"type": "array", "items": STR}
 SV = {"type": "string", "pattern": "^1\\.0\\.0$"}
+def whole(form): return {**form, "pattern": form["pattern"] + "(?!\\n)"}
+# evidence/<run>/run.json alone admits 1.1.0, the run that carries its CI identity in ci (WP-65,
+# ADR-0026); 1.0.0 runs stay valid, so the disk schema is not narrowed back (WP-187).
+RUN_SV = {"type": "string", "pattern": "^1\\.(0|1)\\.0$"}
+SHA256 = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+# evidence-build alone (WP-189 round 7): whole-matching forms.
+W_SV, W_SHA256, W_RELPATH = whole(SV), whole(SHA256), whole(RELPATH)
+WORKERS = ["verification-runner", "interactive-agent", "test"]
+WORKER = {"type": "string", "enum": WORKERS}
 
 def wrapper(item_schema, extra_required=()):
     return {
@@ -58,7 +67,8 @@ schemas = {
    {"id": ID, "requirement_ids": IDS,
     "layer": {"enum": ["host_unit","guest","service_integration","user_e2e","negative","compat_hw","security_access_perf"]},
     "oracle": STR, "command": STR, "verdict": VERDICT, "evidence_refs": RELPATHS, "verdict_reason": STR,
-    "stale_policy": {"enum": ["error", "warn"]}})),
+    "stale_policy": {"enum": ["error", "warn"]},
+    "oracle_notes": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} "}}})),
  "risks": wrapper(obj(
    ["id","risk","likelihood","impact","evidence","owner","warning_signal","mitigation","response_plan","status"],
    {"id": ID, "risk": STR, "likelihood": {"enum": ["low","medium","high"]}, "impact": {"enum": ["low","medium","high","critical"]},
@@ -110,9 +120,63 @@ schemas = {
  "evidence-run": {
    "$schema": DRAFT, "type": "object", "additionalProperties": False,
    "required": ["schema_version","run_id","started_at","finished_at","source_revision","dirty_state","host","target","worker","purpose","commands","exit_code"],
-   "properties": {"schema_version": SV, "run_id": STR, "started_at": STR, "finished_at": STR, "source_revision": STR,
-                  "dirty_state": {"type": "boolean"}, "host": {"type": "object"}, "target": STR, "worker": STR, "purpose": STR,
-                  "commands": STRS, "exit_code": {"type": "integer"}, "notes": STR}},
+   "properties": {"schema_version": RUN_SV, "run_id": STR, "started_at": STR, "finished_at": STR, "source_revision": STR,
+                  "dirty_state": {"type": "boolean"}, "host": {"type": "object"}, "target": STR, "worker": WORKER, "purpose": STR,
+                  "commands": STRS, "exit_code": {"type": "integer"}, "notes": STR,
+                  "dirty_paths": {"type": "array", "maxItems": 50, "items": STR},
+                  "ci": obj(["run_id","run_attempt","workflow","event","sha","head_sha","ref"],
+                            {"run_id": {"type": "string"}, "run_attempt": {"type": "integer", "minimum": 1},
+                             "workflow": {"type": "string"}, "event": {"type": "string"}, "sha": {"type": "string"},
+                             "head_sha": {"type": "string"}, "ref": {"type": "string"}})},
+   "$comment": "evidence/<run>/run.json (ADR-0026). A verification-runner run carries its CI identity in ci; a 1.0.0 run has none.",
+   "allOf": [
+     {"if": {"properties": {"worker": {"const": "verification-runner"}}, "required": ["worker"]},
+      "then": {"required": ["ci"]}},
+     {"if": {"properties": {"schema_version": {"const": "1.0.0"}}, "required": ["schema_version"]},
+      "then": {"not": {"required": ["ci"]}}}]},
+ # WP-65 (ADR-0026 rule 4): the receipt import-ci-evidence writes beside an untouched run.json.
+ "evidence-import": {
+   "$schema": DRAFT,
+   "$comment": "evidence/<run>/import.json, the receipt the checked import writes beside an untouched run.json (ADR-0026 rule 4; REQ-M0-006). Every field the importer writes is required; the validator matches ci_run_id, run_attempt, head_sha and workflow against run.json's ci identity.",
+   "type": "object", "additionalProperties": False,
+   "required": ["ci_run_id","conclusion","head_sha","event","run_attempt","workflow","evidence_branch_commit","imported_at","importer"],
+   "properties": {"ci_run_id": {"type": "string", "pattern": "^[0-9]+$"}, "conclusion": {"const": "success"},
+                  "head_sha": STR, "event": STR, "run_attempt": {"type": "integer", "minimum": 1},
+                  "workflow": {"enum": ["verify", "mutants"]}, "evidence_branch_commit": STR, "imported_at": STR,
+                  "importer": obj(["worker","identity"], {"worker": {"enum": WORKERS}, "identity": STR})}},
+ # WP-189: build/<target>/build-record.json, written by prepare_disk when it makes the volume.
+ # evidence-build's patterns end in `$(?!\n)` (WP-189 round 7): a Python `$` also matches before a
+ # final newline; the lookahead refuses it, and is the same pattern in ECMA-262, where `$` is the end.
+ # The other schemas keep `$` (a later line of the manager's).
+ # An entry is one of three: refused by the guest's parser (no image, crate, digest or
+ # duplicates); accepted with its image placed (a path under SYSTEM/APPS/, its digest, a crate or
+ # none, the other paths of its bytes); accepted with nothing placed at its path (no crate,
+ # digest or duplicates). What a schema cannot say is project.py check_build_record's.
+ "evidence-build": {
+   "$schema": DRAFT,
+   "$comment": "build/<target>/build-record.json (WP-189): every file put on the volume, in the order it was put there, with its source under the tree and its sha256, and the sha256 of the volume as made (volume_sha256), and every registry entry (*.APP on the volume) as the guest's parser reads it: its refusal, or the image its elf= names, the crate whose build output the placed bytes are, their sha256 and the other volume paths of the same bytes. project.py check_build_record checks what this schema cannot: one line per volume path, and each entry's digests equal to its recipe lines.",
+   "type": "object", "additionalProperties": False,
+   "required": ["schema_version","target","source_revision","build_id","volume_sha256","recipe","entries"],
+   "properties": {"schema_version": W_SV, "target": STR, "source_revision": {"type": "string", "pattern": "^[0-9a-f]{7,64}$(?!\n)"},
+                  "build_id": {"type": ["string","null"], "minLength": 1}, "volume_sha256": W_SHA256,
+                  "recipe": {"type": "array", "minItems": 1, "items": obj(["volume_path","source","sha256"],
+                             {"volume_path": W_RELPATH, "source": W_RELPATH, "sha256": W_SHA256})},
+                  "entries": {"type": "array", "items": {**obj(["id","entry_path","entry_sha256","image_path","crate","image_sha256","refused","duplicates"],
+                              {"id": STR, "entry_path": {"type": "string", "pattern": "^SYSTEM/APPS/[^/\\n]+\\.APP$(?!\n)"}, "entry_sha256": W_SHA256,
+                               "image_path": {"type": ["string","null"], "pattern": "^SYSTEM/APPS/[A-Z0-9_]{1,8}\\.ELF$(?!\n)"},
+                               "crate": {"type": ["string","null"], "pattern": "^user/apps/[a-z0-9_]{1,8}$(?!\n)"},
+                               "image_sha256": {"type": ["string","null"], "pattern": W_SHA256["pattern"]},
+                               "refused": {"enum": [None, "TOO_LARGE", "TRUNCATED", "BAD_UTF8", "CONTROL_BYTE", "SYNTAX", "UNKNOWN_KEY",
+                                                    "DUP_KEY", "MISSING_KEY", "BAD_ID", "RESERVED_ID", "BAD_ELF", "BAD_NAME", "BAD_DEPS",
+                                                    "DEP_NOT_ALLOWED", "FILE_NAME", "DUP_ID", "TOO_MANY"]},
+                               "duplicates": {"type": "array", "uniqueItems": True, "items": W_RELPATH}}),
+                     "allOf": [
+                       {"if": {"properties": {"refused": {"type": "string"}}},
+                        "then": {"properties": {"image_path": {"type": "null"}, "crate": {"type": "null"},
+                                                "image_sha256": {"type": "null"}, "duplicates": {"maxItems": 0}}},
+                        "else": {"properties": {"image_path": {"type": "string"}}}},
+                       {"if": {"properties": {"image_sha256": {"type": "null"}}},
+                        "then": {"properties": {"crate": {"type": "null"}, "duplicates": {"maxItems": 0}}}}]}}}},
  "evidence-verdict": {
    "$schema": DRAFT, "type": "object", "additionalProperties": False,
    "required": ["schema_version","run_id","test_id","verdict","oracle","expected","observed","inputs_digest","inputs","claim_tag"],

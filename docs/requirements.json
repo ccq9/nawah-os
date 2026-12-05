@@ -21,7 +21,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222022Z-25ac22b8-002"
+    "evidence/20261205T073003Z-0ee1fadb-001"
    ]
   },
   {
@@ -46,7 +46,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222022Z-25ac22b8-001"
+    "evidence/20261205T072857Z-0ee1fadb-001"
    ]
   },
   {
@@ -76,8 +76,8 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215628Z-25ac22b8-001",
-    "evidence/20261108T215632Z-25ac22b8-001"
+    "evidence/20261205T051115Z-0ee1fadb-001-a",
+    "evidence/20261205T051118Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -104,7 +104,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222022Z-25ac22b8-002"
+    "evidence/20261205T073003Z-0ee1fadb-001"
    ]
   },
   {
@@ -128,7 +128,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222022Z-25ac22b8-001"
+    "evidence/20261205T072857Z-0ee1fadb-001"
    ]
   },
   {
@@ -155,7 +155,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T223829Z-2cbdeaad-001"
+    "evidence/20261205T051120Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -185,7 +185,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T223902Z-2cbdeaad-001"
+    "evidence/20261205T051153Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -212,7 +212,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222026Z-25ac22b8-001"
+    "evidence/20261205T073151Z-0ee1fadb-001"
    ]
   },
   {
@@ -239,7 +239,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215714Z-25ac22b8-001"
+    "evidence/20261205T051158Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -371,7 +371,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215821Z-25ac22b8-001"
+    "evidence/20261205T051247Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -403,13 +403,13 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215721Z-25ac22b8-001",
-    "evidence/20261108T215727Z-25ac22b8-001",
-    "evidence/20261108T215734Z-25ac22b8-001",
-    "evidence/20261108T215741Z-25ac22b8-001",
-    "evidence/20261108T215747Z-25ac22b8-001",
-    "evidence/20261108T215754Z-25ac22b8-001",
-    "evidence/20261108T215801Z-25ac22b8-001"
+    "evidence/20261205T051203Z-0ee1fadb-001-a",
+    "evidence/20261205T051208Z-0ee1fadb-001-a",
+    "evidence/20261205T051213Z-0ee1fadb-001-a",
+    "evidence/20261205T051218Z-0ee1fadb-001-a",
+    "evidence/20261205T051223Z-0ee1fadb-001-a",
+    "evidence/20261205T051228Z-0ee1fadb-001-a",
+    "evidence/20261205T051232Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -434,7 +434,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215807Z-25ac22b8-001"
+    "evidence/20261205T051237Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -459,7 +459,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215814Z-25ac22b8-001"
+    "evidence/20261205T051242Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -487,7 +487,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215721Z-25ac22b8-001"
+    "evidence/20261205T051203Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -510,7 +510,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215827Z-25ac22b8-001"
+    "evidence/20261205T051252Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -538,9 +538,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215834Z-25ac22b8-001",
-    "evidence/20261108T215841Z-25ac22b8-001",
-    "evidence/20261108T215847Z-25ac22b8-001"
+    "evidence/20261205T051257Z-0ee1fadb-001-a",
+    "evidence/20261205T051302Z-0ee1fadb-001-a",
+    "evidence/20261205T051307Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -570,10 +570,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215854Z-25ac22b8-001",
-    "evidence/20261108T215901Z-25ac22b8-001",
-    "evidence/20261108T215908Z-25ac22b8-001",
-    "evidence/20261108T215914Z-25ac22b8-001"
+    "evidence/20261205T051312Z-0ee1fadb-001-a",
+    "evidence/20261205T051317Z-0ee1fadb-001-a",
+    "evidence/20261205T051322Z-0ee1fadb-001-a",
+    "evidence/20261205T051326Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -601,9 +601,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215921Z-25ac22b8-001",
-    "evidence/20261108T215928Z-25ac22b8-001",
-    "evidence/20261108T215934Z-25ac22b8-001"
+    "evidence/20261205T051331Z-0ee1fadb-001-a",
+    "evidence/20261205T051336Z-0ee1fadb-001-a",
+    "evidence/20261205T051341Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -630,9 +630,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T215941Z-25ac22b8-001",
-    "evidence/20261108T215948Z-25ac22b8-001",
-    "evidence/20261108T215954Z-25ac22b8-001"
+    "evidence/20261205T051346Z-0ee1fadb-001-a",
+    "evidence/20261205T051351Z-0ee1fadb-001-a",
+    "evidence/20261205T051356Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -657,7 +657,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T223908Z-2cbdeaad-001"
+    "evidence/20261205T051101Z-0ee1fadb-001"
    ]
   },
   {
@@ -686,10 +686,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220001Z-25ac22b8-001",
-    "evidence/20261108T220008Z-25ac22b8-001",
-    "evidence/20261108T220015Z-25ac22b8-001",
-    "evidence/20261108T220022Z-25ac22b8-001"
+    "evidence/20261205T051401Z-0ee1fadb-001-a",
+    "evidence/20261205T051406Z-0ee1fadb-001-a",
+    "evidence/20261205T051411Z-0ee1fadb-001-a",
+    "evidence/20261205T051416Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -715,8 +715,8 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222014Z-25ac22b8-001",
-    "evidence/20261108T222015Z-25ac22b8-001"
+    "evidence/20261205T052734Z-0ee1fadb-001-a",
+    "evidence/20261205T052736Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -748,10 +748,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220028Z-25ac22b8-001",
-    "evidence/20261108T220035Z-25ac22b8-001",
-    "evidence/20261108T220041Z-25ac22b8-001",
-    "evidence/20261108T220055Z-25ac22b8-001"
+    "evidence/20261205T051421Z-0ee1fadb-001-a",
+    "evidence/20261205T051426Z-0ee1fadb-001-a",
+    "evidence/20261205T051431Z-0ee1fadb-001-a",
+    "evidence/20261205T051441Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -782,10 +782,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220102Z-25ac22b8-001",
-    "evidence/20261108T220108Z-25ac22b8-001",
-    "evidence/20261108T220122Z-25ac22b8-001",
-    "evidence/20261108T220128Z-25ac22b8-001"
+    "evidence/20261205T051445Z-0ee1fadb-001-a",
+    "evidence/20261205T051450Z-0ee1fadb-001-a",
+    "evidence/20261205T051500Z-0ee1fadb-001-a",
+    "evidence/20261205T051505Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -816,17 +816,19 @@
     "TST-M3-IPC-NO-LEAK",
     "TST-M3-HANDLE-TABLE",
     "TST-M3-BLOCK-WAKE",
-    "TST-M3-CHANNEL-CHAIN"
+    "TST-M3-CHANNEL-CHAIN",
+    "TST-M3-VMO-MAP-RIGHTS"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220135Z-25ac22b8-001",
-    "evidence/20261108T220142Z-25ac22b8-001",
-    "evidence/20261108T220148Z-25ac22b8-001",
-    "evidence/20261108T220155Z-25ac22b8-001",
-    "evidence/20261108T220202Z-25ac22b8-001",
-    "evidence/20261108T220208Z-25ac22b8-001",
-    "evidence/20261108T220215Z-25ac22b8-001"
+    "evidence/20261205T051510Z-0ee1fadb-001-a",
+    "evidence/20261205T051515Z-0ee1fadb-001-a",
+    "evidence/20261205T051524Z-0ee1fadb-001-a",
+    "evidence/20261205T051529Z-0ee1fadb-001-a",
+    "evidence/20261205T051534Z-0ee1fadb-001-a",
+    "evidence/20261205T051539Z-0ee1fadb-001-a",
+    "evidence/20261205T051544Z-0ee1fadb-001-a",
+    "evidence/20261205T051519Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -854,9 +856,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220229Z-25ac22b8-001",
-    "evidence/20261108T220235Z-25ac22b8-001",
-    "evidence/20261108T220242Z-25ac22b8-001"
+    "evidence/20261205T051553Z-0ee1fadb-001-a",
+    "evidence/20261205T051558Z-0ee1fadb-001-a",
+    "evidence/20261205T051603Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -878,22 +880,50 @@
    "acceptance": "blk_read_pattern/blk_write_flush_reboot_read",
    "test_ids": [
     "TST-M3-BLK-READ",
+    "TST-M3-BLK-TIMEOUT",
     "TST-M3-BLK-USER-CR3",
     "TST-M3-BLK-PERSIST",
     "TST-M3-FAT32-READ",
     "TST-M3-FAT32-WRITE",
     "TST-M3-FAT32-PERSIST",
-    "TST-M3-FAT32-TOOL"
+    "TST-M3-FAT32-TOOL",
+    "TST-M3-FAT32-FAULT-UNLINK",
+    "TST-M3-FAT32-FAULT-TRUNCATE",
+    "TST-M3-FAT32-FAULT-ONE-UNLINK",
+    "TST-M3-FAT32-FAULT-ONE-TRUNCATE",
+    "TST-M3-FAT32-FAULT-WRITE",
+    "TST-M3-FAT32-FAULT-ONE-WRITE",
+    "TST-M3-FAT32-FAULT-CREATE",
+    "TST-M3-FAT32-FAULT-ONE-CREATE",
+    "TST-M3-FAT32-FAULT-CREATE-COPIES",
+    "TST-M3-FAT32-DISK-FULL",
+    "TST-M3-FAT32-STOP",
+    "TST-M3-FAT32-BAD-FIRST",
+    "TST-M3-FAT32-BPB"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220249Z-25ac22b8-001",
-    "evidence/20261108T220255Z-25ac22b8-001",
-    "evidence/20261108T220302Z-25ac22b8-001",
-    "evidence/20261108T220311Z-25ac22b8-001",
-    "evidence/20261108T220318Z-25ac22b8-001",
-    "evidence/20261108T220332Z-25ac22b8-001",
-    "evidence/20261108T222026Z-25ac22b8-002"
+    "evidence/20261205T051608Z-0ee1fadb-001-a",
+    "evidence/20261205T051613Z-0ee1fadb-001-a",
+    "evidence/20261205T051618Z-0ee1fadb-001-a",
+    "evidence/20261205T051623Z-0ee1fadb-001-a",
+    "evidence/20261205T051629Z-0ee1fadb-001-a",
+    "evidence/20261205T051634Z-0ee1fadb-001-a",
+    "evidence/20261205T051644Z-0ee1fadb-001-a",
+    "evidence/20261205T073153Z-0ee1fadb-001",
+    "evidence/20261205T051651Z-0ee1fadb-001-a",
+    "evidence/20261205T051658Z-0ee1fadb-001-a",
+    "evidence/20261205T051705Z-0ee1fadb-001-a",
+    "evidence/20261205T051711Z-0ee1fadb-001-a",
+    "evidence/20261205T051718Z-0ee1fadb-001-a",
+    "evidence/20261205T051725Z-0ee1fadb-001-a",
+    "evidence/20261205T051732Z-0ee1fadb-001-a",
+    "evidence/20261205T051739Z-0ee1fadb-001-a",
+    "evidence/20261205T051752Z-0ee1fadb-001-a",
+    "evidence/20261205T051757Z-0ee1fadb-001-a",
+    "evidence/20261205T051747Z-0ee1fadb-001-a",
+    "evidence/20261205T051804Z-0ee1fadb-001-a",
+    "evidence/20261205T051809Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -924,9 +954,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220341Z-25ac22b8-001",
-    "evidence/20261108T220348Z-25ac22b8-001",
-    "evidence/20261108T220355Z-25ac22b8-001"
+    "evidence/20261205T051814Z-0ee1fadb-001-a",
+    "evidence/20261205T051819Z-0ee1fadb-001-a",
+    "evidence/20261205T051824Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -955,9 +985,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220402Z-25ac22b8-001",
-    "evidence/20261108T220408Z-25ac22b8-001",
-    "evidence/20261108T220415Z-25ac22b8-001"
+    "evidence/20261205T051829Z-0ee1fadb-001-a",
+    "evidence/20261205T051834Z-0ee1fadb-001-a",
+    "evidence/20261205T051839Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -990,9 +1020,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220048Z-25ac22b8-001",
-    "evidence/20261108T230914Z-2cbdeaad-001",
-    "evidence/20261108T220115Z-25ac22b8-001"
+    "evidence/20261205T051436Z-0ee1fadb-001-a",
+    "evidence/20261205T054358Z-0ee1fadb-001",
+    "evidence/20261205T051455Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1025,9 +1055,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220422Z-25ac22b8-001",
-    "evidence/20261108T220429Z-25ac22b8-001",
-    "evidence/20261108T220435Z-25ac22b8-001"
+    "evidence/20261205T051844Z-0ee1fadb-001-a",
+    "evidence/20261205T051849Z-0ee1fadb-001-a",
+    "evidence/20261205T051854Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1053,13 +1083,14 @@
    "test_ids": [
     "TST-M4-SVC-ORDER",
     "TST-M4-SVC-TIMEOUT",
-    "TST-M4-SVC-RESTART"
+    "TST-M4-SVC-RESTART",
+    "TST-M4-SVC-CONNECT-NOREAD"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220442Z-25ac22b8-001",
-    "evidence/20261108T220449Z-25ac22b8-001",
-    "evidence/20261108T220456Z-25ac22b8-001"
+    "evidence/20261205T051859Z-0ee1fadb-001-a",
+    "evidence/20261205T051904Z-0ee1fadb-001-a",
+    "evidence/20261205T051909Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1090,10 +1121,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222029Z-25ac22b8-001",
-    "evidence/20261108T220503Z-25ac22b8-001",
-    "evidence/20261108T220509Z-25ac22b8-001",
-    "evidence/20261108T220521Z-25ac22b8-001"
+    "evidence/20261205T073308Z-0ee1fadb-001",
+    "evidence/20261205T051920Z-0ee1fadb-001-a",
+    "evidence/20261205T051924Z-0ee1fadb-001-a",
+    "evidence/20261205T051933Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1115,13 +1146,16 @@
    "failure_cases": [
     "طلب مُمرَّر لأن الواجهة فحصته"
    ],
-   "acceptance": "authz_denied",
+   "acceptance": "authz_denied + config_read_load",
    "test_ids": [
-    "TST-M4-AUTHZ-DENIED"
+    "TST-M4-AUTHZ-DENIED",
+    "TST-M4-CONFIG-STORE-AUTHZ",
+    "TST-M4-CONFIG-SUBS",
+    "TST-M4-CONFIG-READ-LOAD"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220530Z-25ac22b8-001"
+    "evidence/20261205T051938Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1151,15 +1185,17 @@
     "TST-M4-CONFIG-CAS",
     "TST-M4-CONFIG-RETRY",
     "TST-M4-CONFIG-NOTIFY",
-    "TST-M4-POLICY-PRECEDENCE"
+    "TST-M4-POLICY-PRECEDENCE",
+    "TST-M4-CONFIG-SUBS",
+    "TST-M4-CONFIG-READ-LOAD"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220611Z-25ac22b8-001",
-    "evidence/20261108T220538Z-25ac22b8-001",
-    "evidence/20261108T220546Z-25ac22b8-001",
-    "evidence/20261108T220554Z-25ac22b8-001",
-    "evidence/20261108T220602Z-25ac22b8-001"
+    "evidence/20261205T052021Z-0ee1fadb-001-a",
+    "evidence/20261205T051943Z-0ee1fadb-001-a",
+    "evidence/20261205T051949Z-0ee1fadb-001-a",
+    "evidence/20261205T052005Z-0ee1fadb-001-a",
+    "evidence/20261205T052016Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1187,9 +1223,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220623Z-25ac22b8-001",
-    "evidence/20261108T220629Z-25ac22b8-001",
-    "evidence/20261108T220636Z-25ac22b8-001"
+    "evidence/20261205T052029Z-0ee1fadb-001-a",
+    "evidence/20261205T052034Z-0ee1fadb-001-a",
+    "evidence/20261205T052039Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1217,14 +1253,15 @@
     "TST-M4-DHCP",
     "TST-M4-ICMP-ECHO",
     "TST-M4-UDP-ECHO",
-    "TST-M4-NET-NO-INTERNET"
+    "TST-M4-NET-NO-INTERNET",
+    "TST-M4-NET-CLIENT-DROP"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220644Z-25ac22b8-001",
-    "evidence/20261108T220652Z-25ac22b8-001",
-    "evidence/20261108T220700Z-25ac22b8-001",
-    "evidence/20261108T220709Z-25ac22b8-001"
+    "evidence/20261205T052045Z-0ee1fadb-001-a",
+    "evidence/20261205T052050Z-0ee1fadb-001-a",
+    "evidence/20261205T052056Z-0ee1fadb-001-a",
+    "evidence/20261205T052101Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1248,12 +1285,13 @@
    "acceptance": "tcp_echo/tcp_retransmit",
    "test_ids": [
     "TST-M4-TCP-ECHO",
-    "TST-M4-TCP-RETRANSMIT"
+    "TST-M4-TCP-RETRANSMIT",
+    "TST-M4-NET-CLIENT-DROP"
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220717Z-25ac22b8-001",
-    "evidence/20261108T220726Z-25ac22b8-001"
+    "evidence/20261205T052107Z-0ee1fadb-001-a",
+    "evidence/20261205T052113Z-0ee1fadb-001-a"
    ]
   },
   {
@@ -1283,9 +1321,9 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220735Z-25ac22b8-001",
-    "evidence/20261108T220744Z-25ac22b8-001",
-    "evidence/20261108T222036Z-25ac22b8-001"
+    "evidence/20261205T052125Z-0ee1fadb-001-a",
+    "evidence/20261205T052132Z-0ee1fadb-001-a",
+    "evidence/20261205T073315Z-0ee1fadb-001"
    ]
   },
   {
@@ -1315,8 +1353,8 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220754Z-25ac22b8-001",
-    "evidence/20261108T233109Z-2cbdeaad-001"
+    "evidence/20261205T052139Z-0ee1fadb-001-a",
+    "evidence/20261205T060753Z-0ee1fadb-001"
    ]
   },
   {
@@ -1346,7 +1384,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220801Z-25ac22b8-001"
+    "evidence/20261205T051137Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1379,11 +1417,11 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220811Z-25ac22b8-001",
-    "evidence/20261108T220831Z-25ac22b8-001",
-    "evidence/20261108T222040Z-25ac22b8-001",
-    "evidence/20261108T220823Z-25ac22b8-001",
-    "evidence/20261108T221206Z-25ac22b8-001"
+    "evidence/20261205T051145Z-0ee1fadb-001-b",
+    "evidence/20261205T051200Z-0ee1fadb-001-b",
+    "evidence/20261205T073320Z-0ee1fadb-001",
+    "evidence/20261205T051155Z-0ee1fadb-001-b",
+    "evidence/20261205T051456Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1417,11 +1455,11 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T220841Z-25ac22b8-001",
-    "evidence/20261108T220853Z-25ac22b8-001",
-    "evidence/20261108T220913Z-25ac22b8-001",
-    "evidence/20261108T222120Z-25ac22b8-001",
-    "evidence/20261108T220928Z-25ac22b8-001"
+    "evidence/20261205T051207Z-0ee1fadb-001-b",
+    "evidence/20261205T051216Z-0ee1fadb-001-b",
+    "evidence/20261205T051231Z-0ee1fadb-001-b",
+    "evidence/20261205T073449Z-0ee1fadb-001",
+    "evidence/20261205T051243Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1452,10 +1490,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T222057Z-25ac22b8-001",
-    "evidence/20261108T222058Z-25ac22b8-001",
-    "evidence/20261108T222107Z-25ac22b8-001",
-    "evidence/20261108T220945Z-25ac22b8-001"
+    "evidence/20261205T073440Z-0ee1fadb-001",
+    "evidence/20261205T073441Z-0ee1fadb-001",
+    "evidence/20261205T073442Z-0ee1fadb-001",
+    "evidence/20261205T051254Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1489,10 +1527,10 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221000Z-25ac22b8-001",
-    "evidence/20261108T221024Z-25ac22b8-001",
-    "evidence/20261108T222111Z-25ac22b8-001",
-    "evidence/20261108T222119Z-25ac22b8-001"
+    "evidence/20261205T051306Z-0ee1fadb-001-b",
+    "evidence/20261205T051326Z-0ee1fadb-001-b",
+    "evidence/20261205T073447Z-0ee1fadb-001",
+    "evidence/20261205T073448Z-0ee1fadb-001"
    ]
   },
   {
@@ -1532,17 +1570,17 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221135Z-25ac22b8-001",
-    "evidence/20261108T221106Z-25ac22b8-001",
-    "evidence/20261108T221037Z-25ac22b8-001",
-    "evidence/20261108T221605Z-25ac22b8-001",
-    "evidence/20261108T221414Z-25ac22b8-001",
-    "evidence/20261108T221445Z-25ac22b8-001",
-    "evidence/20261108T221517Z-25ac22b8-001",
-    "evidence/20261108T221335Z-25ac22b8-001",
-    "evidence/20261108T221305Z-25ac22b8-001",
-    "evidence/20261108T221225Z-25ac22b8-001",
-    "evidence/20261108T221557Z-25ac22b8-001"
+    "evidence/20261205T051428Z-0ee1fadb-001-b",
+    "evidence/20261205T051402Z-0ee1fadb-001-b",
+    "evidence/20261205T051335Z-0ee1fadb-001-b",
+    "evidence/20261205T051843Z-0ee1fadb-001-b",
+    "evidence/20261205T051702Z-0ee1fadb-001-b",
+    "evidence/20261205T051730Z-0ee1fadb-001-b",
+    "evidence/20261205T051800Z-0ee1fadb-001-b",
+    "evidence/20261205T051616Z-0ee1fadb-001-b",
+    "evidence/20261205T051549Z-0ee1fadb-001-b",
+    "evidence/20261205T051512Z-0ee1fadb-001-b",
+    "evidence/20261205T051837Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1577,8 +1615,8 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261109T000029Z-2cbdeaad-001",
-    "evidence/20261108T222025Z-25ac22b8-001"
+    "evidence/20261205T064015Z-0ee1fadb-001",
+    "evidence/20261205T073024Z-0ee1fadb-001"
    ]
   },
   {
@@ -1611,7 +1649,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221921Z-25ac22b8-001"
+    "evidence/20261205T052148Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1645,8 +1683,8 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221933Z-25ac22b8-001",
-    "evidence/20261108T222111Z-25ac22b8-001"
+    "evidence/20261205T052157Z-0ee1fadb-001-b",
+    "evidence/20261205T073447Z-0ee1fadb-001"
    ]
   },
   {
@@ -1688,15 +1726,15 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221953Z-25ac22b8-001",
-    "evidence/20261108T221959Z-25ac22b8-001",
-    "evidence/20261108T222007Z-25ac22b8-001",
-    "evidence/20261108T221344Z-25ac22b8-001",
-    "evidence/20261108T221902Z-25ac22b8-001",
-    "evidence/20261108T221605Z-25ac22b8-001",
-    "evidence/20261108T221414Z-25ac22b8-001",
-    "evidence/20261108T221445Z-25ac22b8-001",
-    "evidence/20261108T221517Z-25ac22b8-001"
+    "evidence/20261205T052214Z-0ee1fadb-001-b",
+    "evidence/20261205T052219Z-0ee1fadb-001-b",
+    "evidence/20261205T052224Z-0ee1fadb-001-b",
+    "evidence/20261205T051635Z-0ee1fadb-001-b",
+    "evidence/20261205T052133Z-0ee1fadb-001-b",
+    "evidence/20261205T051843Z-0ee1fadb-001-b",
+    "evidence/20261205T051702Z-0ee1fadb-001-b",
+    "evidence/20261205T051730Z-0ee1fadb-001-b",
+    "evidence/20261205T051800Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1729,7 +1767,7 @@
    ],
    "implementation_status": "verified_in_scope",
    "evidence_refs": [
-    "evidence/20261108T221627Z-25ac22b8-001"
+    "evidence/20261205T051901Z-0ee1fadb-001-b"
    ]
   },
   {
@@ -1777,7 +1815,9 @@
    "contract_refs": [
     "docs/contracts/services.md",
     "docs/contracts/session.md",
-    "docs/contracts/boot.md"
+    "docs/contracts/boot.md",
+    "docs/contracts/display.md",
+    "docs/contracts/auth.md"
    ],
    "failure_cases": [
     "الصورة تخرج بعد الفحص الذاتي بدل البقاء على شاشة الدخول",
@@ -1786,14 +1826,29 @@
     "مراقب قصير يقتل جلسة تنتظر auth انتظارًا مشروعًا",
     "شاشة الدخول بالإنجليزية لمستخدم عربي أو كلمة مرور تُكتب بتخطيط غير ظاهر"
    ],
-   "acceptance": "interactive_boot + session_watchdog + session_ar؛ TST-M1-BOOT/NEG/NOBS تبقى PASS بمفتاح الفحص الذاتي",
+   "acceptance": "interactive_boot + session_watchdog + session_ar؛ TST-M1-BOOT/NEG/NOBS تبقى PASS بمفتاح الفحص الذاتي؛ TST-M6-MANIFEST-LINT وTST-M6-SESSION-STRINGS؛ الإخفاق المغلق: TST-M6-HOLD-FAIL-CLOSED (WP-67)، وTST-M6-MANIFEST-TOO-LARGE وTST-M6-LOAD-OUTSIDE-SYSTEM وTST-M6-CONFIG-WRITE-SCOPE (WP-68)، كلها PASS على CI؛ مراقبة الجلسة وتطهيرها وشاشاتها في ثلاث حزم (قسمة WP-64، 2026-11-09): WP-64 التطهير عند الإعادة وإلغاء الرموز (TST-M6-TOKEN-REVOKE، وTST-M5-SESSION-LOSS بأوراكل session.md v1.7)، وWP-71 المراقب وrestart=always (TST-M6-SESSION-WATCHDOG)، وWP-72 الشاشات العربية والشارة (TST-M6-SESSION-AR، TST-M6-SESSION-STRINGS)؛ قسمة 2026-11-10 لخط الميزانية: WP-64 التطهير وإخفاقه المغلق (TST-M5-SESSION-LOSS، TST-M6-PURGE-FAIL-CLOSED)، وWP-73 إلغاء الرموز (TST-M6-TOKEN-REVOKE)؛ قسمة WP-82 في 2026-11-10: فرع إخفاق المدير في الإقلاع التفاعلي (سطر التوقف والشريط بقرص بيان تالف) في WP-84 (TST-M6-BOOT-HALT)",
    "test_ids": [
     "TST-M6-INTERACTIVE-BOOT",
+    "TST-M6-BOOT-HALT",
     "TST-M6-SESSION-WATCHDOG",
-    "TST-M6-SESSION-AR"
+    "TST-M6-SESSION-AR",
+    "TST-M6-MANIFEST-LINT",
+    "TST-M6-HOLD-FAIL-CLOSED",
+    "TST-M6-SESSION-STRINGS",
+    "TST-M6-MANIFEST-TOO-LARGE",
+    "TST-M6-LOAD-OUTSIDE-SYSTEM",
+    "TST-M6-CONFIG-WRITE-SCOPE",
+    "TST-M6-DISPLAYD-BOOT-LOOP",
+    "TST-M6-TOKEN-REVOKE",
+    "TST-M6-PURGE-FAIL-CLOSED",
+    "TST-M6-WAIT-DEADLINE"
    ],
-   "implementation_status": "planned",
-   "evidence_refs": []
+   "implementation_status": "partial",
+   "evidence_refs": [
+    "evidence/20261205T052144Z-0ee1fadb-001-a",
+    "evidence/20261205T073451Z-0ee1fadb-001",
+    "evidence/20261205T052319Z-0ee1fadb-001-a"
+   ]
   },
   {
    "id": "REQ-M6-003",
@@ -1825,14 +1880,18 @@
     "TST-M6-JOB-KILL",
     "TST-M6-PROC-ACCOUNTING",
     "TST-M6-PROC-LIST-REFUSALS",
-    "TST-M6-SHELL-PS"
+    "TST-M6-SHELL-PS",
+    "TST-M6-JOB-BOUND",
+    "TST-M6-JOB-MEMORY"
    ],
-   "implementation_status": "planned",
-   "evidence_refs": []
+   "implementation_status": "partial",
+   "evidence_refs": [
+    "evidence/20261205T052401Z-0ee1fadb-001-a"
+   ]
   },
   {
    "id": "REQ-M6-004",
-   "statement": "نموذج التطبيقات: سجل تطبيقات /APPS، ومدير الخدمات وحده يشغّل التطبيق (LAUNCH) في مهمة الجلسة ويشهد بهويته app:<id>#<n>، وLAUNCH يُقبل من session وdesktop الموثقتين فقط، والتطبيق لا يتصل إلا بما أعلنه، والتشغيل التلقائي للمستخدم، والخروج ينهي مهمة الجلسة",
+   "statement": "نموذج التطبيقات: سجل تطبيقات في /SYSTEM/APPS (ملف <ID>.APP لكل تطبيق، يكتبه البناء ولا تكتبه عملية وقت التشغيل؛ ADR-0023)، ومدير الخدمات وحده يشغّل التطبيق (LAUNCH) في مهمة الجلسة ويشهد بهويته app:<id>#<n>، وLAUNCH يُقبل من session وdesktop الموثقتين فقط، والتطبيق لا يتصل إلا بما أعلنه، والتشغيل التلقائي للمستخدم، والخروج ينهي مهمة الجلسة",
    "rationale": "DEC-005 (المدير يسمسر التشغيل والهوية)؛ session.md §8 (الخروج لا ينهي عمليات المستخدم)؛ ADR-0019:49؛ OS-EXEC-AR §20 M6 (اربط كل زر بعملية فعلية)",
    "source": "OS-EXEC-AR 3.2 §20 M6، DEC-005",
    "origin": "user_requirement",
@@ -1854,12 +1913,23 @@
     "تطبيق يتجاهل الإغلاق يبقى بعد الخروج",
     "سجل تالف يُسقط المدير"
    ],
-   "acceptance": "app_launch + logout_kills + launch_denied + app_registry_fuzz",
+   "acceptance": "app_launch + logout_kills + launch_denied + app_registry_fuzz + app_spawn + app_connect_denied + session_job + launch_rate + session_gate + session_restart + manager_killed + manager_stop",
    "test_ids": [
     "TST-M6-APP-LAUNCH",
     "TST-M6-LOGOUT-KILLS",
     "TST-M6-LAUNCH-DENIED",
-    "TST-M6-APP-REGISTRY-FUZZ"
+    "TST-M6-APP-REGISTRY-FUZZ",
+    "TST-M6-APP-SPAWN",
+    "TST-M6-APP-CONNECT-DENIED",
+    "TST-M6-SESSION-JOB",
+    "TST-M6-JOB-BOUND",
+    "TST-M6-LAUNCH-RATE",
+    "TST-M6-SESSION-GATE",
+    "TST-M6-SESSION-RESTART",
+    "TST-M6-JOB-MEMORY",
+    "TST-M6-MANAGER-KILLED",
+    "TST-M6-MANAGER-STOP",
+    "TST-M6-ENDED-REPLY"
    ],
    "implementation_status": "planned",
    "evidence_refs": []
@@ -1919,16 +1989,21 @@
     "الأعمدة لا تنعكس في RTL",
     "إعلان القارئ يختلف بين إقلاعين"
    ],
-   "acceptance": "ui_unit + ui_pointer + listview_unit + listview_a11y + listview_rtl؛ KEYBOARD-NAV/A11Y-TREE/ARABIC-UI بلا انحدار",
+   "acceptance": "ui_unit + ui_confirm (TST-M6-UI-CONFIRM، WP-80) + ui_pointer + listview_unit + ui_panes (TST-M6-UI-PANES، WP-86) + listview_a11y + listview_rtl؛ KEYBOARD-NAV/A11Y-TREE/ARABIC-UI بلا انحدار",
    "test_ids": [
     "TST-M6-UI-UNIT",
+    "TST-M6-UI-CONFIRM",
     "TST-M6-UI-POINTER",
     "TST-M6-LISTVIEW-UNIT",
+    "TST-M6-UI-PANES",
     "TST-M6-LISTVIEW-A11Y",
     "TST-M6-LISTVIEW-RTL"
    ],
-   "implementation_status": "planned",
-   "evidence_refs": []
+   "implementation_status": "partial",
+   "evidence_refs": [
+    "evidence/20261205T073452Z-0ee1fadb-001",
+    "evidence/20261205T073453Z-0ee1fadb-001"
+   ]
   },
   {
    "id": "REQ-M6-007",
@@ -1961,7 +2036,8 @@
     "TST-M6-START-ARABIC",
     "TST-M6-START-FAIL",
     "TST-M6-RESTART-PERSIST",
-    "TST-M6-POWER-DENIED"
+    "TST-M6-POWER-DENIED",
+    "TST-M6-RTC-READ"
    ],
    "implementation_status": "planned",
    "evidence_refs": []
@@ -2425,6 +2501,39 @@
    ],
    "implementation_status": "planned",
    "evidence_refs": []
+  },
+  {
+   "id": "REQ-M0-006",
+   "statement": "أصل الدليل وفحص الاستيراد: لا يُستورد دليل CI إلا من تشغيل ناجح لسير العمل verify أو mutants رأسه سلف للرأس الحالي؛ يحمل run.json هوية المشغّل وتشغيله (worker من تعداد مغلق، وكائن ci)، ويحمل ملف جانبي import.json إيصال الاستيراد (التشغيل، الخلاصة، الرأس، المحاولة، سير العمل، التزام فرع الأدلة، المستورد، الوقت) وفق مخططه، دون المساس بـrun.json؛ وأي حكم PASS بإصدار 1.1.0 بلا إيصال خطأ صارم أيًا كان العامل المعلن؛ وتُسجَّل dirty_state وdirty_paths بصدق عند بداية التشغيل",
+   "rationale": "PLAN-ANSWER §2.8: الأدلة المستوردة من CI تحمل worker=interactive-agent وdirty_state=true، ولتشغيلَين ملغيَين فرعا أدلة منشوران؛ البند 22.6 يشترط تسجيل المنفذ والمراجع بهويتين مختلفتين",
+   "source": "OS-EXEC-AR 3.2 §7.2، §22.6؛ docs/PLAN-ANSWER.md §2.8، §5.3 (4)",
+   "origin": "derived",
+   "priority": "must",
+   "release": "R1",
+   "stage": "M0",
+   "dependencies": [
+    "REQ-M0-002",
+    "REQ-M0-005"
+   ],
+   "contract_refs": [],
+   "failure_cases": [
+    "استيراد دليل من تشغيل ملغى أو فاشل",
+    "دليل بلا هوية منشئ أو بهوية زائفة",
+    "إعادة كتابة run.json بعد إنتاجه",
+    "dirty_state لا يطابق الشجرة",
+    "استيراد من سير عمل غير verify أو mutants",
+    "حكم PASS محلي بإصدار 1.1.0 يُلتزَم بلا إيصال استيراد (ادعاء ذاتي بالعامل)",
+    "إيصال استيراد ناقص أو تالف أو بمحاولة أو رأس أو سير عمل يخالف run.json",
+    "تقادم المقيّم خارج مدخلات الحكم: خارج هذا المتطلب؛ مقترح لـWP-66 وTST-M6-STALE-GATE (PLAN-ANSWER §1.3) ولا سجل لهما بعد"
+   ],
+   "acceptance": "TST-M0-007 PASS على CI؛ validate-records --strict بلا أخطاء بعد الاستيراد بالأداة المفحوصة",
+   "test_ids": [
+    "TST-M0-007"
+   ],
+   "implementation_status": "verified_in_scope",
+   "evidence_refs": [
+    "evidence/20261205T073132Z-0ee1fadb-001"
+   ]
   }
  ]
 }

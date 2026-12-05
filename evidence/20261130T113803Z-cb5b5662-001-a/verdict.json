@@ -1,0 +1,25 @@
+{
+ "schema_version": "1.0.0",
+ "run_id": "20261130T113803Z-cb5b5662-001-a",
+ "test_id": "TST-M4-HASH-VECTORS",
+ "verdict": "PASS",
+ "oracle": "nawah-crypto's SHA-256 (FIPS 180-4 examples incl. the two-block message and the empty message, incremental = one-shot), HMAC-SHA-256 (RFC 4231 test cases 1, 2, 6, 7) and PBKDF2-HMAC-SHA-256 (RFC 7914 §11, 1 and 80000 iterations) known answers pass on the host (4 tests, 0 failed); the guest repeats them in the auth service (TST-M4-LOGIN)",
+ "expected": "exit 0 + 'test result: ok. 4 passed; 0 failed'",
+ "observed": "exit=0; tail=   Doc-tests nawah_crypto",
+ "inputs_digest": "30d9e834a5cfed0e0245f2dc98e948394dfeb491eafb52066df9f569fa29ffc2",
+ "inputs": {
+  ".github/workflows/verify.yml": "725a436b508f456c9779f627d52c8714dc90249fc86cabd0b0f4e4a38e90624f",
+  ".github/workflows/mutants.yml": "8534366a50691cbbf6e9ab647710615586ca9ba7fe8df33e1cdfb4271c49095a",
+  "tools/project.py": "124b54401b348faa2cfca14a414d11defaad1423a5ad54c75894efd96166f787",
+  "tools/screen.py": "86126df58a4ca5c38a0a3c7ecdd371aeb794f3bfba3919ed3dae2b01dc02b92a",
+  "tools/transcript.py": "d09c12b68112fb0d0cbca55080fad5bc88c2f18948cbe15c0ac2738b97e57ff2",
+  "tools/fat32.py": "56e020e2ae03acdfdfb0611997a9817dab1774477eaae4785d24dc365daed871",
+  "tools/schemas_gen.py": "aa4b6f9327a73a2bbf9f62b178a733394eb4a0d9c58787b06fcb2d8bc8427ae1",
+  "tools/text_check.py": "72f5d63114ca5cc87f5c27a15bf8077a833d5f15d2c199d708a1f4ca4a714c38",
+  "user/nawah-crypto/src/lib.rs": "3d5e62a39d671aee5aafd7f138b824baae16a5e80c3722a6bf02ea9fffa4ceb4",
+  "user/nawah-crypto/Cargo.toml": "7917ffc5e3ce43826ef2a5e81af1227f60fba6aba189c9584350fcee584c7717",
+  "Cargo.toml": "ed0cc732713b90b52fbca68ab637d155a3ea4118ac5afd0b24e1b4412b1f5711",
+  "Cargo.lock": "02e2767bdd95dd566c1c7c9dfe0959c2a34c147fd0978f96fcabc4ca2d810884"
+ },
+ "claim_tag": "source_backed_fact"
+}

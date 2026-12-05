@@ -1,0 +1,15 @@
+{
+ ".github/workflows/verify.yml": "a41095779dee2a201845fe695ad107df49dd8e99c58e54a005d09e35e6e5ec73",
+ ".github/workflows/mutants.yml": "8534366a50691cbbf6e9ab647710615586ca9ba7fe8df33e1cdfb4271c49095a",
+ "tools/project.py": "bef86657956031e38cba02468437d81dd9e47c650575f71be1b2ee274a2ed3e5",
+ "tools/screen.py": "86126df58a4ca5c38a0a3c7ecdd371aeb794f3bfba3919ed3dae2b01dc02b92a",
+ "tools/transcript.py": "d09c12b68112fb0d0cbca55080fad5bc88c2f18948cbe15c0ac2738b97e57ff2",
+ "tools/fat32.py": "56e020e2ae03acdfdfb0611997a9817dab1774477eaae4785d24dc365daed871",
+ "tools/schemas_gen.py": "aa4b6f9327a73a2bbf9f62b178a733394eb4a0d9c58787b06fcb2d8bc8427ae1",
+ "tools/text_check.py": "72f5d63114ca5cc87f5c27a15bf8077a833d5f15d2c199d708a1f4ca4a714c38",
+ "boot/e0/main.c": "3c4fcd65b04f783de7322208667e59b84a8a2fb72c737394580d221f3195bea3",
+ "boot/common/efi.h": "3015acd6e82e7065b1ed8ad6daaa6b1a2451dd9d565e0db50db664f62f19fdad",
+ "boot/common/serial.h": "1b50bb95c63a40227ce3d821b080f0a04f4db9ca63d271c08e97b3954087ae10",
+ "platform/pc-qemu-e0/target.json": "7da1672c73559abea5d7cedbcc6a090b871c5d307f2702a31f392b79c267d382",
+ "evidence/20261205T020455Z-df80df95-001-a/artifact/E0.EFI": "bd8299dd40ff933d8faf211f26fa5397208904a66e2e68d2467ce8eff1eceafe"
+}

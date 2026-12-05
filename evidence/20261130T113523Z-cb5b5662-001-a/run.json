@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261130T113523Z-cb5b5662-001-a",
+ "started_at": "2026-11-30T11:35:23+00:00",
+ "finished_at": "2026-11-30T11:35:58+00:00",
+ "source_revision": "cb5b5662a4160a2dd2508bed493a90b2d38c6a99",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M0-001",
+ "commands": [
+  "python3 -I tests/test_validate_records.py"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46407575773",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "pull_request",
+  "sha": "cb5b5662a4160a2dd2508bed493a90b2d38c6a99",
+  "head_sha": "51d3e21300d2388f557886ec0b121bc94d2c804e",
+  "ref": "refs/pull/23/merge"
+ }
+}

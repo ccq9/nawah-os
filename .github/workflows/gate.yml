@@ -1,0 +1,57 @@
+# The stage gate on CI (WP-194 round 2, the owner's controls 1 and 2): `validate-records --gate`
+# at every pull request, push to main and dispatch, on the committed head itself (never a pull
+# request's merge commit), with the
+# history the gate reads fetched by sha and without blobs (they come on demand). No adoption, no
+# publish: it judges the tree as committed, and verify's run and its conclusion do not depend on
+# it. The rule it serves: main moves only to a head whose `gate` check is green (proposed as a
+# required check; the protection rules are the owner's to set). The job fails closed on every event (WP-194 round 3: no job-level error waiver,
+# whose display on GitHub nobody verified; a red gate shown green is the dangerous direction): this
+# workflow's run is red at every head where the gate does not hold, a head between closes included
+# (source_revision behind it), and verify's run, another workflow, is untouched. The job's limit,
+# 25 min: Toolchain 15 x 1.2 = 18 plus the checkout of the evidence tree (2 min 12 s on run
+# 46281857012) = 20.2, with room for the fetch and the gate (StepBudget in tests/test_ci_workflows.py).
+name: gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read  # the runs and jobs of the cited evidence (the API reads of --gate)
+  checks: read  # the publishing job's ci-evidence-manifest annotation
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Toolchain (Python modules of the validator)
+        timeout-minutes: 15
+        run: |
+          end=$((SECONDS + 840))
+          retry() { t=$1; shift; for i in 1 2; do s=$SECONDS; [ "$t" -le $((end - s)) ] || t=$((end - s)); [ "$t" -gt 0 ] || break; timeout -k 10 "$t" "$@" && return 0; rc=$?; echo "::warning title=Toolchain::attempt $i of 2 ended rc=$rc after $((SECONDS-s)) s of $t, $(ls /var/cache/apt/archives | grep -c 'deb$') packages fetched: $*"; sleep 10; done; [ $((end - SECONDS)) -gt 0 ] || { echo "::error title=Toolchain::the step's 840 s ran out (cap 900 s): $*"; exit 1; }; return 1; }
+          if ! retry 100 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 update -qq || ! retry 100 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 install --download-only -y -qq python3-jsonschema python3-yaml; then
+            echo "::warning title=Toolchain::the runner's mirror failed twice; fetching from archive.ubuntu.com"
+            sudo sed -i 's#://[a-z0-9.-]*\.archive\.ubuntu\.com/#://archive.ubuntu.com/#g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
+            retry 300 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 update -qq || { echo "::error title=Toolchain::the package index: apt-get update failed twice on archive.ubuntu.com after the runner's mirror failed"; exit 1; }
+            retry 300 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 install --download-only -y -qq python3-jsonschema python3-yaml || { echo "::error title=Toolchain::failed twice from archive.ubuntu.com: apt-get install --download-only"; exit 1; }
+          fi
+          retry 300 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 install -y -qq python3-jsonschema python3-yaml || { echo "::error title=Toolchain::failed twice: apt-get install -y"; exit 1; }
+          python3 -c "import jsonschema, yaml; print('jsonschema', jsonschema.__version__)"
+      - name: History the gate reads (source_revision, by sha, without blobs)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch -q --no-tags --filter=blob:none --deepen=200 origin "$HEAD_SHA"
+      - name: "validate-records --gate (the stage gate's check: nothing stale, every cited run bound to source_revision and to its run's manifest)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/project.py validate-records --gate

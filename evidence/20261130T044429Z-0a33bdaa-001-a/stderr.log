@@ -1,0 +1,86 @@
+test_a_phase_forbidden_marker_in_its_received_console_transcript_fails (__main__.CmdBoot.test_a_phase_forbidden_marker_in_its_received_console_transcript_fails) ... ok
+test_a_phase_timeout_bounds_that_phase (__main__.CmdBoot.test_a_phase_timeout_bounds_that_phase) ... ok
+test_a_retry_after_qemu_died_gets_a_fresh_console_session (__main__.CmdBoot.test_a_retry_after_qemu_died_gets_a_fresh_console_session) ... ok
+test_console_failures_of_every_phase_are_kept (__main__.CmdBoot.test_console_failures_of_every_phase_are_kept) ... ok
+test_disk_files_of_a_phase_rebuild_its_disk (__main__.CmdBoot.test_disk_files_of_a_phase_rebuild_its_disk) ... ok
+test_ends_by_monitor_in_a_later_phase (__main__.CmdBoot.test_ends_by_monitor_in_a_later_phase) ... ok
+test_ends_by_monitor_in_one_run (__main__.CmdBoot.test_ends_by_monitor_in_one_run) ... ok
+test_every_phase_keeps_its_console_transcript (__main__.CmdBoot.test_every_phase_keeps_its_console_transcript) ... ok
+test_forbidden_marker_in_the_received_console_transcript_fails (__main__.CmdBoot.test_forbidden_marker_in_the_received_console_transcript_fails) ... ok
+test_received_is_the_guests_bytes_only (__main__.ConsoleReceived.test_received_is_the_guests_bytes_only) ... ok
+test_a_case_level_verb_outside_the_list_is_refused_before_any_boot (__main__.MonitorAllowList.test_a_case_level_verb_outside_the_list_is_refused_before_any_boot) ... ok
+test_a_line_is_matched_whole_and_holds_no_control_character (__main__.MonitorAllowList.test_a_line_is_matched_whole_and_holds_no_control_character) ... ok
+test_a_monitor_that_is_not_a_step_object_is_refused_before_any_boot (__main__.MonitorAllowList.test_a_monitor_that_is_not_a_step_object_is_refused_before_any_boot) ... ok
+test_a_phase_level_verb_outside_the_list_is_refused_before_any_boot (__main__.MonitorAllowList.test_a_phase_level_verb_outside_the_list_is_refused_before_any_boot) ... ok
+test_a_screendump_names_only_the_runs_screen (__main__.MonitorAllowList.test_a_screendump_names_only_the_runs_screen) ... ok
+test_a_step_without_a_commands_list_is_refused_before_any_boot (__main__.MonitorAllowList.test_a_step_without_a_commands_list_is_refused_before_any_boot) ... ok
+test_every_committed_case_and_phase_complies (__main__.MonitorAllowList.test_every_committed_case_and_phase_complies) ... ok
+test_phases_that_are_not_a_list_of_objects_are_refused_before_any_boot (__main__.MonitorAllowList.test_phases_that_are_not_a_list_of_objects_are_refused_before_any_boot) ... ok
+test_the_allowed_forms_are_accepted (__main__.MonitorAllowList.test_the_allowed_forms_are_accepted) ... ok
+test_the_boot_oracles_monitor_is_checked (__main__.MonitorAllowList.test_the_boot_oracles_monitor_is_checked) ... ok
+test_the_forms_are_pinned_to_what_the_committed_cases_use (__main__.MonitorAllowList.test_the_forms_are_pinned_to_what_the_committed_cases_use) ... ok
+test_ends_by_monitor_quit (__main__.MonitorSteps.test_ends_by_monitor_quit) ... ok
+test_key_held_across_steps_through_qmp (__main__.MonitorSteps.test_key_held_across_steps_through_qmp) ... ok
+test_later_step_needs_its_own_marker (__main__.MonitorSteps.test_later_step_needs_its_own_marker) ... ok
+test_qmp_link_recovers_after_a_failed_connect (__main__.MonitorSteps.test_qmp_link_recovers_after_a_failed_connect) ... ok
+test_qmp_without_server_is_reported (__main__.MonitorSteps.test_qmp_without_server_is_reported) ... ok
+test_serial_substitution (__main__.MonitorSteps.test_serial_substitution) ... ok
+test_since_previous_ignores_an_earlier_marker (__main__.MonitorSteps.test_since_previous_ignores_an_earlier_marker) ... ok
+test_single_step (__main__.MonitorSteps.test_single_step) ... ok
+test_steps_in_order (__main__.MonitorSteps.test_steps_in_order) ... ok
+test_timeout_kills_qemu (__main__.MonitorSteps.test_timeout_kills_qemu) ... ok
+test_a_volume_file_named_twice_is_refused_by_its_name (__main__.PrepareDiskFiles.test_a_volume_file_named_twice_is_refused_by_its_name) ... ok
+test_bad_entries_are_refused (__main__.PrepareDiskFiles.test_bad_entries_are_refused) ... ok
+test_files_replace_the_manifest_and_the_manager (__main__.PrepareDiskFiles.test_files_replace_the_manifest_and_the_manager) ... ok
+test_no_files_keeps_the_volume (__main__.PrepareDiskFiles.test_no_files_keeps_the_volume) ... ok
+test_a_crate_is_recorded_only_with_its_cargo_toml (__main__.PrepareDiskRegistry.test_a_crate_is_recorded_only_with_its_cargo_toml) ... ok
+test_a_disk_files_override_wins_and_the_record_names_its_bytes (__main__.PrepareDiskRegistry.test_a_disk_files_override_wins_and_the_record_names_its_bytes) ... ok
+test_a_kept_disk_is_not_remade (__main__.PrepareDiskRegistry.test_a_kept_disk_is_not_remade) ... ok
+test_a_kept_preparation_without_a_disk_makes_one (__main__.PrepareDiskRegistry.test_a_kept_preparation_without_a_disk_makes_one) ... ok
+test_a_record_the_check_refuses_leaves_neither_file (__main__.PrepareDiskRegistry.test_a_record_the_check_refuses_leaves_neither_file) ... ok
+test_a_record_the_schema_refuses_leaves_neither_file (__main__.PrepareDiskRegistry.test_a_record_the_schema_refuses_leaves_neither_file) ... ok
+test_a_refusal_or_a_failed_volume_leaves_no_old_record_or_disk (__main__.PrepareDiskRegistry.test_a_refusal_or_a_failed_volume_leaves_no_old_record_or_disk) ... Traceback (most recent call last):
+  File "/tmp/tmp_937ogzs/tools/fat32.py", line 1092, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/tmp_937ogzs/tools/fat32.py", line 1087, in main
+    return {"format": cmd_format, "ls": cmd_ls, "cat": cmd_cat, "verify": cmd_verify, "check": cmd_check, "fsck-faulted": cmd_fsck_faulted, "expect": cmd_expect,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp_937ogzs/tools/fat32.py", line 374, in cmd_format
+    parent = img.entry_cluster(r[1])
+                               ~^^^
+TypeError: 'NoneType' object is not subscriptable
+ok
+test_a_run_tree_of_another_repository_makes_no_volume (__main__.PrepareDiskRegistry.test_a_run_tree_of_another_repository_makes_no_volume) ... ok
+test_a_source_changed_before_the_volume_is_made_is_refused (__main__.PrepareDiskRegistry.test_a_source_changed_before_the_volume_is_made_is_refused) ... ok
+test_a_tree_and_a_worktree_of_it_give_their_own_revision (__main__.PrepareDiskRegistry.test_a_tree_and_a_worktree_of_it_give_their_own_revision) ... ok
+test_a_tree_without_a_revision_makes_no_volume (__main__.PrepareDiskRegistry.test_a_tree_without_a_revision_makes_no_volume) ... ok
+test_an_app_file_outside_the_registry_directory_is_no_entry (__main__.PrepareDiskRegistry.test_an_app_file_outside_the_registry_directory_is_no_entry) ... ok
+test_an_elf_no_entry_names_keeps_its_system_path (__main__.PrepareDiskRegistry.test_an_elf_no_entry_names_keeps_its_system_path) ... ok
+test_an_entry_a_case_places_may_not_take_a_system_binary (__main__.PrepareDiskRegistry.test_an_entry_a_case_places_may_not_take_a_system_binary) ... ok
+test_an_entry_may_not_take_a_system_binary (__main__.PrepareDiskRegistry.test_an_entry_may_not_take_a_system_binary) ... ok
+test_an_entry_removed_after_the_decision_is_refused (__main__.PrepareDiskRegistry.test_an_entry_removed_after_the_decision_is_refused) ... ok
+test_an_entry_rewritten_after_the_decision_is_refused (__main__.PrepareDiskRegistry.test_an_entry_rewritten_after_the_decision_is_refused) ... ok
+test_an_entry_the_guests_parser_refuses_names_no_image (__main__.PrepareDiskRegistry.test_an_entry_the_guests_parser_refuses_names_no_image) ... ok
+test_an_entry_whose_image_no_crate_builds_or_that_names_none (__main__.PrepareDiskRegistry.test_an_entry_whose_image_no_crate_builds_or_that_names_none) ... ok
+test_an_entrys_duplicates_are_listed (__main__.PrepareDiskRegistry.test_an_entrys_duplicates_are_listed) ... ok
+test_an_entrys_image_is_at_its_elf_path_alone (__main__.PrepareDiskRegistry.test_an_entrys_image_is_at_its_elf_path_alone) ... ok
+test_an_image_changed_during_the_registry_read_back_is_refused (__main__.PrepareDiskRegistry.test_an_image_changed_during_the_registry_read_back_is_refused) ... ok
+test_same_inputs_same_digest (__main__.PrepareDiskRegistry.test_same_inputs_same_digest) ... ok
+test_the_build_record_matches_the_volume (__main__.PrepareDiskRegistry.test_the_build_record_matches_the_volume) ... ok
+test_the_committed_entries_name_no_system_binary (__main__.PrepareDiskRegistry.test_the_committed_entries_name_no_system_binary) ... ok
+test_the_host_folds_ascii_alone (__main__.PrepareDiskRegistry.test_the_host_folds_ascii_alone) ... ok
+test_the_recipe_is_in_the_order_the_volume_was_given (__main__.PrepareDiskRegistry.test_the_recipe_is_in_the_order_the_volume_was_given) ... ok
+test_the_record_holds_the_volumes_bytes_not_the_sources_after (__main__.PrepareDiskRegistry.test_the_record_holds_the_volumes_bytes_not_the_sources_after) ... ok
+test_the_record_names_the_volume (__main__.PrepareDiskRegistry.test_the_record_names_the_volume) ... ok
+test_the_revision_is_this_trees_alone (__main__.PrepareDiskRegistry.test_the_revision_is_this_trees_alone) ... ok
+test_the_seventeenth_entry_in_volume_order_is_refused (__main__.PrepareDiskRegistry.test_the_seventeenth_entry_in_volume_order_is_refused) ... ok
+test_the_source_revision_is_the_trees (__main__.PrepareDiskRegistry.test_the_source_revision_is_the_trees) ... ok
+test_the_system_binaries_are_read_from_the_manifests_the_volume_takes (__main__.PrepareDiskRegistry.test_the_system_binaries_are_read_from_the_manifests_the_volume_takes) ... ok
+test_the_verdicts_inputs_hold_the_tools_the_cases_run (__main__.PrepareDiskRegistry.test_the_verdicts_inputs_hold_the_tools_the_cases_run) ... ok
+test_two_entries_naming_one_image (__main__.PrepareDiskRegistry.test_two_entries_naming_one_image) ... ok
+
+----------------------------------------------------------------------
+Ran 70 tests in 70.074s
+
+OK

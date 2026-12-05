@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261205T041126Z-df80df95-001",
+ "started_at": "2026-12-05T04:11:26+00:00",
+ "finished_at": "2026-12-05T04:11:28+00:00",
+ "source_revision": "df80df95ca2045911a2b57c391115565240eca84",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M5-GLYPHS",
+ "commands": [
+  "python3 -I tests/test_text.py Glyphs"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "47464960313",
+  "run_attempt": 1,
+  "workflow": "mutants",
+  "event": "workflow_dispatch",
+  "sha": "df80df95ca2045911a2b57c391115565240eca84",
+  "head_sha": "df80df95ca2045911a2b57c391115565240eca84",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}

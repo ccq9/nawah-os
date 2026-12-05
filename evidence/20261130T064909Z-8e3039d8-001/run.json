@@ -1,0 +1,34 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261130T064909Z-8e3039d8-001",
+ "started_at": "2026-11-30T06:49:08+00:00",
+ "finished_at": "2026-11-30T06:49:09+00:00",
+ "source_revision": "8e3039d817197a8f3f7b5aa22921c959588b100b",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-UI-CONFIRM",
+ "commands": [
+  "cargo test --offline --release -p libui --target x86_64-unknown-linux-gnu --test confirm"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "46352697478",
+  "run_attempt": 1,
+  "workflow": "mutants",
+  "event": "workflow_dispatch",
+  "sha": "8e3039d817197a8f3f7b5aa22921c959588b100b",
+  "head_sha": "8e3039d817197a8f3f7b5aa22921c959588b100b",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$comment": "build/<target>/build-record.json (WP-189): every file put on the volume, in the order it was put there, with its source under the tree and its sha256, and the sha256 of the volume as made (volume_sha256), and every registry entry (*.APP on the volume) as the guest's parser reads it: its refusal, or the image its elf= names, the crate whose build output the placed bytes are, their sha256 and the other volume paths of the same bytes. project.py check_build_record checks what this schema cannot: one line per volume path, and each entry's digests equal to its recipe lines.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "target",
+  "source_revision",
+  "build_id",
+  "volume_sha256",
+  "recipe",
+  "entries"
+ ],
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "pattern": "^1\\.0\\.0$(?!\\n)"
+  },
+  "target": {
+   "type": "string",
+   "minLength": 1
+  },
+  "source_revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{7,64}$(?!\n)"
+  },
+  "build_id": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1
+  },
+  "volume_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$(?!\\n)"
+  },
+  "recipe": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "volume_path",
+     "source",
+     "sha256"
+    ],
+    "properties": {
+     "volume_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
+     },
+     "source": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+     }
+    }
+   }
+  },
+  "entries": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "entry_path",
+     "entry_sha256",
+     "image_path",
+     "crate",
+     "image_sha256",
+     "refused",
+     "duplicates"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "entry_path": {
+      "type": "string",
+      "pattern": "^SYSTEM/APPS/[^/\\n]+\\.APP$(?!\n)"
+     },
+     "entry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+     },
+     "image_path": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^SYSTEM/APPS/[A-Z0-9_]{1,8}\\.ELF$(?!\n)"
+     },
+     "crate": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^user/apps/[a-z0-9_]{1,8}$(?!\n)"
+     },
+     "image_sha256": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+     },
+     "refused": {
+      "enum": [
+       null,
+       "TOO_LARGE",
+       "TRUNCATED",
+       "BAD_UTF8",
+       "CONTROL_BYTE",
+       "SYNTAX",
+       "UNKNOWN_KEY",
+       "DUP_KEY",
+       "MISSING_KEY",
+       "BAD_ID",
+       "RESERVED_ID",
+       "BAD_ELF",
+       "BAD_NAME",
+       "BAD_DEPS",
+       "DEP_NOT_ALLOWED",
+       "FILE_NAME",
+       "DUP_ID",
+       "TOO_MANY"
+      ]
+     },
+     "duplicates": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$(?!\\n)"
+      }
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "refused": {
+         "type": "string"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "image_path": {
+         "type": "null"
+        },
+        "crate": {
+         "type": "null"
+        },
+        "image_sha256": {
+         "type": "null"
+        },
+        "duplicates": {
+         "maxItems": 0
+        }
+       }
+      },
+      "else": {
+       "properties": {
+        "image_path": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "image_sha256": {
+         "type": "null"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "crate": {
+         "type": "null"
+        },
+        "duplicates": {
+         "maxItems": 0
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

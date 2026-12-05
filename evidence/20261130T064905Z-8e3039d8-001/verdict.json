@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.0.0",
+ "run_id": "20261130T064905Z-8e3039d8-001",
+ "test_id": "TST-M5-SCREEN-TOOL",
+ "verdict": "PASS",
+ "oracle": "tools/screen.py desktop against a synthetic PPM: a pixel check passes on its colour and fails on another; a window hash equals the FNV-1a 64 of the rectangle's R,G,B bytes and fails when a pixel differs; a rectangle outside the image fails without crashing; an ink check finds a field's text against the side asked and fails for the other side, an empty field and a rectangle outside the image (3 cases, OK)",
+ "expected": "exit 0 + 'OK'",
+ "observed": "exit=0; tail=OK",
+ "inputs_digest": "6e0fb707cf3ec61e5dce353f183a7ea746d0edd8e8a6e5984ff51490360f1672",
+ "inputs": {
+  ".github/workflows/verify.yml": "725a436b508f456c9779f627d52c8714dc90249fc86cabd0b0f4e4a38e90624f",
+  ".github/workflows/mutants.yml": "8534366a50691cbbf6e9ab647710615586ca9ba7fe8df33e1cdfb4271c49095a",
+  "tools/project.py": "5b00b201da531982438b0d2d88dc892c7e5c942321edd354097658d604f4a603",
+  "tools/screen.py": "86126df58a4ca5c38a0a3c7ecdd371aeb794f3bfba3919ed3dae2b01dc02b92a",
+  "tools/transcript.py": "d09c12b68112fb0d0cbca55080fad5bc88c2f18948cbe15c0ac2738b97e57ff2",
+  "tools/fat32.py": "56e020e2ae03acdfdfb0611997a9817dab1774477eaae4785d24dc365daed871",
+  "tools/schemas_gen.py": "aa4b6f9327a73a2bbf9f62b178a733394eb4a0d9c58787b06fcb2d8bc8427ae1",
+  "tools/text_check.py": "72f5d63114ca5cc87f5c27a15bf8077a833d5f15d2c199d708a1f4ca4a714c38",
+  "tests/test_screen_tool.py": "f8991e618bb0593f6d325f68e12d7c6c6978ac1d352e1e4cacc8765b2619c07e"
+ },
+ "claim_tag": "source_backed_fact"
+}

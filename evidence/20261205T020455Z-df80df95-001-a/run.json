@@ -1,0 +1,30 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261205T020455Z-df80df95-001-a",
+ "started_at": "2026-12-05T02:04:55+00:00",
+ "finished_at": "2026-12-05T02:05:00+00:00",
+ "source_revision": "df80df95ca2045911a2b57c391115565240eca84",
+ "dirty_state": false,
+ "dirty_paths": [],
+ "host": {
+  "os": "Linux 7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "target": "pc-qemu-e0",
+ "worker": "verification-runner",
+ "purpose": "build",
+ "commands": [
+  "clang -target x86_64-unknown-windows -ffreestanding -fshort-wchar -mno-red-zone -fno-stack-protector -fno-builtin -nostdlib -O2 -Wall -Wextra -Werror -DBUILD_ID=df80df95ca20 -c boot/e0/main.c -o /home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/e0.o",
+  "lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib /home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/e0.o /out:/home/runner/work/nawah-os/nawah-os/build/pc-qemu-e0/E0.EFI"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "47464957853",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "workflow_dispatch",
+  "sha": "df80df95ca2045911a2b57c391115565240eca84",
+  "head_sha": "df80df95ca2045911a2b57c391115565240eca84",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}
