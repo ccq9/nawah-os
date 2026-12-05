@@ -2097,6 +2097,129 @@ class ValidateRecords(unittest.TestCase):
             self.assertEqual(rc, 50, out)
             self.assertIn(f"ERROR project-state: git cannot read {log} at HEAD: the gate fails closed", errors, out)
 
+    def test_append_only_holds_against_every_parent_of_a_merge(self):
+        # WP-198 (the red team's finding of 2026-12-05): a merge's copy of the automation log
+        # starts with the copy of each of its parents, not of some of them; a merge dropping a line
+        # its first or second parent, or any of the three parents of an octopus merge, appended is
+        # refused (the SECURITY mutants M875 to M879); so is one whose first parent appended a line
+        # and added a run directory, read against its first parent before its second (M919).
+        log = project.AUTOMATION_LOG
+        refused = "ERROR project-state: commit {} rewrites " + log + ": after source_revision it is only appended to"
+
+        def merge_of(*appended, first=None, run=False):
+            """A merge whose copy of the log is '{"wp198": 1}' then '{"wp198": 9}'; its first parent
+            appended `first` to '{"wp198": 1}' or kept it (None), and added two files under a run
+            directory if `run`; parent k + 2 appended appended[k] to '{"wp198": 1}' or kept it (None)."""
+            self.state_repo(closed=True)
+            main = git_in_tmp("rev-parse", "--abbrev-ref", "HEAD")
+            (TMP / log).parent.mkdir(parents=True, exist_ok=True)
+            (TMP / log).write_text('{"wp198": 1}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "log")
+            base = git_in_tmp("rev-parse", "HEAD")
+            if first is not None:
+                (TMP / log).write_text('{"wp198": 1}\n' + first)
+                if run:
+                    d = TMP / "evidence" / "20260107T000000Z-0e0e0e0e-001"
+                    d.mkdir(parents=True, exist_ok=True); (d / "x.txt").write_text("x"); (d / "y.txt").write_text("y")
+                git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "parent 1, appending")
+            parents = [git_in_tmp("rev-parse", "HEAD")]
+            for k, line in enumerate(appended, 2):
+                git_in_tmp("checkout", "-q", "--detach", base)
+                if line is None:
+                    git_in_tmp("commit", "-q", "--allow-empty", "-m", f"parent {k}, the log kept")
+                else:
+                    (TMP / log).write_text('{"wp198": 1}\n' + line); git_in_tmp("commit", "-q", "-am", f"parent {k}, appending")
+                parents.append(git_in_tmp("rev-parse", "HEAD"))
+            git_in_tmp("checkout", "-q", main)
+            (TMP / log).write_text('{"wp198": 1}\n{"wp198": 9}\n'); git_in_tmp("add", "-A")
+            merge = git_in_tmp("commit-tree", git_in_tmp("write-tree"), *[a for q in parents for a in ("-p", q)], "-m", "merge")
+            git_in_tmp("reset", "-q", "--hard", merge)
+            self.assertEqual(git_in_tmp("rev-list", "--parents", "-n", "1", "HEAD").split(), [merge, *parents], "the fixture's merge and its parents")
+            return merge
+
+        with self.subTest("control: an octopus merge whose parents keep the log passes"):
+            merge_of(None, None)
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("control: a merge holding the line its second parent appended passes"):
+            merge_of('{"wp198": 9}\n', None)
+            rc, errors, out = self.gate_lines()
+            self.assertEqual((rc, errors), (0, []), out)
+        with self.subTest("a merge dropping the line its first parent appended is refused"):
+            merge = merge_of(None, first='{"wp198": 5}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+        with self.subTest("a merge dropping the line its second parent appended is refused"):
+            merge = merge_of('{"wp198": 2}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+        with self.subTest("an octopus merge dropping the line its first parent appended is refused"):
+            merge = merge_of(None, None, first='{"wp198": 5}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+        with self.subTest("an octopus merge dropping the line its second parent appended is refused"):
+            merge = merge_of('{"wp198": 2}\n', None)
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+        with self.subTest("an octopus merge dropping the line its third parent appended is refused"):
+            merge = merge_of(None, '{"wp198": 3}\n')
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+        with self.subTest("a merge keeping its second parent's line over the line and run directory its first added is refused"):
+            merge = merge_of('{"wp198": 9}\n', first='{"wp198": 5}\n', run=True)
+            rc, errors, out = self.gate_lines()
+            self.assertEqual(rc, 50, out)
+            self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
+
+    def test_append_only_reads_each_change_of_the_log_as_bytes(self):
+        # WP-198 (the red team's pass of 2026-12-05 on the follow-up): the log's rule is read on any
+        # change of it git lists (a commit adding a run directory with it, a change of type) and
+        # compares bytes as a prefix (not containment, not lines); the SECURITY mutants M913-M917 and
+        # M920 (the run directory holds two files, so the log is a commit's third changed path).
+        log = project.AUTOMATION_LOG
+        refused = "ERROR project-state: commit {} rewrites " + log + ": after source_revision it is only appended to"
+        run = Path("evidence") / "20260107T000000Z-0e0e0e0e-001"
+
+        def changed(write, with_run=False):
+            """The log '{"wp198": 1}' committed, then one commit that changes it by write() (and adds two
+            files under a new run directory, whose name sorts before evidence/automation, if with_run)."""
+            self.state_repo(closed=True)
+            (TMP / log).parent.mkdir(parents=True, exist_ok=True)
+            (TMP / log).write_text('{"wp198": 1}\n'); git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "log")
+            write()
+            if with_run:
+                (TMP / run).mkdir(parents=True, exist_ok=True); (TMP / run / "x.txt").write_text("x"); (TMP / run / "y.txt").write_text("y")
+            git_in_tmp("add", "-A"); git_in_tmp("commit", "-q", "-m", "the change")
+            return git_in_tmp("rev-parse", "HEAD")
+
+        def symlink():
+            (TMP / log).unlink(); os.symlink("x", TMP / log)
+
+        cases = (
+            ("control: a commit adding a run directory and appending to the log is not refused by the line",
+             lambda: (TMP / log).write_text('{"wp198": 1}\n{"wp198": 2}\n'), True, False),
+            ("a commit adding a run directory and rewriting the log is refused",
+             lambda: (TMP / log).write_text('{"wp198": 9}\n'), True, True),
+            ("a line put before the log's first is refused",
+             lambda: (TMP / log).write_text('{"wp198": 0}\n{"wp198": 1}\n'), False, True),
+            ("the log made a symbolic link to other text is refused", symlink, False, True),
+            ("the last line's terminator rewritten is refused",
+             lambda: (TMP / log).write_bytes(b'{"wp198": 1}\r\n'), False, True),
+        )
+        for name, write, with_run, is_refused in cases:
+            with self.subTest(name):
+                head = changed(write, with_run)
+                rc, errors, out = self.gate_lines()
+                if (TMP / log).is_symlink():
+                    (TMP / log).unlink()
+                self.assertEqual([l for l in errors if log in l], [refused.format(head[:8])] if is_refused else [], out)
+                if is_refused:
+                    self.assertEqual(rc, 50, out)
+
     # round 5 (R5-1, R5-2): against the record files as source_revision holds them, the claims may
     # not shrink and the newest run of source_revision of each test binds it. The red team's fixture: the honest
     # run 4242 of C gives TST-M0-001 FAIL and TST-M0-002 PASS.

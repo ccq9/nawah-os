@@ -2910,6 +2910,67 @@ MUTANTS = [
      '        c, parents = ids[0], ids[1:]\n',
      '        c, parents = ids[0], []\n',
      ['TST-M0-001'], "SECURITY: a commit's parents are not read: a rewrite of the automation log passes the gate (SF-1)"),
+    # M875-M879 (WP-198, the red team's finding of 2026-12-05 and the auditor's): a merge's parents
+    # beyond the first (M875) or beyond the second (M876) are not read; its last parent alone (M877),
+    # its last two (M878), or its first and last (M879) are.
+    ('M875', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], ids[1:2]\n',
+     ['TST-M0-001'], "SECURITY: a merge's first parent alone is read: a merge dropping a line its second parent appended to the automation log passes the gate"),
+    ('M876', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], ids[1:3]\n',
+     ['TST-M0-001'], "SECURITY: a merge's first two parents alone are read: an octopus merge dropping a line its third parent appended to the automation log passes the gate"),
+    ('M877', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], ids[-1:]\n',
+     ['TST-M0-001'], "SECURITY: a merge's last parent alone is read: a merge dropping a line its first parent appended to the automation log passes the gate"),
+    ('M878', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], ids[-2:]\n',
+     ['TST-M0-001'], "SECURITY: a merge's last two parents alone are read: an octopus merge dropping a line its first parent appended to the automation log passes the gate"),
+    ('M879', 'tools/project.py',
+     '        c, parents = ids[0], ids[1:]\n',
+     '        c, parents = ids[0], ids[1:2] + ids[-1:]\n',
+     ['TST-M0-001'], "SECURITY: a merge's first and last parents alone are read: an octopus merge dropping a line its second parent appended to the automation log passes the gate"),
+    # M913-M918 (WP-198, the red team's pass of 2026-12-05 on the follow-up): the log's rule read on
+    # the first changed path alone (M913), as containment (M914), not on a change of type (M915), as
+    # a prefix without the last terminator (M916) or as equal lines (M917); a merge's diff not read
+    # against each parent (M918).
+    ('M913', 'tools/project.py',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in zip(f[0::2], f[1::2])):\n',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in list(zip(f[0::2], f[1::2]))[:1]):\n',
+     ['TST-M0-001'], "SECURITY: the log's rule is read on a commit's first changed path alone: a commit adding a run directory, whose name sorts first, and rewriting the automation log passes the gate"),
+    ('M914', 'tools/project.py',
+     '            if after is None or any(not after.startswith(b) for b in before):\n',
+     '            if after is None or any(b not in after for b in before):\n',
+     ['TST-M0-001'], "SECURITY: a parent's copy of the automation log contained in the commit's passes as a prefix: a line put before the log's first passes the gate"),
+    ('M915', 'tools/project.py',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in zip(f[0::2], f[1::2])):\n',
+     '        if any(path == AUTOMATION_LOG and status in ("M", "D") for status, path in zip(f[0::2], f[1::2])):\n',
+     ['TST-M0-001'], "SECURITY: a change of type of the automation log is not read: the log made a symbolic link to other text passes the gate"),
+    ('M916', 'tools/project.py',
+     '            if after is None or any(not after.startswith(b) for b in before):\n',
+     '            if after is None or any(not after.startswith(b.rstrip(b"\\n")) for b in before):\n',
+     ['TST-M0-001'], "SECURITY: the parent's copy of the automation log is compared without its last terminator: the last line's terminator rewritten passes the gate"),
+    ('M917', 'tools/project.py',
+     '            if after is None or any(not after.startswith(b) for b in before):\n',
+     '            if after is None or any(not after.startswith(b) and after.splitlines() != b.splitlines() for b in before):\n',
+     ['TST-M0-001'], "SECURITY: the automation log is compared by lines: the last line's terminator rewritten passes the gate"),
+    ('M918', 'tools/project.py',
+     '        t = subprocess.run(["git", "diff-tree", "-r", "-m", "-z", "--no-renames", "--no-commit-id", "--name-status", c, "--", "evidence"],\n',
+     '        t = subprocess.run(["git", "diff-tree", "-r", "-z", "--no-renames", "--no-commit-id", "--name-status", c, "--", "evidence"],\n',
+     ['TST-M0-001'], "SECURITY: a merge's diff is not read against each parent: a merge dropping a line a parent appended to the automation log passes the gate"),
+    # M919, M920 (WP-198, the auditor's fourth reading of the follow-up): the log's rule read on a
+    # commit's last changed path alone (M919) or on its first two (M920).
+    ('M919', 'tools/project.py',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in zip(f[0::2], f[1::2])):\n',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in list(zip(f[0::2], f[1::2]))[-1:]):\n',
+     ['TST-M0-001'], "SECURITY: the log's rule is read on a commit's last changed path alone: a merge keeping its second parent's line over the line and run directory its first parent added passes the gate"),
+    ('M920', 'tools/project.py',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in zip(f[0::2], f[1::2])):\n',
+     '        if any(path == AUTOMATION_LOG and status not in ("", "A") for status, path in list(zip(f[0::2], f[1::2]))[:2]):\n',
+     ['TST-M0-001'], "SECURITY: the log's rule is read on a commit's first two changed paths alone: a commit adding two files under a run directory and rewriting the automation log passes the gate"),
     # M740..M762 (WP-194): the checked import's official run record (A1, A2), the gate's binding to
     # source_revision (B1, B2) and the strict close rule (C2); M763-M767 (the gate claim) went with it in round 2.
     ('M740', 'tools/project.py',
@@ -4244,7 +4305,8 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             # WP-196, the gate asks of a cited run what the import asks (M902 is not: no false record passes).
             "M896", "M897", "M898", "M899", "M900", "M901",
             # WP-198, the examination of the evidence gate.
-            "M733", "M734", "M735", "M736", "M737", "M739",
+            "M733", "M734", "M735", "M736", "M737", "M739", "M875", "M876", "M877", "M878", "M879",
+            "M913", "M914", "M915", "M916", "M917", "M918", "M919", "M920",
             # WP-181, the admission of a case with copies at load (M680 is not: it refuses more).
             "M681", "M682", "M683", "M687", "M688", "M689", "M690", "M691", "M692", "M693", "M694",
             "M695", "M696", "M697", "M779", "M780", "M781", "M782", "M783", "M784",

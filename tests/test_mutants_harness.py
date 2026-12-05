@@ -3233,12 +3233,21 @@ class WorkflowShardMutants(unittest.TestCase):
         # branch (M735; TST-M0-003); the import's call sites of the attempt and repository rules
         # (M736, M737; TST-M0-007); round 2: an absent parent's copy read as unreadable (M738, not
         # SECURITY: an honest merge refused) and a commit's parents lost (M739, SF-1; TST-M0-001);
-        # each SECURITY but M738, the M6 gate, one anchor once.
+        # the red team's finding of 2026-12-05 and the auditor's: a merge's parents beyond the first
+        # (M875) or the second (M876) lost, all but its last (M877), all but its last two (M878), or
+        # its middle one (M879) (TST-M0-001); the red team's pass on the follow-up: the log's rule on
+        # the first changed path alone, as containment, blind to a change of type, without the last
+        # terminator, by lines, a merge's diff not per parent (M913-M918; TST-M0-001); the auditor's
+        # fourth reading: the log's rule on the last changed path alone (M919) or on the first two
+        # (M920; TST-M0-001); each SECURITY but M738, the M6 gate, one anchor once.
         by_id = {m[0]: m for m in mutants.MUTANTS}
         for mid, file, killer in (("M733", "tools/project.py", "TST-M0-001"), ("M734", "tools/project.py", "TST-M0-001"),
                                   ("M735", ".github/workflows/verify.yml", "TST-M0-003"), ("M736", "tools/project.py", "TST-M0-007"),
                                   ("M737", "tools/project.py", "TST-M0-007"), ("M738", "tools/project.py", "TST-M0-001"),
-                                  ("M739", "tools/project.py", "TST-M0-001")):
+                                  ("M739", "tools/project.py", "TST-M0-001"), ("M875", "tools/project.py", "TST-M0-001"),
+                                  ("M876", "tools/project.py", "TST-M0-001"), ("M877", "tools/project.py", "TST-M0-001"),
+                                  ("M878", "tools/project.py", "TST-M0-001"), ("M879", "tools/project.py", "TST-M0-001"),
+                                  *((f"M{n}", "tools/project.py", "TST-M0-001") for n in range(913, 921))):
             m = by_id.get(mid)
             self.assertIsNotNone(m, f"{mid} is not registered")
             self.assertEqual([x[0] for x in mutants.MUTANTS].count(mid), 1, mid)
