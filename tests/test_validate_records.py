@@ -2175,6 +2175,45 @@ class ValidateRecords(unittest.TestCase):
             self.assertEqual(rc, 50, out)
             self.assertEqual([l for l in errors if log in l], [refused.format(merge[:8])], out)
 
+    def test_append_only_reports_each_rewrite_in_the_commit_range(self):
+        self.state_repo(closed=True)
+        log = project.AUTOMATION_LOG
+        path = TMP / log
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        def revision(message, contents, *parents):
+            path.write_bytes(contents)
+            git_in_tmp("add", "--", log)
+            tree = git_in_tmp("write-tree")
+            parent_args = [arg for parent in parents for arg in ("-p", parent)]
+            return git_in_tmp("commit-tree", tree, *parent_args, "-m", message)
+
+        def check_history(tip, expected_rewrites):
+            git_in_tmp("reset", "--hard", "-q", tip)
+            problems = project.Problems(gate=True)
+            project.check_state_revision(source, tip, problems)
+            self.assertCountEqual(problems.errors, [
+                f"project-state: commit {rev[:8]} rewrites {log}: after source_revision it is only appended to"
+                for rev in expected_rewrites
+            ])
+
+        initial = b'{"event":0}\n'
+        common = b'{"event":1}\n'
+        longer = common + b'{"event":2}\n'
+        source = revision("source", initial, git_in_tmp("rev-parse", "HEAD"))
+        with self.subTest("compatible parent logs of different lengths"):
+            left = revision("append", initial + longer, source)
+            right = revision("keep", initial, source)
+            check_history(revision("merge compatible logs", initial + longer, left, right), [])
+
+        with self.subTest("oldest commit, side branch and merge each have their own diagnostic"):
+            oldest = revision("first after source", common, source)
+            left = revision("append on main", longer, oldest)
+            right = revision("replace on side", b'{"event":3}\n', oldest)
+            merge = revision("keep main log", longer, left, right)
+            tip = revision("keep merge log", longer, merge)
+            check_history(tip, [oldest, right, merge])
+
     def test_append_only_reads_each_change_of_the_log_as_bytes(self):
         # WP-198 (the red team's pass of 2026-12-05 on the follow-up): the log's rule is read on any
         # change of it git lists (a commit adding a run directory with it, a change of type) and
