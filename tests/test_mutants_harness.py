@@ -3033,7 +3033,8 @@ class WorkflowShardMutants(unittest.TestCase):
         # Round 2: M822-M829 and M843-M845 (the artifact never resolved from a case with copies,
         # M822, not SECURITY: nothing boots under it; the boot oracle, RT-A; the lab tool's inputs;
         # PATH as the launch resolves it and RT-F; RT-B to RT-E; the misplaced keys), TST-M5-LAB-TOOL.
-        for mid in [f"M{n}" for n in (*range(822, 830), 843, 844, 845)]:
+        # Follow-up X1–X6 exercise copy admission and its refusal record.
+        for mid in [f"M{n}" for n in (*range(822, 830), 843, 844, 845, *range(926, 932))]:
             m = by_id.get(mid)
             self.assertIsNotNone(m, f"{mid} is not registered")
             self.assertEqual([x[0] for x in mutants.MUTANTS].count(mid), 1, mid)

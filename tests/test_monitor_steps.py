@@ -1450,7 +1450,7 @@ class CopiesAdmission(unittest.TestCase):
         or cmd_test on `suite` (its first case through the real cmd_boot, a later one marked reached
         in self.reached): (rc, the boot calls made, the verdicts), run from a directory outside the
         tree. The build record's recipe holds RECIPE (`record` "held"), or it is absent (None) or
-        no JSON ("garbage"). PATH is one directory holding a fake QEMU of each name, outside the
+        invalid JSON ("garbage") or a JSON array (a list). PATH is one directory holding a fake QEMU of each name, outside the
         tree, or inside it (`qemu_in_tree`), or `path(root, away)`; the tree's root holds one too,
         found only through a relative PATH entry."""
         calls, verdicts, self.reached = [], [], []
@@ -1473,6 +1473,8 @@ class CopiesAdmission(unittest.TestCase):
                     {"recipe": [{"volume_path": v, "source": "x", "sha256": "0" * 64} for v in self.RECIPE], "entries": []}))
             elif record == "garbage":
                 (out / "build-record.json").write_text("{not json")
+            elif isinstance(record, list):
+                (out / "build-record.json").write_text(json.dumps(record))
             for d, names in ((root / "bin", QEMUS), (away / "bin", QEMUS), (root, QEMUS[:1])):
                 d.mkdir(exist_ok=True)
                 for name in names:
@@ -1501,7 +1503,7 @@ class CopiesAdmission(unittest.TestCase):
                                         write_run=lambda *a, **k: None, digests_for=lambda *a: {},
                                         keep_artifact=lambda *a: "k", attach_evidence=lambda *a: None,
                                         cmd_boot=one if suite else real,
-                                        write_verdict=lambda d, rid, tid, v, *a, reason=None, **k: verdicts.append((v, reason))):
+                                        write_verdict=lambda d, rid, tid, v, *a, reason=None, **k: verdicts.append((tid, v, reason))):
                 os.chdir(away)
                 try:
                     if suite:
@@ -1519,8 +1521,8 @@ class CopiesAdmission(unittest.TestCase):
     def assertRefused(self, case, needle, **kw):
         rc, calls, verdicts = self.boot(case, **kw)
         self.assertEqual(calls, [], "the case must stop before any image or QEMU start")
-        self.assertEqual([v for v, _ in verdicts], ["ERROR"])
-        reason = verdicts[0][1]
+        self.assertEqual([v for _, v, _ in verdicts], ["ERROR"])
+        reason = verdicts[0][2]
         self.assertTrue(reason.startswith("LAB_ERROR: "), reason)
         self.assertIn(needle, reason)
         self.assertEqual(rc, 1)
@@ -1535,7 +1537,7 @@ class CopiesAdmission(unittest.TestCase):
         # the names compared as written: another name of the same bytes is refused (comment 7344667073)
         reason = self.assertRefused(copies_case(artifact="${OUT}/K.EFI"), "does not run a case with copies yet")
         self.assertNotIn("artifact", reason)
-        for other in ("${OUT}/K2.EFI", "build/fake/K.EFI"):
+        for other in ("${OUT}/K2.EFI", "build/fake/K.EFI", "", None):
             with self.subTest(artifact=other):
                 self.assertRefused(copies_case(artifact=other), f"artifact {other!r} is not the target's own")
 
@@ -1549,6 +1551,8 @@ class CopiesAdmission(unittest.TestCase):
         for arg in ("${DISK}", "--image=${DISK}", "${DISK:no-calc}"):
             with self.subTest(arg=arg):
                 self.assertRefused(copies_case(host_checks=[["python3", "-I", "tools/fat32.py", "ls", arg]]), "a host check names the disk")
+        checks = [["python3", "-V"], ["python3", "-I", "tools/fat32.py", "ls", "${DISK}"]]
+        self.assertRefused(copies_case(host_checks=checks), "a host check names the disk")
 
     def test_malformed_copies_are_refused(self):
         bad_form = "copy 1: replace is not {volume_path, source} with a plain relative source"
@@ -1563,6 +1567,7 @@ class CopiesAdmission(unittest.TestCase):
                  "copy 1: both remove and replace"),
                 ([{"name": "plain", "remove": 5}], "copy 1: remove is not a volume path"),
                 ([{"name": "plain", "replace": "SYSTEM/CALC.ELF=x"}], bad_form),
+                ([{"name": "plain", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "x", "extra": "y"}}], bad_form),
                 ([{"name": "plain", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "../x"}}], bad_form),
                 ([{"name": "plain", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "/etc/passwd"}}], bad_form)):
             with self.subTest(copies=copies):
@@ -1618,7 +1623,7 @@ class CopiesAdmission(unittest.TestCase):
         # comment 7345710134: the next case runs and the suite's exit code stays 1
         a, b = dict(self.full(copies_case()), id="A"), dict(self.full({}), id="B")
         rc, calls, verdicts = self.boot(None, suite=[a, b])
-        self.assertEqual((calls, [v for v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
+        self.assertEqual((calls, [v for _, v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
 
     def test_an_ordinary_case_with_disk_files_keeps_its_path(self):
         # a control (comment 7323299337): no refusal, the case goes on to its boot (M680 fails it)
@@ -1654,8 +1659,8 @@ class CopiesAdmission(unittest.TestCase):
                     rc, calls, verdicts = self.boot(None, suite=[a, b])
                 except BaseException as e:  # noqa: B036 - SystemExit included: the suite must not stop
                     self.fail(f"{other!r}: {type(e).__name__}: {e}")
-                self.assertEqual((calls, [v for v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
-                self.assertIn(f"artifact {other!r} is not the target's own", verdicts[0][1])
+                self.assertEqual((calls, [v for _, v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
+                self.assertIn(f"artifact {other!r} is not the target's own", verdicts[0][2])
 
     def test_the_boot_oracle_is_held_to_the_same_checks(self):
         # BLOCKING 2: `boot <target>` with no suite case runs the target's boot_oracle (RT-A)
@@ -1697,6 +1702,19 @@ class CopiesAdmission(unittest.TestCase):
             with self.subTest(record=record):
                 self.assertRefused(copies_case(), "copy 2: SYSTEM/APPS/CALC.APP is no line of the build record", record=record)
 
+    def test_a_json_array_is_not_a_build_record(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "build-record.json"
+            path.write_text('["placeholder"]', encoding="utf-8")
+            self.assertIsNone(project.build_record_or_none(path))
+        self.assertRefused(copies_case(), "copy 2: SYSTEM/APPS/CALC.APP is no line of the build record",
+                           record=["placeholder"])
+
+    def test_the_copy_refusal_is_recorded_under_the_suite_cases_test_id(self):
+        rc, calls, verdicts = self.boot(dict(copies_case(), id="case", test_id="case-test"))
+        self.assertEqual((rc, calls), (1, []))
+        self.assertEqual([(tid, v) for tid, v, _ in verdicts], [("case-test", "ERROR")])
+
     def test_a_first_phase_on_a_replaced_copy_is_refused(self):
         # S3, RT-C
         case = {"copies": [{"name": "r", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "tests/x.elf"}}, {"name": "plain"}],
@@ -1705,7 +1723,7 @@ class CopiesAdmission(unittest.TestCase):
 
     def test_a_copy_name_is_matched_whole(self):
         # S3, RT-D: a valid head with an invalid tail
-        for name in ("plain/../x", "a b", "a" * 17, "plain\n"):
+        for name in ("plain/../x", "a b", "a" * 17, "plain\n", "1disk", "-disk"):
             with self.subTest(name=name):
                 self.assertRefused({"copies": [{"name": name}], "phases": [{"copy": name}]}, f"copy 1: name {name!r} is not")
 

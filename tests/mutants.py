@@ -3356,6 +3356,31 @@ MUTANTS = [
      'not COPY_NAME_RE.fullmatch(name)',
      'not COPY_NAME_RE.match(name)',
      ['TST-M5-LAB-TOOL'], 'SECURITY: a copy name is matched at its head alone (plain/../x passes; RT-D)'),
+    # WP-181 follow-up (X1–X6): classification and attribution of refused copy cases.
+    ('M926', 'tools/project.py',
+     'COPY_NAME_RE = re.compile(r"[a-z][a-z0-9-]{0,15}")',
+     'COPY_NAME_RE = re.compile(r"[a-z0-9-]{1,16}")',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: copy name grammar loses its initial-letter diagnostic (X1)'),
+    ('M927', 'tools/project.py',
+     'sorted(r) == ["source", "volume_path"]',
+     '{"source", "volume_path"} <= set(r)',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: additional replacement fields lose their schema diagnostic (X2)'),
+    ('M928', 'tools/project.py',
+     'if "artifact" in case and case["artifact"] != t["build"]["artifact"]:',
+     'if case.get("artifact") and case["artifact"] != t["build"]["artifact"]:',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: an explicitly empty artifact is treated as omitted (X3)'),
+    ('M929', 'tools/project.py',
+     'in json.dumps(case.get("host_checks", [])):',
+     'in json.dumps(case.get("host_checks", [])[:1]):',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: only the first host check contributes to the disk-reference diagnostic (X4)'),
+    ('M930', 'tools/project.py',
+     'write_verdict(d, rid, copied["test_id"], "ERROR",',
+     'write_verdict(d, rid, t["boot_oracle"]["test_id"], "ERROR",',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: a copy refusal is recorded against the default boot test (X5)'),
+    ('M931', 'tools/project.py',
+     'return record if isinstance(record, dict) else None',
+     'return record',
+     ['TST-M5-LAB-TOOL'], 'SECURITY: a JSON array is returned where an object or None is required (X6)'),
     # M850..M852 (WP-194 round 3, the final red team's 1): a cited run directory's CI identity.
     ('M850', 'tools/project.py',
      '                ident = run_ci_fields(p)\n                where = f"{kind}/{r.get(\'id\')}"\n',
@@ -4311,7 +4336,8 @@ SECURITY = {"M82", "M83", "M84", "M85", "M86", "M87", "M88", "M89", "M90", "M91"
             "M681", "M682", "M683", "M687", "M688", "M689", "M690", "M691", "M692", "M693", "M694",
             "M695", "M696", "M697", "M779", "M780", "M781", "M782", "M783", "M784",
             # round 2 (M822 is not: nothing boots under it).
-            "M823", "M824", "M825", "M826", "M827", "M828", "M829", "M843", "M844", "M845"}
+            "M823", "M824", "M825", "M826", "M827", "M828", "M829", "M843", "M844", "M845",
+            "M926", "M927", "M928", "M929", "M930", "M931"}
 
 
 def security_of(mid: str) -> bool:
