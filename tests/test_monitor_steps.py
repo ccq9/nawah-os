@@ -1420,5 +1420,307 @@ class MonitorAllowList(unittest.TestCase):
               f"{case_level} case-level and {phase_level} phase-level monitors, all on the allow-list")
 
 
+def copies_case(**kw):
+    """A case with copies that passes every check at load (WP-181): a plain copy booted first,
+    then a copy without CALC.APP, each by one phase."""
+    return dict({"copies": [{"name": "plain"}, {"name": "no-calc", "remove": "SYSTEM/APPS/CALC.APP"}],
+                 "phases": [{"copy": "plain"}, {"copy": "no-calc"}]}, **kw)
+
+
+QEMUS = ("qemu-system-x86_64", "qemu-system-aarch64")
+
+
+class CopiesAdmission(unittest.TestCase):
+    """WP-181: a case may declare `copies` of the ordinary recipe's disk (a plain copy, or one
+    file removed or replaced), each booted by one phase that names it. At load, before any image
+    or QEMU start (MonitorAllowList's seam: none of the stubbed prepare_esp, prepare_disk,
+    qemu_cmd, run_qemu_monitored or run_logged is called; the fake QEMU binaries on PATH serve the
+    qemu.binary checks alone), such a case is refused with a lab error when its definition fails a
+    check, and, until WP-201's runner exists, when it passes them."""
+
+    RECIPE = ("SYSTEM/APPS/CALC.APP", "SYSTEM/CALC.ELF")
+
+    @staticmethod
+    def full(case):
+        return dict({"id": "T", "test_id": "T", "oracle": "o", "required_markers": [], "timeout_s": 20}, **case)
+
+    def boot(self, case, binary="qemu-system-x86_64", qemu_in_tree=False, suite=None, path=None, record="held",
+             as_boot_oracle=False):
+        """cmd_boot on `case` (as the target's boot_oracle, with no suite case, when `as_boot_oracle`),
+        or cmd_test on `suite` (its first case through the real cmd_boot, a later one marked reached
+        in self.reached): (rc, the boot calls made, the verdicts), run from a directory outside the
+        tree. The build record's recipe holds RECIPE (`record` "held"), or it is absent (None) or
+        no JSON ("garbage"). PATH is one directory holding a fake QEMU of each name, outside the
+        tree, or inside it (`qemu_in_tree`), or `path(root, away)`; the tree's root holds one too,
+        found only through a relative PATH entry."""
+        calls, verdicts, self.reached = [], [], []
+
+        def started(name):
+            def f(*a, **k):
+                calls.append(name)
+                raise MonitorAllowList.Started(name)
+            return f
+        here = os.getcwd()
+        with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as away:
+            root, away = pathlib.Path(td).resolve(), pathlib.Path(away).resolve()
+            out = root / "build" / "fake"
+            out.mkdir(parents=True)
+            (out / "build-id.txt").write_text("bid")
+            (out / "K.EFI").write_bytes(b"k")
+            (out / "K2.EFI").write_bytes(b"k")   # the target's bytes under another name
+            if record == "held":
+                (out / "build-record.json").write_text(json.dumps(
+                    {"recipe": [{"volume_path": v, "source": "x", "sha256": "0" * 64} for v in self.RECIPE], "entries": []}))
+            elif record == "garbage":
+                (out / "build-record.json").write_text("{not json")
+            for d, names in ((root / "bin", QEMUS), (away / "bin", QEMUS), (root, QEMUS[:1])):
+                d.mkdir(exist_ok=True)
+                for name in names:
+                    (d / name).write_text("#!/bin/sh\nexit 0\n")
+                    (d / name).chmod(0o755)
+            run_dir = root / "run"
+            run_dir.mkdir()
+            t = {"build": {"artifact": "${OUT}/K.EFI", "inputs": []}, "qemu": {"boot_timeout_s": 20, "binary": binary},
+                 "boot_oracle": self.full(case) if as_boot_oracle else {"test_id": "B"}, "suites": {"S": suite or []}}
+            real = project.cmd_boot
+
+            def one(name, test_id=None, suite_case=None):
+                if suite_case is not suite[0]:
+                    self.reached.append(suite_case["id"])
+                    return 0
+                try:
+                    return real(name, suite_case=suite_case)
+                except MonitorAllowList.Started:
+                    return 0
+            env = dict(project.os.environ, PATH=path(root, away) if path else str((root if qemu_in_tree else away) / "bin"))
+            with mock.patch.dict(project.os.environ, env, clear=True), \
+                    mock.patch.multiple(project, ROOT=root, load_target=lambda n: t, begin_run=lambda: None,
+                                        prepare_esp=started("prepare_esp"), prepare_disk=started("prepare_disk"),
+                                        qemu_cmd=started("qemu_cmd"), run_qemu_monitored=started("run_qemu_monitored"),
+                                        run_logged=started("run_logged"), new_run_dir=lambda slug: ("rid", run_dir),
+                                        write_run=lambda *a, **k: None, digests_for=lambda *a: {},
+                                        keep_artifact=lambda *a: "k", attach_evidence=lambda *a: None,
+                                        cmd_boot=one if suite else real,
+                                        write_verdict=lambda d, rid, tid, v, *a, reason=None, **k: verdicts.append((v, reason))):
+                os.chdir(away)
+                try:
+                    if suite:
+                        rc = project.cmd_test("fake", "S")
+                    elif as_boot_oracle:
+                        rc = project.cmd_boot("fake")
+                    else:
+                        rc = project.cmd_boot("fake", suite_case=self.full(case))
+                except MonitorAllowList.Started:
+                    rc = None
+                finally:
+                    os.chdir(here)
+        return rc, calls, verdicts
+
+    def assertRefused(self, case, needle, **kw):
+        rc, calls, verdicts = self.boot(case, **kw)
+        self.assertEqual(calls, [], "the case must stop before any image or QEMU start")
+        self.assertEqual([v for v, _ in verdicts], ["ERROR"])
+        reason = verdicts[0][1]
+        self.assertTrue(reason.startswith("LAB_ERROR: "), reason)
+        self.assertIn(needle, reason)
+        self.assertEqual(rc, 1)
+        return reason
+
+    def test_a_case_with_copies_that_passes_its_checks_is_refused_until_copies_run(self):
+        # no case with copies boots the ordinary disk in silence (comment 7324394487)
+        reason = self.assertRefused(copies_case(), "the runner does not run a case with copies yet")
+        self.assertNotIn("refused:", reason)
+
+    def test_a_case_with_copies_names_the_targets_own_artifact_alone(self):
+        # the names compared as written: another name of the same bytes is refused (comment 7344667073)
+        reason = self.assertRefused(copies_case(artifact="${OUT}/K.EFI"), "does not run a case with copies yet")
+        self.assertNotIn("artifact", reason)
+        for other in ("${OUT}/K2.EFI", "build/fake/K.EFI"):
+            with self.subTest(artifact=other):
+                self.assertRefused(copies_case(artifact=other), f"artifact {other!r} is not the target's own")
+
+    def test_a_case_with_copies_declares_no_disk_files_or_qemu_extra(self):
+        for field, value in (("disk_files", {"SYSTEM/X.TXT": "x"}), ("qemu_extra", ["-snapshot"])):
+            with self.subTest(field=field):
+                self.assertRefused(copies_case(**{field: value}), f"{field} on the case")
+                self.assertRefused(copies_case(phases=[{"copy": "plain"}, {"copy": "no-calc", field: value}]), f"{field} on phase 2")
+
+    def test_a_host_check_of_a_case_with_copies_names_no_disk(self):
+        for arg in ("${DISK}", "--image=${DISK}", "${DISK:no-calc}"):
+            with self.subTest(arg=arg):
+                self.assertRefused(copies_case(host_checks=[["python3", "-I", "tools/fat32.py", "ls", arg]]), "a host check names the disk")
+
+    def test_malformed_copies_are_refused(self):
+        bad_form = "copy 1: replace is not {volume_path, source} with a plain relative source"
+        for copies, needle in (
+                ({"name": "plain"}, "copies is not a non-empty list of objects"),
+                ([], "copies is not a non-empty list of objects"),
+                (["plain"], "copies is not a non-empty list of objects"),
+                ([{"name": "Plain"}], "copy 1: name 'Plain' is not"),
+                ([{"name": "plain"}, {"name": "plain"}], "copy 2: name 'plain' twice"),
+                ([{"name": "plain", "disk": "x"}], "copy 1: fields outside name, remove and replace: ['disk']"),
+                ([{"name": "plain", "remove": "SYSTEM/CALC.ELF", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "x"}}],
+                 "copy 1: both remove and replace"),
+                ([{"name": "plain", "remove": 5}], "copy 1: remove is not a volume path"),
+                ([{"name": "plain", "replace": "SYSTEM/CALC.ELF=x"}], bad_form),
+                ([{"name": "plain", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "../x"}}], bad_form),
+                ([{"name": "plain", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "/etc/passwd"}}], bad_form)):
+            with self.subTest(copies=copies):
+                self.assertRefused({"copies": copies, "phases": [{"copy": "plain"}]}, needle)
+
+    def test_the_phases_name_the_copies_one_to_one_and_the_first_a_plain_copy(self):
+        two = [{"name": "plain"}, {"name": "no-calc", "remove": "SYSTEM/APPS/CALC.APP"}]
+        for phases, needle in (
+                (None, "a case with copies has no phases"),
+                ([{"copy": "plain"}, {}], "phase 2 names no copy"),
+                ([{"copy": "plain"}, {"copy": "other"}], "phase 2 names copy 'other', which the case does not declare"),
+                ([{"copy": "plain"}, {"copy": "plain"}, {"copy": "no-calc"}], "copy 'plain' is booted by phases 1 and 2"),
+                ([{"copy": "plain"}], "copy 'no-calc' is booted by no phase"),
+                ([{"copy": "no-calc"}, {"copy": "plain"}], "phase 1 boots copy 'no-calc', a derived copy")):
+            with self.subTest(phases=phases):
+                self.assertRefused({"copies": two} if phases is None else {"copies": two, "phases": phases}, needle)
+
+    def test_a_copys_volume_path_is_held_to_check_build_records_rule(self):
+        for vol, needle in (("system/apps/calc.app", "is not in upper case"),
+                            ("SYSTEM/APPS/./CALC.APP", "is not a plain volume path"),
+                            ("SYSTEM/APPS/CALC.APP.", "is not a plain volume path")):
+            with self.subTest(vol=vol):
+                self.assertRefused(copies_case(copies=[{"name": "plain"}, {"name": "no-calc", "remove": vol}]), f"copy 2: {vol} {needle}")
+        # one function: what it says, both callers say
+        t = {"build": {"artifact": "${OUT}/K.EFI"}, "qemu": {"binary": "qemu-system-x86_64"}}
+        with mock.patch.object(project, "volume_path_problems", return_value=["RULE"]):
+            self.assertIn("copy 2: RULE", project.copies_refusals(copies_case(), t, {"recipe": [], "entries": []}))
+            self.assertIn("recipe: RULE", project.check_build_record(
+                {"recipe": [{"volume_path": "SYSTEM/CALC.ELF", "source": "x", "sha256": "0" * 64}], "entries": []}))
+
+    def test_a_copy_names_only_what_the_build_record_holds(self):
+        for copy in ({"name": "no-clock", "remove": "SYSTEM/APPS/CLOCK.APP"},
+                     {"name": "no-clock", "replace": {"volume_path": "SYSTEM/APPS/CLOCK.APP", "source": "tests/x.app"}}):
+            with self.subTest(copy=copy):
+                self.assertRefused({"copies": [{"name": "plain"}, copy], "phases": [{"copy": "plain"}, {"copy": "no-clock"}]},
+                                   "copy 2: SYSTEM/APPS/CLOCK.APP is no line of the build record")
+
+    def test_qemu_is_named_by_its_binary_alone_and_found_outside_the_tree(self):
+        for binary in ("/usr/bin/qemu-system-x86_64", "./qemu-system-x86_64", "qemu-system-x86_64 ", "qemu-system-arm", None):
+            with self.subTest(binary=binary):
+                self.assertRefused(copies_case(), f"qemu.binary {binary!r} is not exactly", binary=binary)
+        self.assertRefused(copies_case(), "qemu.binary 'qemu-system-x86_64' resolves to a file inside the tree: bin/qemu-system-x86_64",
+                           qemu_in_tree=True)
+        for binary in ("qemu-system-x86_64", "qemu-system-aarch64"):
+            with self.subTest(binary=binary):
+                self.assertNotIn("qemu.binary", self.assertRefused(copies_case(), "does not run a case with copies yet", binary=binary))
+
+    def test_a_phase_naming_a_copy_in_a_case_without_copies_is_refused(self):
+        # new for a case without copies
+        self.assertRefused({"phases": [{}, {"copy": "plain"}]}, "phase 2 names a copy in a case without copies")
+
+    def test_a_suite_goes_on_past_a_refused_case_and_fails(self):
+        # comment 7345710134: the next case runs and the suite's exit code stays 1
+        a, b = dict(self.full(copies_case()), id="A"), dict(self.full({}), id="B")
+        rc, calls, verdicts = self.boot(None, suite=[a, b])
+        self.assertEqual((calls, [v for v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
+
+    def test_an_ordinary_case_with_disk_files_keeps_its_path(self):
+        # a control (comment 7323299337): no refusal, the case goes on to its boot (M680 fails it)
+        rc, calls, verdicts = self.boot({"disk_files": {"SYSTEM/X.TXT": "x"}, "phases": [{}, {"qemu_extra": []}]})
+        self.assertEqual((calls[:1], verdicts), (["prepare_esp"], []), "an ordinary case with disk_files goes on to its boot")
+
+    def test_the_committed_cases_declare_no_copies_and_pass(self):
+        # a control over the three targets' committed cases (M680 fails it)
+        top = pathlib.Path(project.__file__).resolve().parent.parent / "platform"
+        names = ("pc-qemu", "pc-qemu-e0", "virt-qemu-aarch64")
+        self.assertEqual(sorted(p.parent.name for p in top.glob("*/target.json")), sorted(names))
+        seen = 0
+        for name in names:
+            t = json.loads((top / name / "target.json").read_text())
+            cases = [c for suite in t.get("suites", {}).values() for c in suite] + [t[k] for k in ("boot_oracle",) if k in t]
+            for c in cases:
+                with self.subTest(target=name, case=c.get("id")):
+                    self.assertNotIn("copies", c)
+                    self.assertFalse(any(isinstance(ph, dict) and "copy" in ph for ph in c.get("phases") or []))
+                    self.assertEqual(project.copies_refusals(c, t, None), [])
+                seen += 1
+        self.assertGreater(seen, len(names))
+        print(f"\nCopiesAdmission: {seen} committed cases of {len(names)} targets, none with copies, none refused")
+
+
+    # Round 2 (the auditor's B1-B4, the red team's BLOCKING 1-2, S1, S3 and S6).
+    def test_a_case_with_copies_never_resolves_an_artifact_of_its_own(self):
+        # B1: refused by its own checks before any artifact is resolved; the suite goes on, exit 1
+        for other in ("${OUT}/MISSING.EFI", "/etc/hostname", "../x.efi", "build/../../x", 5):
+            with self.subTest(artifact=other):
+                a, b = dict(self.full(copies_case(artifact=other)), id="A"), dict(self.full({}), id="B")
+                try:
+                    rc, calls, verdicts = self.boot(None, suite=[a, b])
+                except BaseException as e:  # noqa: B036 - SystemExit included: the suite must not stop
+                    self.fail(f"{other!r}: {type(e).__name__}: {e}")
+                self.assertEqual((calls, [v for v, _ in verdicts], self.reached, rc), ([], ["ERROR"], ["B"], 1))
+                self.assertIn(f"artifact {other!r} is not the target's own", verdicts[0][1])
+
+    def test_the_boot_oracle_is_held_to_the_same_checks(self):
+        # BLOCKING 2: `boot <target>` with no suite case runs the target's boot_oracle (RT-A)
+        for oracle, needle in ((copies_case(), "does not run a case with copies yet"),
+                               ({"phases": [{"copy": "plain"}]}, "phase 1 names a copy in a case without copies")):
+            with self.subTest(oracle=oracle):
+                self.assertRefused(oracle, needle, as_boot_oracle=True)
+
+    def test_the_lab_tools_inputs_hold_the_three_targets(self):
+        # B2: a change to any target whose cases these cases read makes their verdict stale
+        lab = next(c for c in project.HOST_SUITES["M5"] if c["id"] == "TST-M5-LAB-TOOL")
+        want = {f"platform/{n}/target.json" for n in ("pc-qemu", "pc-qemu-e0", "virt-qemu-aarch64")}
+        self.assertLessEqual(want, set(project.host_case_inputs(lab)))
+
+    def test_a_relative_or_linked_path_entry_is_resolved_as_the_launch_resolves_it(self):
+        # B3, S1: QEMU is launched with cwd=ROOT, so `.` and an empty PATH entry are the tree's
+        # root whatever the tool's working directory (here outside the tree)
+        for entries in ([".", "{away}/bin"], ["", "{away}/bin"]):
+            with self.subTest(entries=entries):
+                self.assertRefused(copies_case(), "qemu.binary 'qemu-system-x86_64' resolves to a file inside the tree: qemu-system-x86_64",
+                                   path=lambda root, away: os.pathsep.join(e.format(away=away) for e in entries))
+
+        def dir_link(root, away):
+            (away / "link").symlink_to(root / "bin")
+            return str(away / "link")
+
+        def file_link(root, away):
+            (away / "lnk").mkdir()
+            (away / "lnk" / "qemu-system-x86_64").symlink_to(root / "bin" / "qemu-system-x86_64")
+            return str(away / "lnk")
+        # a symbolic link outside the tree to the tree's bin directory or to its binary (RT-F)
+        for path in (dir_link, file_link):
+            with self.subTest(path=path.__name__):
+                self.assertRefused(copies_case(), "resolves to a file inside the tree: bin/qemu-system-x86_64", path=path)
+
+    def test_a_missing_or_unreadable_build_record_holds_no_line(self):
+        # S3, RT-B
+        for record in (None, "garbage"):
+            with self.subTest(record=record):
+                self.assertRefused(copies_case(), "copy 2: SYSTEM/APPS/CALC.APP is no line of the build record", record=record)
+
+    def test_a_first_phase_on_a_replaced_copy_is_refused(self):
+        # S3, RT-C
+        case = {"copies": [{"name": "r", "replace": {"volume_path": "SYSTEM/CALC.ELF", "source": "tests/x.elf"}}, {"name": "plain"}],
+                "phases": [{"copy": "r"}, {"copy": "plain"}]}
+        self.assertRefused(case, "phase 1 boots copy 'r', a derived copy")
+
+    def test_a_copy_name_is_matched_whole(self):
+        # S3, RT-D: a valid head with an invalid tail
+        for name in ("plain/../x", "a b", "a" * 17, "plain\n"):
+            with self.subTest(name=name):
+                self.assertRefused({"copies": [{"name": name}], "phases": [{"copy": name}]}, f"copy 1: name {name!r} is not")
+
+    def test_a_null_or_empty_copy_in_a_case_without_copies_is_refused(self):
+        # S3, RT-E
+        for value in (None, ""):
+            with self.subTest(value=value):
+                self.assertRefused({"phases": [{"copy": value}]}, "phase 1 names a copy in a case without copies")
+
+    def test_misplaced_copies_keys_are_refused(self):
+        # S6: `copy` on the case or `copies` on a phase would boot the ordinary disk in silence
+        self.assertRefused({"copy": "plain", "phases": [{}]}, "copy on the case")
+        self.assertRefused(copies_case(copy="plain"), "copy on the case")
+        self.assertRefused({"phases": [{}, {"copies": [{"name": "plain"}]}]}, "copies on phase 2")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

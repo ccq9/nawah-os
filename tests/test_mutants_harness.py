@@ -3007,6 +3007,42 @@ class WorkflowShardMutants(unittest.TestCase):
             self.assertEqual(mid in mutants.SECURITY, mid not in ("M665", "M676"), mid)
             self.assertEqual(m[5].startswith("SECURITY: "), mid not in ("M665", "M676"), mid)
 
+    def test_the_wp181_mutants_are_registered(self):
+        # WP-181 (its fourth narrowing, the admission of a case with copies at load): M680-M683,
+        # M687-M697 and M779-M784 on tools/project.py's copies_refusals and cmd_boot, killed by
+        # TST-M5-LAB-TOOL, SECURITY but M680 (it refuses more: an ordinary case), stage M6, one
+        # anchor once; M684-M686 and M785-M789 are WP-200's; M669 and M679 (WP-189) re-anchored
+        # on the shared volume_path_problems, still SECURITY and TST-M0-001's.
+        by_id = {m[0]: m for m in mutants.MUTANTS}
+        ids = [f"M{n}" for n in (*range(680, 684), *range(687, 698), *range(779, 785))]
+        self.assertEqual(len(ids), 21)
+        for mid in ids:
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual([x[0] for x in mutants.MUTANTS].count(mid), 1, mid)
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid != "M680", mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid != "M680", mid)
+        for mid, anchor in (("M669", "    if path != ascii_upper(path):\n        problems.append"),
+                            ("M679", "    if any(c in (\"\", \".\", \"..\") or c.endswith((\".\", \" \")) for c in path.split(\"/\")):")):
+            self.assertEqual((by_id[mid][2], by_id[mid][4], mid in mutants.SECURITY), (anchor, ["TST-M0-001"], True), mid)
+        for mid in ("M684", "M685", "M686", *[f"M{n}" for n in range(785, 790)]):
+            self.assertNotIn(mid, by_id, f"{mid} is WP-200's")
+        # Round 2: M822-M829 and M843-M845 (the artifact never resolved from a case with copies,
+        # M822, not SECURITY: nothing boots under it; the boot oracle, RT-A; the lab tool's inputs;
+        # PATH as the launch resolves it and RT-F; RT-B to RT-E; the misplaced keys), TST-M5-LAB-TOOL.
+        for mid in [f"M{n}" for n in (*range(822, 830), 843, 844, 845)]:
+            m = by_id.get(mid)
+            self.assertIsNotNone(m, f"{mid} is not registered")
+            self.assertEqual([x[0] for x in mutants.MUTANTS].count(mid), 1, mid)
+            self.assertEqual((m[1], m[4], mutants.stage_of(mid)), ("tools/project.py", ["TST-M5-LAB-TOOL"], "M6"), mid)
+            self.assertEqual((ROOT / m[1]).read_text(encoding="utf-8").count(m[2]), 1, f"{mid}: its anchor is not once in {m[1]}")
+            self.assertNotEqual(m[2], m[3], mid)
+            self.assertEqual(mid in mutants.SECURITY, mid != "M822", mid)
+            self.assertEqual(m[5].startswith("SECURITY: "), mid != "M822", mid)
+
     def test_the_round_six_build_record_mutants_are_registered(self):
         # WP-189 round 6 (M680-M697 are WP-181's): the run's revision against the tree's own (M698,
         # M699), the volume read back (M700) and its digest (M701), the guest's refusals and its
