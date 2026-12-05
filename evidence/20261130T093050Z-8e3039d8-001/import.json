@@ -1,0 +1,14 @@
+{
+ "ci_run_id": "46370699901",
+ "conclusion": "success",
+ "head_sha": "8e3039d817197a8f3f7b5aa22921c959588b100b",
+ "event": "workflow_dispatch",
+ "run_attempt": 1,
+ "workflow": "mutants",
+ "evidence_branch_commit": "d7ab152688b4e630c5f51617b030fb1b9c800f8b",
+ "imported_at": "2026-11-30T09:43:08+00:00",
+ "importer": {
+  "worker": "interactive-agent",
+  "identity": "Claude Fable 5.1 (claude.ai session)"
+ }
+}
