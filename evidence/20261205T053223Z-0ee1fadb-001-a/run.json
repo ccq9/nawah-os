@@ -1,0 +1,35 @@
+{
+ "schema_version": "1.1.0",
+ "run_id": "20261205T053223Z-0ee1fadb-001-a",
+ "started_at": "2026-12-05T05:32:23+00:00",
+ "finished_at": "2026-12-05T05:32:28+00:00",
+ "source_revision": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+ "dirty_state": true,
+ "dirty_paths": [
+  "docs/hardware.json",
+  "docs/requirements.json",
+  "docs/stages.json",
+  "docs/tests.json",
+  "docs/work-items.json"
+ ],
+ "host": {
+  "os": "Linux 7.0.0-1018-aws",
+  "machine": "x86_64"
+ },
+ "target": "host",
+ "worker": "verification-runner",
+ "purpose": "test:TST-M6-ENDED-REPLY",
+ "commands": [
+  "cargo test --offline --release -p nawah-apps --target x86_64-unknown-linux-gnu --test ended"
+ ],
+ "exit_code": 0,
+ "ci": {
+  "run_id": "47482172613",
+  "run_attempt": 1,
+  "workflow": "verify",
+  "event": "workflow_dispatch",
+  "sha": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+  "head_sha": "0ee1fadba68df0c11b8309ba4aea72bd943b035c",
+  "ref": "refs/heads/claude/great-wozniak-gh2ba1"
+ }
+}
