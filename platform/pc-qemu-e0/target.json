@@ -4,7 +4,7 @@
  "build": {
   "test_id": "TST-M0-E0-BUILD",
   "timeout_s": 1200,
-  "inputs": ["boot/e0/main.c", "boot/common/efi.h", "boot/common/serial.h", "platform/pc-qemu-e0/target.json"],
+  "inputs": ["boot/e0/main.c", "boot/common/efi.h", "boot/common/serial.h", "platform/pc-qemu-e0/target.json"], "input_globs": ["platform/pc-qemu-e0/**/*"],
   "artifact": "${OUT}/E0.EFI",
   "steps": [
    ["clang", "-target", "x86_64-unknown-windows", "-ffreestanding", "-fshort-wchar", "-mno-red-zone", "-fno-stack-protector",
